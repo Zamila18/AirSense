@@ -1,0 +1,31 @@
+{
+  "_note": "Sample rules for the Round 1 mockup. effectiveAQI = min(cap, aqi x healthFactor x activity x protection), rounded to the nearest whole number.",
+  "cap": 500,
+  "activity": {
+    "rest": { "factor": 1.0, "label": "Rest" },
+    "lightWalk": { "factor": 1.1, "label": "Light walk" },
+    "openCommute": { "factor": 1.2, "label": "Open commute" },
+    "exercise": { "factor": 1.4, "label": "Exercise" }
+  },
+  "protection": {
+    "none": { "factor": 1.0, "label": "No mask" },
+    "surgicalMask": { "factor": 0.95, "label": "Surgical mask" },
+    "n95": { "factor": 0.7, "label": "Fitted N95" },
+    "indoorsClosed": { "factor": 0.6, "label": "Indoors, windows closed" },
+    "purifier": { "factor": 0.45, "label": "Air purifier" }
+  },
+  "levels": [
+    { "id": "safe", "label": "Safe", "min": 0, "max": 50 },
+    { "id": "low", "label": "Low", "min": 51, "max": 100 },
+    { "id": "moderate", "label": "Moderate", "min": 101, "max": 150 },
+    { "id": "high", "label": "High", "min": 151, "max": 200 },
+    { "id": "severe", "label": "Severe", "min": 201, "max": 300 },
+    { "id": "emergency", "label": "Emergency", "min": 301, "max": 500 }
+  ],
+  "demoProfiles": {
+    "_note": "Profile switcher on Home. Healthy adult and Asthma patient (Nadia, Day 0) come from the brief; the Child factor is a placeholder sample value awaiting the owner's confirmation.",
+    "healthyAdult": { "label": "Healthy adult", "healthFactor": 1.0 },
+    "asthmaPatient": { "label": "Asthma patient", "healthFactor": 1.5 },
+    "child": { "label": "Child", "healthFactor": 1.3 }
+  }
+}

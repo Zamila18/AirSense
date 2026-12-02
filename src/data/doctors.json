@@ -1,0 +1,13 @@
+{
+  "_note": "Demo doctors. All fictional.",
+  "doctors": [
+    {
+      "id": "farhana",
+      "name": "Dr. Farhana Islam",
+      "fictional": true,
+      "specialty": "Pulmonologist",
+      "languages": ["Bangla", "English"],
+      "participating": true
+    }
+  ]
+}

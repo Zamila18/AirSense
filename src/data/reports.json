@@ -1,0 +1,11 @@
+{
+  "_note": "Sample civic reports. Fictional.",
+  "reports": [
+    {
+      "id": "AS-2026-000123",
+      "category": "Waste burning",
+      "status": "Forwarded to city corporation waste team",
+      "meToo": 2
+    }
+  ]
+}

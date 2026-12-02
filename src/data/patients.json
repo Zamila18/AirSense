@@ -1,0 +1,61 @@
+{
+  "_note": "All people here are fictional. Sample data only.",
+  "patients": [
+    {
+      "id": "nadia",
+      "name": "Nadia Rahman",
+      "fictional": true,
+      "age": 21,
+      "occupation": "Student",
+      "area": "Mohammadpur",
+      "condition": "Asthma",
+      "medicines": [
+        {
+          "name": "Preventer inhaler",
+          "type": "preventer",
+          "instructions": "Morning 8:00 and evening 9:00, as recorded by the doctor",
+          "times": ["08:00", "21:00"]
+        },
+        {
+          "name": "Reliever inhaler",
+          "type": "reliever",
+          "instructions": "As written in the action plan",
+          "times": []
+        }
+      ],
+      "peakFlowPersonalBest": 400,
+      "healthFactor": { "start": 1.5, "proposed": 1.35, "approvedBy": "farhana" },
+      "dayZero": {
+        "enteredBy": "farhana",
+        "breathing": "Uncomfortable breathing on most mornings",
+        "asthmaControlTest": 15,
+        "morningPeakFlow": 312,
+        "morningPeakFlowPercent": 78,
+        "goal": "Comfortable breathing on most mornings and a steadier peak flow."
+      },
+      "dayThirty": {
+        "asthmaControlTest": 20,
+        "morningPeakFlow": 352,
+        "morningPeakFlowPercent": 88,
+        "reviewQuestion": "Did breathing interrupt your commute more often on days when local air quality was poor?"
+      }
+    },
+    {
+      "id": "rafiq",
+      "name": "Rafiq Hossain",
+      "fictional": true,
+      "age": 45,
+      "occupation": "Shop manager",
+      "area": "Farmgate",
+      "condition": null,
+      "triggers": ["Dust"],
+      "medicines": [],
+      "healthFactor": { "start": 1.1 },
+      "tasksPerDay": 4,
+      "dayThirty": {
+        "status": "reviewPending",
+        "missing": ["Follow-up report from the doctor"]
+      }
+    }
+  ]
+}

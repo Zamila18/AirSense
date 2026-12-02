@@ -1,0 +1,28 @@
+{
+  "appName": "AirSense BD",
+  "sampleData": "Sample data",
+  "nav": {
+    "home": "Home",
+    "map": "Map",
+    "progress": "Progress",
+    "report": "Report",
+    "profile": "Profile"
+  },
+  "role": {
+    "label": "Demo role",
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "authority": "Authority"
+  },
+  "language": "বাংলা",
+  "comingNext": "This page is planned and will be built after the owner reviews the skeleton.",
+  "pages": {
+    "home": "Home",
+    "map": "Map",
+    "plan": "My Breathing & Progress",
+    "reports": "Report pollution",
+    "profile": "Profile & settings",
+    "doctor": "Doctor dashboard",
+    "authority": "Authority dashboard"
+  }
+}

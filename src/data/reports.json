@@ -1,0 +1,51 @@
+{
+  "_note": "Sample civic reports. Fictional. Photos are drawn placeholders, not real photos.",
+  "categories": [
+    { "id": "dust", "label": "Construction dust" },
+    { "id": "burning", "label": "Waste burning" },
+    { "id": "smoke", "label": "Vehicle smoke" },
+    { "id": "industry", "label": "Factory or brick kiln smoke" },
+    { "id": "other", "label": "Something else" }
+  ],
+  "statusSteps": ["Submitted", "Checked", "Forwarded to the right team", "Action taken", "Resolved"],
+  "reports": [
+    {
+      "id": "AS-2026-000123",
+      "category": "Waste burning",
+      "location": "Krishi Market back road, Mohammadpur",
+      "submitted": "1 Dec 2026",
+      "status": "Forwarded to city corporation waste team",
+      "step": 2,
+      "meToo": 2,
+      "timeline": [
+        { "label": "Submitted", "date": "1 Dec, 7:40 AM" },
+        { "label": "Checked · 2 'me too' confirmations", "date": "1 Dec, 9:15 AM" },
+        { "label": "Forwarded to city corporation waste team", "date": "2 Dec, 11:00 AM" }
+      ]
+    },
+    {
+      "id": "AS-2026-000098",
+      "category": "Construction dust",
+      "location": "Ring Road, Mohammadpur",
+      "submitted": "24 Nov 2026",
+      "status": "Resolved: site covered and road watered daily",
+      "step": 4,
+      "meToo": 5,
+      "resolved": true,
+      "timeline": [
+        { "label": "Submitted", "date": "24 Nov, 8:05 AM" },
+        { "label": "Checked · 5 'me too' confirmations", "date": "24 Nov, 12:30 PM" },
+        { "label": "Forwarded to city corporation engineering team", "date": "25 Nov, 10:00 AM" },
+        { "label": "Action taken: dust net installed", "date": "27 Nov, 4:20 PM" },
+        { "label": "Resolved with after photo", "date": "28 Nov, 9:45 AM" }
+      ]
+    }
+  ],
+  "hotspots": [
+    { "id": "h1", "name": "Mirpur 10 roundabout", "category": "Construction dust", "reports": 14, "priority": "High", "nearSchool": true },
+    { "id": "h2", "name": "Motijheel commercial area", "category": "Vehicle smoke", "reports": 11, "priority": "High", "nearSchool": false },
+    { "id": "h3", "name": "Farmgate junction", "category": "Vehicle smoke", "reports": 9, "priority": "Medium", "nearSchool": true },
+    { "id": "h4", "name": "Krishi Market back road, Mohammadpur", "category": "Waste burning", "reports": 3, "priority": "Medium", "nearSchool": false },
+    { "id": "h5", "name": "Uttara Sector 10 lake side", "category": "Waste burning", "reports": 2, "priority": "Low", "nearSchool": false }
+  ]
+}

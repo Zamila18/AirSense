@@ -1,0 +1,19 @@
+{
+  "_note": "Sample data. Not live readings.",
+  "today": {
+    "planDay": 12,
+    "area": "Mohammadpur",
+    "aqi": 140,
+    "category": "Unhealthy for sensitive groups",
+    "mainPollutant": "PM2.5",
+    "station": "US Embassy Dhaka (sample)",
+    "updatedMinutesAgo": 12,
+    "pollutants": [
+      { "id": "pm25", "label": "PM2.5", "value": 51.6, "unit": "µg/m³" },
+      { "id": "pm10", "label": "PM10", "value": 118, "unit": "µg/m³" },
+      { "id": "no2", "label": "NO₂", "value": 42, "unit": "ppb" },
+      { "id": "o3", "label": "O₃", "value": 31, "unit": "ppb" },
+      { "id": "co", "label": "CO", "value": 1.2, "unit": "ppm" }
+    ]
+  }
+}

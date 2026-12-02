@@ -1,0 +1,26 @@
+{
+  "_note": "Sample Today tab for Nadia Rahman (fictional), Day 12, Level 2 · Building. Tasks were assigned by Dr. Farhana Islam (fictional).",
+  "day": 12,
+  "level": "Level 2 · Building",
+  "tasks": [
+    { "id": "morningCheckIn", "title": "Morning breathing check-in", "time": "7:30 AM", "bar": { "label": "morning check-ins", "done": 4, "total": 5 } },
+    { "id": "morningPeak", "title": "Morning peak-flow reading", "time": "7:45 AM" },
+    { "id": "aqiCheck", "title": "Check your Danger Meter before leaving", "time": "8:30 AM" },
+    { "id": "routePlan", "title": "Plan a lower-traffic route to campus", "time": "8:30 AM" },
+    { "id": "breathingPractice", "title": "Breathing practice shown by Dr. Farhana (10 min)", "time": "6:00 PM" },
+    { "id": "eveningPeak", "title": "Evening peak-flow reading", "time": "8:45 PM" },
+    { "id": "eveningCheckIn", "title": "Evening breathing note", "time": "9:30 PM" }
+  ],
+  "missedReasons": ["Forgot", "No time", "Felt unwell", "Didn't have my meter", "Other"],
+  "carryReminders": [
+    "Air quality near campus is poor this morning (AQI 165). Before leaving for class, check that your prescribed inhaler is in your bag.",
+    "Tomorrow morning looks High for you (forecast AQI 160–185). Pack your mask and reliever tonight."
+  ],
+  "aiSuggestion": {
+    "title": "Care check for your sapling",
+    "detail": "Water the sapling you planted on Day 13 and send a photo.",
+    "outdoorWindow": "Cleaner air 1–3 PM today",
+    "indoorAlternative": "Send a care photo of a potted plant at home instead (same points).",
+    "points": 10
+  }
+}

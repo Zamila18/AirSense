@@ -1,0 +1,38 @@
+{
+  "_note": "Demo doctors. All fictional. Fees are sample values.",
+  "doctors": [
+    {
+      "id": "farhana",
+      "name": "Dr. Farhana Islam",
+      "fictional": true,
+      "specialty": "Pulmonologist",
+      "languages": ["Bangla", "English"],
+      "fee": 800,
+      "participating": true,
+      "about": "Breathing and lung care for adults. Leads Nadia's 30-day breathing plan.",
+      "slots": ["Fri 4 Dec · 10:00 AM", "Fri 4 Dec · 4:30 PM", "Sat 5 Dec · 11:00 AM", "Sun 6 Dec · 6:00 PM"]
+    },
+    {
+      "id": "tanvir",
+      "name": "Dr. Tanvir Ahmed",
+      "fictional": true,
+      "specialty": "Child lung specialist",
+      "languages": ["Bangla", "English"],
+      "fee": 900,
+      "participating": true,
+      "about": "Breathing care for children and teenagers.",
+      "slots": ["Fri 4 Dec · 7:00 PM", "Sat 5 Dec · 3:00 PM", "Mon 7 Dec · 10:30 AM"]
+    },
+    {
+      "id": "nusrat",
+      "name": "Dr. Nusrat Jahan",
+      "fictional": true,
+      "specialty": "General physician",
+      "languages": ["Bangla"],
+      "fee": 500,
+      "participating": false,
+      "about": "Everyday health questions, including coughs and colds.",
+      "slots": ["Thu 3 Dec · 8:00 PM", "Fri 4 Dec · 9:00 AM", "Sat 5 Dec · 5:00 PM"]
+    }
+  ]
+}

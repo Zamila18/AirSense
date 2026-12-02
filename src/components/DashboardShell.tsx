@@ -1,0 +1,288 @@
+"use client";
+
+// Signed-in area: left navigation panel on desktop, slide-in drawer on phones.
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  Home, Activity, NotebookPen, Map, CloudSun, Megaphone, Stethoscope, User, Users, FilePlus2, Flame, LayoutDashboard,
+  ShieldCheck, FileCog, Menu, X, LogOut, Siren, LogIn, Globe, Search,
+} from "lucide-react";
+import { ToastProvider } from "@/components/dash";
+import { Logo } from "@/components/Logo";
+import { ThemeToggle, LanguageToggle } from "@/components/toggles";
+import { SampleDataBadge } from "@/components/SampleDataBadge";
+import { ChatWidget } from "@/components/ChatWidget";
+import { useI18n } from "@/lib/i18n";
+import { useDemo, ROLE_HOME, DEMO_NAMES, type Role } from "@/lib/demo-store";
+import { cn } from "@/lib/utils";
+import en from "@/locales/en.json";
+
+type NavKey = keyof typeof en.dash;
+type Item = { key: NavKey; href: string; icon: React.ComponentType<{ className?: string }>; exact?: boolean };
+
+const NAV: Record<Role, Item[]> = {
+  user: [
+    { key: "home", href: "/dashboard", icon: Home, exact: true },
+    { key: "plan", href: "/dashboard/plan", icon: Activity },
+    { key: "diary", href: "/dashboard/diary", icon: NotebookPen },
+    { key: "map", href: "/dashboard/map", icon: Map },
+    { key: "forecast", href: "/dashboard/forecast", icon: CloudSun },
+    { key: "reports", href: "/dashboard/reports", icon: Megaphone },
+    { key: "doctors", href: "/dashboard/doctors", icon: Stethoscope },
+    { key: "profile", href: "/dashboard/profile", icon: User },
+  ],
+  doctor: [
+    { key: "patients", href: "/doctor", icon: Users, exact: true },
+    { key: "startPlan", href: "/doctor/new", icon: FilePlus2 },
+  ],
+  org: [
+    { key: "hotspots", href: "/org", icon: Flame, exact: true },
+    { key: "map", href: "/org/map", icon: Map },
+  ],
+  admin: [
+    { key: "overview", href: "/admin", icon: LayoutDashboard, exact: true },
+    { key: "users", href: "/admin/users", icon: Users },
+    { key: "verification", href: "/admin/doctors", icon: ShieldCheck },
+    { key: "content", href: "/admin/content", icon: FileCog },
+  ],
+};
+
+function isActive(pathname: string, item: Item) {
+  if (item.exact) return pathname === item.href;
+  return pathname === item.href || pathname.startsWith(`${item.href}/`) || (item.href === "/dashboard/reports" && pathname.startsWith("/dashboard/report/")) || (item.href === "/dashboard/doctors" && pathname.startsWith("/dashboard/consult/")) || (item.href === "/doctor" && pathname.startsWith("/doctor/plan/"));
+}
+
+/** Shown when the demo session doesn't match this dashboard. Not a security check. */
+function DemoGate({ role }: { role: Role }) {
+  const { t } = useI18n();
+  const { state, update } = useDemo();
+  const router = useRouter();
+  const signIn = () => {
+    update((s) => ({ ...s, session: { role, name: DEMO_NAMES[role] } }));
+  };
+  return (
+    <div className="grid min-h-dvh place-items-center bg-muted/40 p-4">
+      <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-3xl bg-card p-8 text-center shadow-soft">
+        <Logo />
+        <h1 className="text-xl font-semibold">{t.roles[role]} dashboard</h1>
+        <p className="text-sm text-muted-foreground">
+          {state.session
+            ? `You're signed in to the demo as ${t.roles[state.session.role].toLowerCase()}. Switch to the ${t.roles[role].toLowerCase()} demo to see this page.`
+            : "Sign in to see this dashboard."}
+        </p>
+        {role === "admin" ? (
+          <button type="button" onClick={() => router.push("/admin/login")} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground">
+            <LogIn className="size-4" /> Go to admin login
+          </button>
+        ) : (
+          <>
+            <button type="button" onClick={signIn} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground">
+              <LogIn className="size-4" /> Continue as demo {t.roles[role].toLowerCase()}
+            </button>
+            <Link href="/login" className="text-sm font-medium text-primary">Use the log-in page instead</Link>
+          </>
+        )}
+        <p className="text-xs text-muted-foreground">Demo sign-in: no real account or password is used.</p>
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><Globe className="size-4" /> Back to the website</Link>
+      </div>
+    </div>
+  );
+}
+
+export function DashboardShell({ role, children }: { role: Role; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { t } = useI18n();
+  const { state, loaded, update } = useDemo();
+  const [drawer, setDrawer] = useState(false);
+
+  if (!loaded) return <div className="min-h-dvh bg-background" />;
+  if (state.session?.role !== role) return <DemoGate role={role} />;
+
+  const signOut = () => {
+    update((s) => ({ ...s, session: null }));
+    router.push(role === "admin" ? "/admin/login" : "/");
+  };
+
+  const nav = (onNavigate?: () => void) => (
+    <nav aria-label="Dashboard" className="flex flex-col gap-1">
+      <span className="px-3 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground/80 uppercase">{t.roles[role]}</span>
+      {NAV[role].map((item) => {
+        const active = isActive(pathname, item);
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
+            className={cn("group relative flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm transition-colors", active ? "font-medium text-primary-foreground" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground")}
+          >
+            {active && (
+              <motion.span
+                layoutId={`dash-${onNavigate ? "drawer" : "rail"}`}
+                className="absolute inset-0 rounded-full bg-primary shadow-[0_6px_16px_-6px_color-mix(in_oklch,var(--primary)_70%,transparent)]"
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+              />
+            )}
+            <Icon className="relative size-4.5 transition-transform group-hover:scale-110" />
+            <span className="relative">{t.dash[item.key]}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  const userCard = (
+    <div className="flex items-center gap-3 rounded-2xl bg-muted/60 p-2.5">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-primary to-teal-400 text-sm font-medium text-primary-foreground">{state.session.name[0]}</span>
+      <div className="min-w-0 flex-1 leading-tight">
+        <div className="truncate text-sm font-medium">{state.session.name}</div>
+        <div className="text-[11px] text-muted-foreground">{t.roles[role]} · demo</div>
+      </div>
+      <button type="button" onClick={signOut} className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground" aria-label={t.dash.signOut} title={t.dash.signOut}>
+        <LogOut className="size-4" />
+      </button>
+    </div>
+  );
+
+  return (
+    <ToastProvider>
+    <div className="flex min-h-dvh bg-canvas">
+      <aside className="sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col gap-7 overflow-y-auto rounded-[1.6rem] bg-card p-4 shadow-card lg:flex">
+        <div className="px-2 pt-1"><Logo href={ROLE_HOME[role]} /></div>
+        {nav()}
+        <div className="mt-auto flex flex-col gap-3">
+          <SampleDataBadge className="self-start" />
+          {userCard}
+        </div>
+      </aside>
+
+      <AnimatePresence>
+        {drawer && (
+          <>
+            <motion.div className="fixed inset-0 z- bg-black/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} />
+            <motion.aside
+              className="fixed inset-y-2 left-2 z- flex w-72 flex-col gap-6 overflow-y-auto rounded-[1.6rem] bg-card p-4 shadow-2xl lg:hidden"
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 380, damping: 36 }}
+            >
+              <div className="flex items-center justify-between">
+                <Logo href={ROLE_HOME[role]} />
+                <button type="button" onClick={() => setDrawer(false)} className="grid size-9 place-items-center rounded-full border" aria-label="Close menu"><X className="size-4" /></button>
+              </div>
+              {nav(() => setDrawer(false))}
+              <div className="mt-auto flex flex-col gap-3">
+                <SampleDataBadge className="self-start" />
+                {userCard}
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z- bg-canvas/80 backdrop-blur-xl">
+          <div className="flex h-18 items-center justify-between gap-3 px-4 lg:px-8">
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={() => setDrawer(true)} className="grid size-10 place-items-center rounded-full bg-card shadow-card lg:hidden" aria-label="Open menu"><Menu className="size-4" /></button>
+              <span className="lg:hidden"><Logo href={ROLE_HOME[role]} /></span>
+            </div>
+            <PageSearch items={NAV[role].map((i) => ({ href: i.href, label: t.dash[i.key], icon: i.icon }))} />
+            <div className="flex items-center gap-2">
+              {role === "user" && (
+                <Link href="/dashboard/emergency" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-red-600 px-3.5 text-sm font-medium text-white shadow-[0_6px_16px_-6px_rgb(220_38_38/0.7)] hover:bg-red-700">
+                  <Siren className="size-4" /> <span className="hidden sm:inline">Urgent help</span>
+                </Link>
+              )}
+              <ThemeToggle />
+              <LanguageToggle className="hidden sm:inline-flex" />
+              <span className="hidden size-10 place-items-center rounded-full bg-linear-to-br from-primary to-teal-400 text-sm font-medium text-primary-foreground shadow-card sm:grid" title={state.session.name}>
+                {state.session.name[0]}
+              </span>
+            </div>
+          </div>
+          {role === "user" && <EmergencyBanner />}
+        </header>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 lg:px-8 lg:pb-12">{children}</main>
+      </div>
+
+      {role === "user" && <ChatWidget />}
+    </div>
+    </ToastProvider>
+  );
+}
+
+/** Jump to any page in this dashboard by typing its name (front-end only). */
+function PageSearch({ items }: { items: { href: string; label: string; icon: React.ComponentType<{ className?: string }> }[] }) {
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const matches = items.filter((i) => i.label.toLowerCase().includes(q.trim().toLowerCase()));
+  const go = (href: string) => {
+    setQ("");
+    setOpen(false);
+    router.push(href);
+  };
+  return (
+    <div className="relative hidden w-full max-w-sm md:block">
+      <div className="flex h-11 items-center gap-2.5 rounded-full bg-card pr-1.5 pl-1.5 shadow-card focus-within:ring-2 focus-within:ring-ring/30">
+        <span className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground"><Search className="size-4" /></span>
+        <input
+          value={q}
+          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 120)}
+          onKeyDown={(e) => { if (e.key === "Enter" && matches[0]) go(matches[0].href); if (e.key === "Escape") setOpen(false); }}
+          placeholder="Search pages…"
+          aria-label="Search dashboard pages"
+          className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+        />
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.16 }}
+            className="absolute inset-x-0 top-13 z-10 flex flex-col gap-0.5 rounded-2xl bg-popover p-1.5 shadow-card-hover"
+          >
+            {matches.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">No page matches</li>}
+            {matches.map(({ href, label, icon: Icon }) => (
+              <li key={href}>
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => go(href)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-muted">
+                  <Icon className="size-4 text-muted-foreground" /> {label}
+                </button>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function EmergencyBanner() {
+  const { state, update } = useDemo();
+  const pathname = usePathname();
+  return (
+    <AnimatePresence>
+      {state.emergency && pathname !== "/dashboard/emergency" && (
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden bg-red-600 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm lg:px-8">
+            <span className="flex items-center gap-2 font-medium"><Siren className="size-4" /> Urgent guidance is on. Tasks and points are paused.</span>
+            <span className="flex gap-2">
+              <Link href="/dashboard/emergency" className="rounded-full bg-white/20 px-3 py-1 font-semibold hover:bg-white/30">Open urgent help</Link>
+              <button type="button" onClick={() => update((s) => ({ ...s, emergency: false }))} className="rounded-full bg-white px-3 py-1 font-semibold text-red-700">I&apos;m safe now</button>
+            </span>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

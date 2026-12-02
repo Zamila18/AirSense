@@ -1,0 +1,36 @@
+{
+  "_note": "Sample forecast. Not a real prediction.",
+  "hourly": {
+    "nowIndex": 12,
+    "points": [
+      { "hour": "9 PM", "aqi": 150 }, { "hour": "10 PM", "aqi": 156 }, { "hour": "11 PM", "aqi": 162 },
+      { "hour": "12 AM", "aqi": 165 }, { "hour": "1 AM", "aqi": 168 }, { "hour": "2 AM", "aqi": 170 },
+      { "hour": "3 AM", "aqi": 166 }, { "hour": "4 AM", "aqi": 160 }, { "hour": "5 AM", "aqi": 158 },
+      { "hour": "6 AM", "aqi": 155 }, { "hour": "7 AM", "aqi": 150 }, { "hour": "8 AM", "aqi": 146 },
+      { "hour": "9 AM", "aqi": 140 }, { "hour": "10 AM", "aqi": 136 }, { "hour": "11 AM", "aqi": 130 },
+      { "hour": "12 PM", "aqi": 124 }, { "hour": "1 PM", "aqi": 118 }, { "hour": "2 PM", "aqi": 116 },
+      { "hour": "3 PM", "aqi": 120 }, { "hour": "4 PM", "aqi": 128 }, { "hour": "5 PM", "aqi": 138 },
+      { "hour": "6 PM", "aqi": 148 }, { "hour": "7 PM", "aqi": 155 }, { "hour": "8 PM", "aqi": 160 }
+    ]
+  },
+  "week": [
+    { "day": "Fri", "date": "4 Dec", "low": 150, "high": 175, "why": "Calm winds overnight trap smoke and dust near the ground." },
+    { "day": "Sat", "date": "5 Dec", "low": 130, "high": 160, "why": "Less weekend traffic, but brick kilns are still active." },
+    { "day": "Sun", "date": "6 Dec", "low": 140, "high": 170, "why": "Morning fog holds pollution until midday." },
+    { "day": "Mon", "date": "7 Dec", "low": 120, "high": 150, "why": "A light northerly wind helps clear the air." },
+    { "day": "Tue", "date": "8 Dec", "low": 110, "high": 140, "why": "Wind stays steady through the afternoon." },
+    { "day": "Wed", "date": "9 Dec", "low": 135, "high": 165, "why": "Wind drops and evening traffic builds up." },
+    { "day": "Thu", "date": "10 Dec", "low": 145, "high": 180, "why": "Still air expected; more uncertainty this far ahead." }
+  ],
+  "calendar": {
+    "_note": "Chance (%) of an Unhealthy day (AQI above 150) for the next 30 days, starting today (Thu 3 Dec 2026). Confidence falls with distance.",
+    "startDate": "2026-12-03",
+    "chances": [55, 62, 48, 58, 35, 30, 45, 60, 66, 70, 58, 52, 64, 72, 75, 68, 60, 55, 62, 70, 74, 78, 72, 66, 60, 65, 71, 76, 80, 74],
+    "confidence": { "highUntilDay": 7, "mediumUntilDay": 17 }
+  },
+  "bestTimes": [
+    { "day": "Today", "window": "1 PM – 3 PM", "aqi": "116–124", "note": "Cleanest air of the day before evening traffic." },
+    { "day": "Tomorrow", "window": "2 PM – 4 PM", "aqi": "135–150", "note": "Mornings look worse; plan errands for the afternoon." },
+    { "day": "Saturday", "window": "12 PM – 3 PM", "aqi": "125–140", "note": "Lighter traffic makes midday the best window." }
+  ]
+}

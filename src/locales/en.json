@@ -1,0 +1,42 @@
+{
+  "appName": "AirSense BD",
+  "sampleData": "Sample data",
+  "language": "বাংলা",
+  "site": {
+    "home": "Home",
+    "live": "Live air",
+    "map": "Map",
+    "forecast": "Forecast",
+    "how": "How it works",
+    "doctors": "For doctors",
+    "orgs": "For organizations",
+    "login": "Log in",
+    "signup": "Sign up",
+    "dashboard": "My dashboard",
+    "urgent": "Urgent help"
+  },
+  "dash": {
+    "home": "Dashboard",
+    "plan": "My Breathing & Progress",
+    "diary": "Check-in & diary",
+    "map": "Map",
+    "forecast": "Forecast",
+    "reports": "Report pollution",
+    "doctors": "Doctors",
+    "profile": "Profile",
+    "patients": "Patients",
+    "startPlan": "Start a plan",
+    "hotspots": "Hotspots & reports",
+    "overview": "Overview",
+    "users": "Users & profiles",
+    "verification": "Doctor verification",
+    "content": "Reports & content",
+    "signOut": "Sign out"
+  },
+  "roles": {
+    "user": "General user",
+    "doctor": "Doctor",
+    "org": "Organization",
+    "admin": "Admin"
+  }
+}

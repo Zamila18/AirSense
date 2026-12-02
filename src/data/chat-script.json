@@ -1,0 +1,40 @@
+{
+  "_note": "Scripted demo. Every answer is pre-written. No AI runs in this mockup.",
+  "greeting": "Hi Nadia! I can explain today's air and your Danger Meter. I share health information, not a diagnosis.",
+  "quick": [
+    {
+      "id": "today",
+      "question": "Is it safe to walk to class today?",
+      "answer": "Air near Mohammadpur is AQI 140 right now, which is High or Severe for you because of your asthma profile. If you walk, a fitted N95 brings your personal level down to High. The cleanest window today is 1–3 PM. Check that your prescribed inhaler is in your bag.",
+      "sources": ["WHO", "US EPA"]
+    },
+    {
+      "id": "mask",
+      "question": "Which mask helps most?",
+      "answer": "A well-fitted N95 or KN95 filters fine particles (PM2.5) much better than a cloth or surgical mask. Fit matters: it should seal around your nose and chin.",
+      "sources": ["US EPA", "WHO"]
+    },
+    {
+      "id": "exercise",
+      "question": "Can I exercise outside?",
+      "answer": "On days your meter shows High or above, choose indoor exercise or move it to the cleaner afternoon window. Your doctor's action plan comes first if it says something different.",
+      "sources": ["GINA", "US EPA"]
+    },
+    {
+      "id": "pm25",
+      "question": "What is PM2.5?",
+      "answer": "PM2.5 means tiny particles under 2.5 micrometres across, about 30 times thinner than a hair. They can travel deep into the lungs. In Dhaka they come mostly from brick kilns, traffic, construction dust and burning waste.",
+      "sources": ["WHO"]
+    },
+    {
+      "id": "bangla",
+      "question": "বাংলায় বলুন: আজ কি মাস্ক লাগবে?",
+      "answer": "হ্যাঁ। আজ মোহাম্মদপুরে AQI ১৪০, যা আপনার জন্য উচ্চ ঝুঁকি। বাইরে গেলে ভালোভাবে ফিট করা N95 মাস্ক পরুন এবং আপনার প্রেসক্রাইব করা ইনহেলার সাথে রাখুন।",
+      "sources": ["WHO", "US EPA"]
+    }
+  ],
+  "emergencyExample": {
+    "question": "I can't breathe properly and my reliever isn't helping",
+    "answer": "This may be an emergency. Follow the red-zone step in your action plan and call 999 or go to the nearest hospital now. This app cannot treat emergencies."
+  }
+}

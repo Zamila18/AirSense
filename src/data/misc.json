@@ -1,0 +1,29 @@
+{
+  "_note": "Sample data. Hospitals are fictional.",
+  "areas": ["Mohammadpur", "Mirpur", "Dhanmondi", "Uttara", "Gulshan", "Motijheel", "Farmgate"],
+  "ageBands": ["Under 12", "12–17", "18–39", "40–59", "60+"],
+  "conditions": ["Asthma", "COPD", "Allergies", "Breathing concern, not diagnosed", "Heart condition", "Pregnancy"],
+  "triggers": ["Dust", "Smoke", "Cold air", "Exercise", "Pollen", "Strong smells"],
+  "symptoms": ["Cough", "Wheeze", "Chest tightness", "Short of breath", "Itchy eyes", "Runny nose", "Headache"],
+  "hospitals": [
+    { "name": "Mohammadpur General Hospital (sample)", "distance": "1.2 km" },
+    { "name": "Shyamoli Chest Hospital (sample)", "distance": "2.8 km" },
+    { "name": "Dhanmondi City Clinic (sample)", "distance": "3.5 km" }
+  ],
+  "messages": {
+    "carry": "Air quality near campus is poor this morning (AQI 165). Before leaving for class, check that your prescribed inhaler is in your bag.",
+    "tomorrow": "Tomorrow morning looks High for you (forecast AQI 160–185). Pack your mask and reliever tonight.",
+    "weekly": "You reported comfortable breathing on 3 of 6 check-in days in the first week and 5 of 6 in the last week.",
+    "points": "You earned 110 green points this month by planting two saplings, sending three care photos and leading one family air-safety talk. Your next follow-up with Dr. Farhana is free.",
+    "emergency": "This may be an emergency. Follow the red-zone step in your action plan and call 999 or go to the nearest hospital now. This app cannot treat emergencies."
+  },
+  "diaryWeek": [
+    { "day": "Fri (Day 6)", "aqi": 128, "symptoms": 0 },
+    { "day": "Sat (Day 7)", "aqi": 150, "symptoms": 2 },
+    { "day": "Sun (Day 8)", "aqi": 138, "symptoms": 2 },
+    { "day": "Mon (Day 9)", "aqi": 118, "symptoms": 0 },
+    { "day": "Tue (Day 10)", "aqi": 142, "symptoms": 2 },
+    { "day": "Wed (Day 11)", "aqi": 150, "symptoms": 3 },
+    { "day": "Thu (Day 12)", "aqi": 140, "symptoms": 0 }
+  ]
+}

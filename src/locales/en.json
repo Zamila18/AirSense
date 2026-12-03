@@ -235,6 +235,19 @@
           "purifier": "Air purifier at home",
           "none": "None of these"
         }
+      },
+      "reports": {
+        "title": "Do you have medical reports from the last 12 months?",
+        "sub": "Breathing or blood test results help the meter. Uploading a report comes later in this demo.",
+        "options": {
+          "none": "I don't have any reports"
+        }
+      },
+      "emergencyContact": {
+        "title": "Who should we suggest you call in an emergency?",
+        "sub": "Someone close to you. Saved in this browser only.",
+        "name": "Their name",
+        "phone": "Their phone number"
       }
     },
     "onboarding": {
@@ -274,8 +287,135 @@
         "back": "Back",
         "urgent": "Urgent help",
         "saved": "Your answers are saved in this browser",
-        "range": "Enter a number from {min} to {max}."
+        "range": "Enter a number from {min} to {max}.",
+        "save": "Save",
+        "close": "Close"
       }
+    },
+    "sections": {
+      "basics": "Basics",
+      "breathing": "Breathing health",
+      "medicines": "Medicines and plan",
+      "exposures": "Smoke, dust and getting around",
+      "reports": "Medical reports",
+      "safety": "Emergency contact"
+    },
+    "completion": {
+      "ring": "Profile {pct}% complete",
+      "title": "Your health profile",
+      "complete": "{pct}% complete",
+      "sub": "How much you've answered, not how healthy you are.",
+      "answered": "{x} of {y} answered",
+      "answer": "Answer",
+      "done": "Done",
+      "important": "Breathing conditions or medicine instructions missing"
+    },
+    "banner": {
+      "add": "Add now",
+      "minute": "1 minute.",
+      "fields": {
+        "conditions": "Add your breathing conditions so the meter fits you.",
+        "medicines": "Add your prescribed medicines and your doctor's instructions.",
+        "actionPlan": "Tell us if you have a written action plan.",
+        "personalBestPef": "Add your personal best peak flow.",
+        "flareUps": "Tell us about bad breathing spells in the last year.",
+        "controlCheck": "Answer four quick questions about the last 4 weeks.",
+        "mmrc": "Tell us how breathless you get.",
+        "smoking": "Tell us whether you smoke.",
+        "secondHandSmoke": "Tell us if anyone smokes at home.",
+        "cookingFuel": "Tell us what you cook with.",
+        "dustyWork": "Tell us if your work is dusty or smoky.",
+        "commute": "Tell us how you get around.",
+        "protectionOwned": "Tell us which masks or purifier you have.",
+        "reports": "Add a medical report, or tell us you don't have one."
+      }
+    },
+    "status": {
+      "stable": "Stable",
+      "watch": "Watch",
+      "flare": "Flare-up",
+      "unknown": "Not checked in yet",
+      "urgent": "Urgent",
+      "confidence": "Confidence: {level}",
+      "levels": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      }
+    },
+    "home": {
+      "meterTitle": "How risky is it for you?",
+      "meterPill": "Personal Danger Meter",
+      "doing": "What are you doing?",
+      "protectionLabel": "Protection",
+      "why": "Why this level?",
+      "localAqi": "Local AQI",
+      "healthFactor": "Health",
+      "fromDoctor": "set by your doctor",
+      "fromProfile": "from your profile",
+      "symptoms": "Today's symptoms",
+      "effective": "Effective AQI for you",
+      "floor": "Your breathing isn't settled today, so your level won't go below {level}.",
+      "suggestionsTitle": "Suggestions for today",
+      "seeAll": "See all {n}",
+      "fewer": "Show fewer",
+      "actions": {
+        "checkIn": "Check in",
+        "planRoute": "Plan a route",
+        "bookTeleconsult": "Book a teleconsult"
+      },
+      "activity": {
+        "rest": "Rest",
+        "lightWalk": "Light walk",
+        "openCommute": "Open commute",
+        "exercise": "Exercise"
+      },
+      "protection": {
+        "none": "No mask",
+        "surgicalMask": "Surgical mask",
+        "n95": "Fitted N95",
+        "indoorsClosed": "Indoors, windows closed",
+        "purifier": "Air purifier"
+      },
+      "urgentTitle": "Get urgent help now",
+      "urgentBody": "Your check-in shows a danger sign. The meter and suggestions are paused.",
+      "urgentLink": "Open urgent help"
+    },
+    "checkIn": {
+      "title": "How is your breathing today?",
+      "diary": "Full diary",
+      "choices": {
+        "usual": "As usual",
+        "uncomfortable": "Uncomfortable",
+        "severe": "Very hard"
+      },
+      "chosen": {
+        "usual": "breathing as usual",
+        "uncomfortable": "uncomfortable"
+      },
+      "doneLead": "You checked in as",
+      "doneTail": ". Every check-in counts the same.",
+      "change": "Change",
+      "saved": "Check-in saved",
+      "details": "Add details if you like. Each one updates the meter.",
+      "symptoms": {
+        "breathing": "Breathing trouble",
+        "coughWheeze": "Cough or wheeze",
+        "eyeThroat": "Eyes, nose or throat"
+      },
+      "scale": [
+        "None",
+        "Mild",
+        "Some",
+        "Bad",
+        "Very bad"
+      ],
+      "night": "Woke at night because of breathing",
+      "reliever": "Times you used your reliever today",
+      "pef": "Peak flow",
+      "pefUnit": "L/min",
+      "pefPct": "{pct}% of your best",
+      "spo2": "Oxygen (SpO₂)"
     }
   }
 }

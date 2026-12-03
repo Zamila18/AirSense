@@ -13,6 +13,7 @@
  */
 import { useId, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "motion/react";
+import { useL, useTx } from "@/lib/i18n";
 import {
   Area,
   Bar,
@@ -120,23 +121,25 @@ function TipCard({ active, payload, label, series, labelFormat }: {
   series: ChartSeries[];
   labelFormat?: (label: string) => string;
 }) {
+  const l = useL();
+  const tx = useTx();
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
   return (
     <div className="frost-dark pointer-events-none min-w-32 rounded-xl px-3 py-2 text-[11px] shadow-[0_14px_30px_-14px_rgb(0_0_0/0.55)]">
       <div className="mb-1 flex items-center gap-1.5 text-white/60">
-        {label != null && (labelFormat ? labelFormat(String(label)) : label)}
-        {row.__forecast === true && <span className="rounded-full bg-white/15 px-1.5 text-[10px] text-white/85">Forecast</span>}
+        {label != null && tx(labelFormat ? labelFormat(String(label)) : String(label))}
+        {row.__forecast === true && <span className="rounded-full bg-white/15 px-1.5 text-[10px] text-white/85">{l("Forecast", "পূর্বাভাস")}</span>}
       </div>
       {series.map((s) => {
         const v = row[s.key];
         return (
           <div key={s.key} className="flex items-center gap-2 py-0.5">
-            <span className="text-sm font-semibold tabular-nums">{typeof v === "number" ? (s.format ? s.format(v) : v) : "–"}</span>
+            <span className="text-sm font-semibold tabular-nums">{typeof v === "number" ? tx(s.format ? s.format(v) : String(v)) : "–"}</span>
             <span className="flex items-center gap-1.5 text-white/70">
               <span className="h-0.5 w-2.5 rounded-full" style={{ background: s.color }} />
-              {s.label}
-              {typeof v !== "number" && " · no reading"}
+              {tx(s.label)}
+              {typeof v !== "number" && l(" · no reading", " · মাপা হয়নি")}
             </span>
           </div>
         );
@@ -192,7 +195,8 @@ function NowPill({ viewBox, text }: { viewBox?: { x?: number; y?: number }; text
   );
 }
 
-function Axes({ xKey, hideX, band, xInterval, xTickFormat, domain, ticks, yFormat }: Pick<Common, "xKey" | "hideX" | "band" | "xInterval" | "xTickFormat" | "domain" | "ticks" | "yFormat">) {
+// tx: the reader's words and digits for tick labels ("Day 5" → "দিন ৫", "9 PM" → "রাত ৯টা").
+function Axes({ xKey, hideX, band, xInterval, xTickFormat, domain, ticks, yFormat, tx }: Pick<Common, "xKey" | "hideX" | "band" | "xInterval" | "xTickFormat" | "domain" | "ticks" | "yFormat"> & { tx: (s: string) => string }) {
   // Lines run edge to edge (a point scale); bars, and lines stacked with bars, use day slots.
   const x = band ? ({ scale: "band" } as const) : ({ scale: "point", padding: { left: 12, right: 12 } } as const);
   return (
@@ -210,7 +214,7 @@ function Axes({ xKey, hideX, band, xInterval, xTickFormat, domain, ticks, yForma
           tickMargin={10}
           minTickGap={18}
           interval={xInterval ?? "preserveStartEnd"}
-          tickFormatter={xTickFormat}
+          tickFormatter={(v) => tx(xTickFormat ? xTickFormat(v) : String(v))}
         />
       )}
       <YAxis
@@ -221,7 +225,7 @@ function Axes({ xKey, hideX, band, xInterval, xTickFormat, domain, ticks, yForma
         tickLine={false}
         axisLine={false}
         tick={TICK}
-        tickFormatter={yFormat}
+        tickFormatter={(v) => tx(yFormat ? yFormat(v) : String(v))}
       />
     </>
   );
@@ -248,6 +252,7 @@ export function TrendChart({
   forecastFrom?: number;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const tx = useTx();
   const { ref, show, animate } = useDrawIn();
   const data =
     forecastFrom == null
@@ -270,12 +275,12 @@ export function TrendChart({
             threshold && (
               <span className="flex items-center gap-2">
                 <span className="w-3.5 border-t-[1.5px] border-dashed" style={{ borderColor: threshold.color ?? "var(--foreground)" }} />
-                {threshold.label}
+                {tx(threshold.label)}
               </span>
             )
           }
         >
-          {c.caption}
+          {typeof c.caption === "string" ? tx(c.caption) : c.caption}
         </Caption>
       )}
       <div ref={ref} style={{ height }}>
@@ -297,7 +302,7 @@ export function TrendChart({
                   </linearGradient>
                 ))}
               </defs>
-              {Axes(c)}
+              {Axes({ ...c, tx })}
               {threshold && (
                 <ReferenceLine y={threshold.value} stroke={threshold.color ?? "var(--foreground)"} strokeOpacity={0.45} strokeDasharray="4 4" />
               )}
@@ -306,7 +311,7 @@ export function TrendChart({
                   x={c.data[marker.index]?.[c.xKey] as string}
                   stroke="var(--foreground)"
                   strokeOpacity={0.3}
-                  label={(p: { viewBox?: { x?: number; y?: number } }) => <NowPill viewBox={p.viewBox} text={marker.label} />}
+                  label={(p: { viewBox?: { x?: number; y?: number } }) => <NowPill viewBox={p.viewBox} text={tx(marker.label)} />}
                 />
               )}
               <Tooltip
@@ -382,6 +387,7 @@ export function BarTrend({
   active?: number | null;
 }) {
   const { ref, show, animate } = useDrawIn();
+  const tx = useTx();
   const [own, setOwn] = useState<number | null>(null);
   const hover = active !== undefined ? active : own;
   const setHover = (i: number | null) => (c.onActive ? c.onActive(i) : setOwn(i));
@@ -396,7 +402,7 @@ export function BarTrend({
 
   return (
     <div className={c.className}>
-      {c.caption && <Caption color={colorFor ? undefined : series.color}>{c.caption}</Caption>}
+      {c.caption && <Caption color={colorFor ? undefined : series.color}>{typeof c.caption === "string" ? tx(c.caption) : c.caption}</Caption>}
       <div ref={ref} style={{ height }}>
         {show && (
           <ResponsiveContainer width="100%" height="100%">
@@ -408,7 +414,7 @@ export function BarTrend({
               onMouseMove={(s) => setHover(toIndex(s))}
               onMouseLeave={() => setHover(null)}
             >
-              {Axes({ ...c, band: true })}
+              {Axes({ ...c, band: true, tx })}
               <Tooltip
                 cursor={false}
                 position={{ y: 0 }}
@@ -459,7 +465,7 @@ export function BarTrend({
                           fill={value === 0 ? "var(--muted-foreground)" : "var(--foreground)"}
                           style={{ opacity: hover == null || hover === index ? 1 : 0.35, transition: "opacity 200ms" }}
                         >
-                          {series.format ? series.format(value) : value}
+                          {tx(series.format ? series.format(value) : String(value))}
                         </text>
                       );
                     }}

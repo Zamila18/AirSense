@@ -352,7 +352,8 @@ export function CheckInCard({ className }: { className?: string }) {
       {state.checkInToday ? (
         <>
           <Notice tone="leaf" icon={CheckCircle2}>
-            {K.doneLead} <b>{K.chosen[state.checkInToday]}</b>. {K.doneTail}{" "}
+            {K.doneLead} <b>{K.chosen[state.checkInToday]}</b>
+            {K.doneTail}{" "}
             <button type="button" className="font-medium underline" onClick={() => update((s) => ({ ...s, checkInToday: null, todayCheckIn: null }))}>
               {K.change}
             </button>

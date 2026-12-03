@@ -2,30 +2,36 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Smile, Frown, Siren, ArrowRight, CloudSun, NotebookPen, Stethoscope, Megaphone, Backpack, CheckCircle2, Wind, Gauge, Activity, Gift } from "lucide-react";
-import { PageHeader, Stagger, StaggerItem, Notice, Pill } from "@/components/kit";
-import { MeterCard, ActionPlanCard, useMeter } from "@/components/air";
-import { Panel, PanelTitle, StatCard, PeriodSwitch, Legend, DeltaChip, TipsCard, Ring, MiniBars, useToast } from "@/components/dash";
+import { ArrowRight, CloudSun, NotebookPen, Stethoscope, Megaphone, Wind, Gauge, Activity, Gift } from "lucide-react";
+import { PageHeader, Stagger, StaggerItem, Pill } from "@/components/kit";
+import { CheckInCard, MissingInfoBanner, PersonalMeterCard, SuggestionsCard } from "@/components/health";
+import { Panel, PanelTitle, StatCard, PeriodSwitch, Legend, DeltaChip, TipsCard, Ring, MiniBars } from "@/components/dash";
 import { AqiFlowCharts, TrendChart, AQI_SERIES, AQI_THRESHOLD } from "@/components/charts";
 import { useDemo } from "@/lib/demo-store";
 import { aqiCategory } from "@/lib/levels";
+import { evaluateMeter } from "@/lib/meter";
+import { adviseToday } from "@/lib/suggestions";
+import type { ActivityId, ProtectionId } from "@/lib/risk";
 import { pointsTotal } from "@/lib/plan";
 import aqiData from "@/data/aqi.json";
 import daily from "@/data/daily.json";
 import forecast from "@/data/forecast.json";
-import misc from "@/data/misc.json";
 
 const TODAY = aqiData.today.planDay;
 const AQI_COLOR = AQI_SERIES.color;
 const FLOW_COLOR = "var(--primary)";
 
 export default function UserDashboardPage() {
-  const router = useRouter();
-  const toast = useToast();
-  const { state, update } = useDemo();
-  const meter = useMeter("asthmaPatient");
+  const { state } = useDemo();
   const [range, setRange] = useState<"7" | "all">("all");
+  // The patient's own meter, health status and suggestions from their profile and today's
+  // check-in (build step 4, owner, 3 Dec 2026). Today's sample AQI keeps Nadia at 140 → 210 Severe.
+  const [activity, setActivity] = useState<ActivityId>("rest");
+  const [protection, setProtection] = useState<ProtectionId>("none");
+  const aqi = aqiData.today.aqi;
+  const tomorrowLevel = evaluateMeter({ aqi: forecast.week[0].high, profile: state.health }).level.id;
+  const { meter, suggestions } = adviseToday({ aqi, profile: state.health, checkIn: state.todayCheckIn, activity, protection, overrides: state.admin.ruleOverrides, tomorrowLevel });
+  const area = !state.health.homeArea || state.health.homeArea === aqiData.today.area ? aqiData.today.area : "Dhaka";
   const firstName = state.session?.name.split(" ")[0] ?? "there";
 
   const soFar = daily.days.filter((d) => d.day <= TODAY);
@@ -39,27 +45,19 @@ export default function UserDashboardPage() {
   const tomorrow = forecast.week[0];
   const hourly = forecast.hourly.points;
 
-  const checkIn = (choice: "usual" | "uncomfortable" | "severe") => {
-    if (choice === "severe") {
-      update((s) => ({ ...s, emergency: true }));
-      router.push("/dashboard/emergency");
-      return;
-    }
-    update((s) => ({ ...s, checkInToday: choice }));
-    toast("Check-in saved", choice === "usual" ? "Breathing as usual" : "Uncomfortable");
-  };
-
   return (
     <>
       <PageHeader eyebrow="Thursday 3 December" title={`Good morning, ${firstName}`} subtitle={`Day ${TODAY} of your breathing plan`}>
         <Pill tone="outline">Demo profile · fictional</Pill>
       </PageHeader>
+      {/* The missing-info banner, one field at a time (owner, 3 Dec 2026: under the greeting) */}
+      <MissingInfoBanner className="mb-4" />
 
       <Stagger className="grid gap-4 lg:grid-cols-12">
         {/* Stat row */}
         <StaggerItem className="col-span-full grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard label="Today's AQI · Mohammadpur" icon={Wind} tone="amber" value={aqiData.today.aqi} foot={aqiCategory(aqiData.today.aqi).label} footTone="warn" />
-          <StatCard label="Your effective AQI" icon={Gauge} tone="rose" value={meter.result.effectiveAqi} foot={`${meter.result.level.label} for you right now`} footTone="bad" />
+          <StatCard label={`Today's AQI · ${area}`} icon={Wind} tone="amber" value={aqi} foot={aqiCategory(aqi).label} footTone="warn" />
+          <StatCard label="Your effective AQI" icon={Gauge} tone="rose" value={meter.effectiveAqi} foot={`${meter.level.label} for you right now`} footTone="bad" />
           <StatCard label="Breathing plan" icon={Activity} tone="primary" value={TODAY} prefix="Day " suffix=" / 30" foot="Level 2 · Building" />
           <StatCard label="Green points" icon={Gift} tone="leaf" value={pointsTotal()} suffix=" / 100" foot="Next follow-up is free" footTone="good" />
         </StaggerItem>
@@ -96,33 +94,14 @@ export default function UserDashboardPage() {
             ]}
             action={<Link href="/dashboard/forecast" className="inline-flex h-9 items-center gap-2 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90">Open forecast <ArrowRight className="size-3.5" /></Link>}
           />
-          <Panel className="flex-1">
-            <PanelTitle action={<Link href="/dashboard/diary" className="text-xs font-medium text-primary">Full diary</Link>}>How is your breathing today?</PanelTitle>
-            {state.checkInToday ? (
-              <Notice tone="leaf" icon={CheckCircle2}>
-                You checked in as <b>{state.checkInToday === "usual" ? "breathing as usual" : "uncomfortable"}</b>. Every check-in counts the same.{" "}
-                <button type="button" className="font-medium underline" onClick={() => update((s) => ({ ...s, checkInToday: null }))}>Change</button>
-              </Notice>
-            ) : (
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: "usual" as const, label: "As usual", icon: Smile, cls: "bg-leaf/10 text-leaf hover:ring-leaf" },
-                  { id: "uncomfortable" as const, label: "Uncomfortable", icon: Frown, cls: "bg-amber-500/10 text-amber-600 hover:ring-amber-500" },
-                  { id: "severe" as const, label: "Very hard", icon: Siren, cls: "bg-red-500/10 text-red-600 hover:ring-red-600" },
-                ].map(({ id, label, icon: Icon, cls }) => (
-                  <button key={id} type="button" onClick={() => checkIn(id)} className={`flex flex-col items-center gap-1.5 rounded-2xl p-3 text-xs font-medium ring-1 ring-transparent transition-all hover:-translate-y-0.5 ${cls}`}>
-                    <Icon className="size-6" /> <span className="text-foreground">{label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-            <Notice className="mt-3 text-xs" icon={Backpack}>{misc.messages.carry}</Notice>
-          </Panel>
+          <CheckInCard className="flex-1" />
         </StaggerItem>
 
-        {/* Danger meter + action plan */}
-        <StaggerItem className="lg:col-span-7"><MeterCard meter={meter} className="h-full" /></StaggerItem>
-        <StaggerItem className="lg:col-span-5"><ActionPlanCard meter={meter} className="h-full" /></StaggerItem>
+        {/* The patient's Danger Meter with today's health status and confidence, and four suggestions */}
+        <StaggerItem className="lg:col-span-7">
+          <PersonalMeterCard aqi={aqi} meter={meter} controls={{ activity, setActivity, protection, setProtection }} className="h-full" />
+        </StaggerItem>
+        <StaggerItem className="lg:col-span-5"><SuggestionsCard suggestions={suggestions} level={meter.level.id} className="h-full" /></StaggerItem>
 
         {/* Hourly */}
         <StaggerItem className="lg:col-span-8">

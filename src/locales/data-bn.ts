@@ -97,6 +97,14 @@ export const DATA_BN: Record<string, string> = {
   Sunny: "রোদ",
   "Partly cloudy": "আংশিক মেঘলা",
 
+  // Charts
+  AQI: "একিউআই",
+  "Peak flow": "পিক ফ্লো",
+  "Unhealthy above 150": "১৫০-এর বেশি হলে অস্বাস্থ্যকর",
+  "Local AQI": "আপনার এলাকার একিউআই",
+  "Morning peak flow · % of personal best": "সকালের পিক ফ্লো · নিজের সেরার কত %",
+  Now: "এখন",
+
   // Pollutants
   "PM2.5": "পিএম ২.৫",
   PM10: "পিএম ১০",

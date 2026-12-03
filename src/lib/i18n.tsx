@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import en from "@/locales/en.json";
 import bn from "@/locales/bn.json";
 import { DATA_BN, DAY_BN, MONTH_BN } from "@/locales/data-bn";
-import { bnDigits } from "@/lib/bn";
+import { bnDigits, hourLabel } from "@/lib/bn";
 
 export type Lang = "en" | "bn";
 type Dict = typeof en;
@@ -86,7 +86,17 @@ export function useNum() {
 /** The sample data's own words (places, tasks, notes) in the reader's language. */
 export function useTx() {
   const { lang } = useI18n();
-  return useCallback((s: string) => (lang === "bn" ? (DATA_BN[s] ?? bnDigits(s)) : s), [lang]);
+  return useCallback((s: string) => (lang === "bn" ? txBn(s) : s), [lang]);
+}
+
+/** A sample word in Bangla: the dictionary first, then "9 PM" → "রাত ৯টা" and "Day 5" → "দিন ৫". */
+function txBn(s: string): string {
+  if (DATA_BN[s]) return DATA_BN[s];
+  const hour = /^(d{1,2}) (AM|PM)$/.exec(s);
+  if (hour) return hourLabel((Number(hour[1]) % 12) + (hour[2] === "PM" ? 12 : 0), "bn");
+  const day = /^Day (d+)$/.exec(s);
+  if (day) return `দিন ${bnDigits(day[1])}`;
+  return bnDigits(s);
 }
 
 /** "4 Dec" → "৪ ডিসেম্বর"; "Fri" → "শুক্র" (or "শুক্রবার" with long). */

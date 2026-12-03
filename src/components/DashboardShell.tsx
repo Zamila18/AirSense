@@ -15,6 +15,7 @@ import { Logo } from "@/components/Logo";
 import { LanguageToggle } from "@/components/toggles";
 import { ChatWidget } from "@/components/ChatWidget";
 import { Onboarding } from "@/components/Onboarding";
+import { ProfileAvatar } from "@/components/health";
 import { useI18n, useL } from "@/lib/i18n";
 import { useDemo, withDemoPatient, ROLE_HOME, DEMO_NAMES, type Role } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
@@ -198,9 +199,14 @@ export function DashboardShell({ role, children }: { role: Role; children: React
                 </Link>
               )}
               <LanguageToggle className="hidden sm:inline-flex" />
-              <span className="hidden size-10 place-items-center rounded-full bg-linear-to-br from-primary to-teal-400 text-sm font-medium text-primary-foreground shadow-card sm:grid" title={state.session.name}>
-                {state.session.name[0]}
-              </span>
+              {/* A patient's avatar carries the completion ring and an amber dot while key answers are missing (owner, 3 Dec 2026) */}
+              {role === "user" ? (
+                <ProfileAvatar name={state.session.name} className="hidden sm:block" />
+              ) : (
+                <span className="hidden size-10 place-items-center rounded-full bg-linear-to-br from-primary to-teal-400 text-sm font-medium text-primary-foreground shadow-card sm:grid" title={state.session.name}>
+                  {state.session.name[0]}
+                </span>
+              )}
             </div>
           </div>
           {role === "user" && <EmergencyBanner />}

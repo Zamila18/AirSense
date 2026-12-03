@@ -6,6 +6,7 @@ import { Card, CardTitle, PageHeader, Pill, Btn, Chip, Field, inputClass, Notice
 import { useI18n } from "@/lib/i18n";
 import { useDemo, INITIAL_STATE } from "@/lib/demo-store";
 import { emptyProfile } from "@/lib/profile";
+import { HealthProfileCard } from "@/components/health";
 import misc from "@/data/misc.json";
 
 const NOTIFICATIONS: { id: string; label: string; sub: string }[] = [
@@ -48,6 +49,10 @@ export default function ProfilePage() {
         <Pill tone="outline">{p.name || "Profile"} · fictional</Pill>
       </PageHeader>
       <Stagger className="grid gap-5 lg:grid-cols-2">
+        {/* The completion ring and each section's answers (build step 3, owner, 3 Dec 2026) */}
+        <StaggerItem className="lg:col-span-2">
+          <HealthProfileCard />
+        </StaggerItem>
         <StaggerItem>
           <Card className="h-full">
             <CardTitle icon={User}>About you</CardTitle>

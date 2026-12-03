@@ -13,10 +13,10 @@ import { ToastProvider } from "@/components/dash";
 import { HeroPanel } from "@/components/site";
 import { Logo } from "@/components/Logo";
 import { LanguageToggle } from "@/components/toggles";
-import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { ChatWidget } from "@/components/ChatWidget";
-import { useI18n } from "@/lib/i18n";
-import { useDemo, ROLE_HOME, DEMO_NAMES, type Role } from "@/lib/demo-store";
+import { Onboarding } from "@/components/Onboarding";
+import { useI18n, useL } from "@/lib/i18n";
+import { useDemo, withDemoPatient, ROLE_HOME, DEMO_NAMES, type Role } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 import en from "@/locales/en.json";
 
@@ -61,7 +61,7 @@ function DemoGate({ role }: { role: Role }) {
   const { state, update } = useDemo();
   const router = useRouter();
   const signIn = () => {
-    update((s) => ({ ...s, session: { role, name: DEMO_NAMES[role] } }));
+    update((s) => (role === "user" ? withDemoPatient(s) : { ...s, session: { role, name: DEMO_NAMES[role] } }));
   };
   return (
     <HeroPanel className="grid place-items-center p-4">
@@ -85,7 +85,7 @@ function DemoGate({ role }: { role: Role }) {
             <Link href="/login" className="text-sm font-medium text-primary">Use the log-in page instead</Link>
           </>
         )}
-        <p className="text-xs text-muted-foreground">Demo sign-in: no real account or password is used.</p>
+        <p className="text-xs text-muted-foreground">Demo sign-in with sample data: no real account or password is used.</p>
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><Globe className="size-4" /> Back to the website</Link>
       </div>
     </HeroPanel>
@@ -96,6 +96,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useI18n();
+  const l = useL();
   const { state, loaded, update } = useDemo();
   const [drawer, setDrawer] = useState(false);
 
@@ -155,10 +156,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
       <aside className="sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col gap-7 overflow-y-auto rounded-[1.5rem] bg-card p-4 shadow-card lg:flex">
         <div className="px-2 pt-1"><Logo href={ROLE_HOME[role]} /></div>
         {nav()}
-        <div className="mt-auto flex flex-col gap-3">
-          <SampleDataBadge className="self-start" />
-          {userCard}
-        </div>
+        <div className="mt-auto">{userCard}</div>
       </aside>
 
       <AnimatePresence>
@@ -177,10 +175,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
                 <button type="button" onClick={() => setDrawer(false)} className="grid size-9 place-items-center rounded-full bg-muted" aria-label="Close menu"><X className="size-4" /></button>
               </div>
               {nav(() => setDrawer(false))}
-              <div className="mt-auto flex flex-col gap-3">
-                <SampleDataBadge className="self-start" />
-                {userCard}
-              </div>
+              <div className="mt-auto">{userCard}</div>
             </motion.aside>
           </>
         )}
@@ -210,10 +205,18 @@ export function DashboardShell({ role, children }: { role: Role; children: React
           </div>
           {role === "user" && <EmergencyBanner />}
         </header>
-        <main className="relative mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 lg:px-8 lg:pb-12">{children}</main>
+        <main className="relative mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 lg:px-8 lg:pb-12">
+          {children}
+          {/* Round 1 rule: every screen says its data is sample data. Plain text: the owner removed the capsules (3 Dec 2026). */}
+          <p className="mt-12 text-xs text-muted-foreground">
+            {l("Sample data: all people, readings and reports shown are fictional.", "নমুনা ডেটা: এখানে দেখানো সব মানুষ, রিডিং আর রিপোর্ট কাল্পনিক।")}
+          </p>
+        </main>
       </div>
 
       {role === "user" && <ChatWidget />}
+      {/* A patient who has just signed up answers the health questions first (owner, 3 Dec 2026). Never over the emergency page. */}
+      {role === "user" && <Onboarding open={!!state.onboarding && pathname !== "/dashboard/emergency"} />}
     </div>
     </ToastProvider>
   );

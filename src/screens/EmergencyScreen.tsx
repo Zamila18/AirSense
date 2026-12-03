@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { Siren, Phone, Hospital, BellRing, CheckCircle2, PauseCircle } from "lucide-react";
 import { Btn } from "@/components/kit";
-import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { useDemo } from "@/lib/demo-store";
 import misc from "@/data/misc.json";
 
@@ -34,7 +33,6 @@ export default function EmergencyPage() {
             </motion.span>
             Urgent help
           </span>
-          <SampleDataBadge className="border-white/50 bg-white/15 text-white" />
         </div>
         <p className="text-lg leading-relaxed font-medium">{misc.messages.emergency}</p>
         <a href="tel:999" className="flex h-16 items-center justify-center gap-3 rounded-2xl bg-white text-xl font-bold text-red-700 transition-transform hover:scale-[1.01]">

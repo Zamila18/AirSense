@@ -9,16 +9,16 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  Activity, ArrowRight, Backpack, Check, ChevronLeft, Ellipsis, Footprints, GraduationCap, HandHeart, Landmark, Lock,
+  Activity, ArrowRight, Backpack, ChevronLeft, Ellipsis, Footprints, GraduationCap, HandHeart, Landmark, Lock,
   MapPin, Megaphone, Newspaper, Smartphone, Sparkles, Stethoscope, Sun, Users, Wind, type LucideIcon,
 } from "lucide-react";
 import { GLOW } from "@/components/site";
+import { BreathingOrb, DoneTick, EASE, LanguagePicker, OptionButton, type ChoiceLayout } from "@/components/popup";
 import { useI18n, useL, useNum, type Lang } from "@/lib/i18n";
 import { DATA_BN } from "@/locales/data-bn";
 import { cn } from "@/lib/utils";
 
 export const WELCOME_KEY = "airsense-welcome-v1";
-const EASE = [0.22, 1, 0.36, 1] as const;
 const AUTO_CLOSE_MS = 5000;
 
 type Pair = readonly [en: string, bn: string];
@@ -27,7 +27,7 @@ type Option = { id: string; label: Pair; hint?: Pair; icon?: LucideIcon; exclusi
 type Question = {
   id: QuestionId;
   multi?: boolean;
-  layout: "list" | "tiles" | "chips";
+  layout: ChoiceLayout;
   title: Pair;
   sub: Pair;
   options: Option[];
@@ -356,7 +356,9 @@ export function Welcome({ open, onClose }: { open: boolean; onClose: () => void 
                         {q.options.map((o, i) => (
                           <OptionButton
                             key={o.id}
-                            option={o}
+                            label={l(o.label[0], o.label[1])}
+                            hint={o.hint && l(o.hint[0], o.hint[1])}
+                            icon={o.icon}
                             layout={q.layout}
                             multi={!!q.multi}
                             on={picked.includes(o.id)}
@@ -443,83 +445,6 @@ export function Welcome({ open, onClose }: { open: boolean; onClose: () => void 
   );
 }
 
-function OptionButton({ option: o, layout, multi, on, index, reduce, onClick, className }: {
-  option: Option;
-  layout: Question["layout"];
-  multi: boolean;
-  on: boolean;
-  index: number;
-  reduce: boolean;
-  onClick: () => void;
-  className?: string;
-}) {
-  const l = useL();
-  const Icon = o.icon;
-  // Radio-style ring for one choice, a rounded square for several
-  const mark = (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-5 shrink-0 place-items-center border transition-all duration-200",
-        multi ? "rounded-md" : "rounded-full",
-        on ? "border-foreground bg-foreground text-background" : "border-foreground/20 bg-card",
-      )}
-    >
-      <motion.span initial={false} animate={{ scale: on ? 1 : 0, opacity: on ? 1 : 0 }} transition={{ type: "spring", stiffness: 600, damping: 30 }}>
-        <Check className="size-3" strokeWidth={3.5} />
-      </motion.span>
-    </span>
-  );
-  return (
-    <motion.button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      initial={reduce ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: 0.04 * index, ease: EASE }}
-      className={cn(
-        "relative flex rounded-2xl border bg-card text-left transition-[border-color,background-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-        on ? "border-foreground shadow-card" : "border-foreground/10 hover:border-foreground/25",
-        layout === "tiles" ? "flex-col items-start gap-1 px-4 pt-4 pb-3.5" : "items-center gap-3 px-4",
-        layout === "list" && "min-h-14 py-3",
-        layout === "chips" && "min-h-12 py-2.5",
-        className,
-      )}
-    >
-      {layout === "tiles" ? (
-        <>
-          <span className="flex w-full items-start justify-between gap-2">
-            <span className="text-xl font-semibold tracking-tight tabular-nums">{l(o.label[0], o.label[1])}</span>
-            {mark}
-          </span>
-          {o.hint && <span className="text-sm text-muted-foreground">{l(o.hint[0], o.hint[1])}</span>}
-        </>
-      ) : (
-        <>
-          {Icon && (
-            <span
-              aria-hidden
-              className={cn(
-                "grid shrink-0 place-items-center rounded-xl transition-colors duration-200",
-                layout === "chips" ? "size-7" : "size-9",
-                on ? "bg-foreground text-background" : "bg-muted text-foreground/70",
-              )}
-            >
-              <Icon className={layout === "chips" ? "size-3.5" : "size-4.5"} />
-            </span>
-          )}
-          <span className="min-w-0 flex-1 leading-tight">
-            <span className={cn("block font-medium", layout === "chips" && "text-[15px]")}>{l(o.label[0], o.label[1])}</span>
-            {o.hint && <span className="mt-0.5 block text-xs text-muted-foreground">{l(o.hint[0], o.hint[1])}</span>}
-          </span>
-          {mark}
-        </>
-      )}
-    </motion.button>
-  );
-}
-
 function WelcomeScreen({ titleId, focusRef, lang, setLanguage, onStart, onSkip, reduce }: {
   titleId: string;
   focusRef: (el: HTMLElement | null) => void;
@@ -534,25 +459,7 @@ function WelcomeScreen({ titleId, focusRef, lang, setLanguage, onStart, onSkip, 
     // Phones keep the buttons at the bottom, in thumb reach; larger screens centre everything
     <div className="flex flex-1 flex-col items-center px-6 pt-10 pb-7 text-center sm:justify-center-safe sm:px-12 sm:py-10">
       {/* A slow "breathing" orb: in for two seconds, out for two */}
-      <div aria-hidden className="relative grid size-40 place-items-center">
-        {[0, 1, 2].map((i) => (
-          <motion.span
-            key={i}
-            className="absolute inset-0 rounded-full bg-primary/12"
-            initial={false}
-            animate={reduce ? { scale: 0.7 + i * 0.15, opacity: 0.5 } : { scale: [0.62 + i * 0.12, 0.86 + i * 0.14, 0.62 + i * 0.12], opacity: [0.55, 0.25, 0.55] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: i * 0.25 }}
-          />
-        ))}
-        <motion.span
-          className="relative grid size-20 place-items-center rounded-full bg-linear-to-br from-teal-400 to-primary text-primary-foreground shadow-[0_18px_40px_-14px_rgb(13_148_136/0.7)]"
-          initial={reduce ? false : { scale: 0.6, opacity: 0 }}
-          animate={reduce ? { scale: 1, opacity: 1 } : { scale: [1, 1.07, 1], opacity: 1 }}
-          transition={reduce ? { duration: 0 } : { scale: { duration: 4, repeat: Infinity, ease: "easeInOut" }, opacity: { duration: 0.4 } }}
-        >
-          <Wind className="size-9" />
-        </motion.span>
-      </div>
+      <BreathingOrb reduce={reduce} />
 
       <h2 id={titleId} ref={focusRef} tabIndex={-1} className="mt-6 text-[2rem] leading-[1.05] font-semibold tracking-[-0.03em] text-balance outline-none sm:text-[2.5rem]">
         {l("Welcome to AirSense", "AirSense-এ স্বাগতম")}
@@ -565,23 +472,7 @@ function WelcomeScreen({ titleId, focusRef, lang, setLanguage, onStart, onSkip, 
       </p>
 
       {/* Language first: many visitors will want Bangla from the start */}
-      <div role="group" aria-label={l("Language", "ভাষা")} className="mt-7 inline-flex rounded-full bg-muted p-1">
-        {(["en", "bn"] as const).map((code) => (
-          <button
-            key={code}
-            type="button"
-            lang={code}
-            aria-pressed={lang === code}
-            onClick={() => setLanguage(code)}
-            className={cn("relative rounded-full px-5 py-2 text-sm font-medium transition-colors", lang === code ? "text-foreground" : "text-foreground/55 hover:text-foreground")}
-          >
-            {lang === code && (
-              <motion.span layoutId="welcome-lang" className="absolute inset-0 rounded-full bg-card shadow-card" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
-            )}
-            <span className="relative">{code === "en" ? "English" : "বাংলা"}</span>
-          </button>
-        ))}
-      </div>
+      <LanguagePicker lang={lang} onChange={setLanguage} label={l("Language", "ভাষা")} layoutId="welcome-lang" className="mt-7" />
 
       <div className="mt-auto flex w-full max-w-sm flex-col items-center gap-3 pt-8 sm:mt-10 sm:pt-0">
         <button type="button" onClick={onStart} className="btn-ink h-13 w-full text-base">
@@ -613,17 +504,7 @@ function DoneScreen({ titleId, focusRef, reduce, onFinish, area, areaLabel, chip
   return (
     <div className="flex flex-1 flex-col items-center px-6 pt-14 pb-7 text-center sm:justify-center-safe sm:px-12 sm:py-10">
       {/* A tick that draws itself inside a teal circle */}
-      <motion.div
-        aria-hidden
-        className="grid size-24 place-items-center rounded-full bg-linear-to-br from-teal-400 to-primary text-primary-foreground shadow-[0_22px_50px_-16px_rgb(13_148_136/0.75)]"
-        initial={reduce ? false : { scale: 0.4, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 380, damping: 18 }}
-      >
-        <svg viewBox="0 0 48 48" className="size-12" fill="none" stroke="currentColor" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round">
-          <motion.path d="M13 25l7.5 7.5L35 17" initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, delay: 0.25, ease: EASE }} />
-        </svg>
-      </motion.div>
+      <DoneTick reduce={reduce} />
 
       <h2 id={titleId} ref={focusRef} tabIndex={-1} className="mt-8 text-[2rem] leading-[1.05] font-semibold tracking-[-0.03em] outline-none sm:text-[2.5rem]">
         {l("You're all set", "ধন্যবাদ! সব তৈরি")}

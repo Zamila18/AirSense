@@ -65,7 +65,6 @@ export function WhoItsFor() {
     <Section flush aria-labelledby="who-title">
       <SectionHeading
         center
-        sample
         eyebrow={l("Who it's for", "কাদের জন্য")}
         title={<span id="who-title">{l("One app for patients, doctors and the city", "রোগী, ডাক্তার আর পুরো শহরের জন্য একটাই অ্যাপ")}</span>}
         sub={l("Each person sees what they need, and nothing more.", "প্রত্যেকে দেখবেন শুধু নিজের দরকারি তথ্য, এর বেশি কিছু নয়।")}

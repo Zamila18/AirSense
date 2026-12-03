@@ -3,6 +3,7 @@
 // Front-end-only demo state, kept in the browser's localStorage so the
 // Patient, Doctor and Authority views stay in step. No server, no database.
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { DEMO_PROFILES, SCHEMA, emptyProfile, type CheckIn, type HealthProfile } from "@/lib/profile";
 
 export type TaskEntry =
   | { status: "done" }
@@ -28,6 +29,8 @@ export interface DemoState {
   /** Urgent guidance is active: tasks and points are paused. */
   emergency: boolean;
   checkInToday: "usual" | "uncomfortable" | null;
+  /** Today's check-in details for the health status and the meter: symptoms 0–4 each, night waking, reliever, peak flow, oxygen. */
+  todayCheckIn: CheckIn | null;
   taskEntries: Record<string, TaskEntry>;
   /** Latest checkpoint decision made in the doctor dashboard. */
   checkpoint: { decision: CheckpointDecision; feedback: string } | null;
@@ -45,6 +48,14 @@ export interface DemoState {
     triggers: string[];
     medicines: Medicine[];
   };
+  /** The patient's health profile (data/profile-schema.json). The demo account is Nadia's, fictional. */
+  health: HealthProfile;
+  /**
+   * The health onboarding popup, open on the dashboard of a patient who has just signed up:
+   * the screen they reached, so it resumes there, and their sign-up entry. null = not shown.
+   * `only`: the popup asks this one question (from the Home banner or the Profile page) and closes.
+   */
+  onboarding: { at: string; accountId?: string; only?: string } | null;
   notifications: Record<string, boolean>;
   quietHours: { from: string; to: string };
 
@@ -90,6 +101,7 @@ export interface DemoAccount {
 export const INITIAL_STATE: DemoState = {
   emergency: false,
   checkInToday: null,
+  todayCheckIn: null,
   taskEntries: {},
   checkpoint: null,
   day30: { approved: true, factor: 1.35 },
@@ -108,6 +120,8 @@ export const INITIAL_STATE: DemoState = {
       { name: "Reliever inhaler", instructions: "As written in the action plan" },
     ],
   },
+  health: structuredClone(DEMO_PROFILES.nadia),
+  onboarding: null,
   notifications: { poorAir: true, carry: true, take: true, checkIn: true, plan: true, reports: true },
   quietHours: { from: "22:00", to: "07:00" },
   session: null,
@@ -146,6 +160,44 @@ export const DEMO_NAMES: Record<Role, string> = {
   admin: "Platform admin (demo)",
 };
 
+/**
+ * A patient who has just created an account (owner, 3 Dec 2026): an empty health profile, and the
+ * onboarding popup opens on their dashboard. There is no separate "New user" sign-in.
+ */
+export function newPatient(name: string, accountId: string): Pick<DemoState, "profile" | "health" | "onboarding" | "checkInToday" | "todayCheckIn"> {
+  return {
+    profile: { ...INITIAL_STATE.profile, name, conditions: [], triggers: [], medicines: [] },
+    health: emptyProfile(),
+    onboarding: { at: "intro", accountId },
+    checkInToday: null,
+    todayCheckIn: null,
+  };
+}
+
+/**
+ * Opens the demo patient account (Nadia, fictional). If this browser holds a patient who signed up
+ * here instead, Nadia's sample profile comes back in its place and no onboarding shows.
+ */
+export function withDemoPatient(s: DemoState): DemoState {
+  const someoneElse = s.profile.name !== DEMO_NAMES.user || s.onboarding !== null;
+  return {
+    ...s,
+    session: { role: "user", name: DEMO_NAMES.user },
+    ...(someoneElse ? { profile: INITIAL_STATE.profile, health: INITIAL_STATE.health, onboarding: null, checkInToday: null, todayCheckIn: null } : {}),
+  };
+}
+
+/**
+ * Opens the health popup on one question: the Home banner's missing field, or a Profile section.
+ * A health question after a declined consent asks for consent first (owner, 3 Dec 2026).
+ */
+export function askQuestion(s: DemoState, id: keyof HealthProfile): DemoState {
+  const f = SCHEMA.fields.find((x) => x.id === id);
+  const consentStep = SCHEMA.steps.find((x) => x.consentBefore)?.step ?? 3;
+  const needsConsent = (f?.step ?? 0) >= consentStep && s.health.consent !== true;
+  return { ...s, onboarding: { at: needsConsent ? "consent" : id, only: id } };
+}
+
 const STORAGE_KEY = "airsense-demo-v2";
 
 interface StoreValue {
@@ -169,7 +221,13 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(saved);
         // Restoring saved demo state after hydration.
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setState({ ...INITIAL_STATE, ...parsed, admin: { ...INITIAL_STATE.admin, ...parsed.admin } });
+        setState({
+          ...INITIAL_STATE,
+          ...parsed,
+          // Fields added to the profile later start empty, not missing
+          health: parsed.health ? { ...emptyProfile(), ...parsed.health } : INITIAL_STATE.health,
+          admin: { ...INITIAL_STATE.admin, ...parsed.admin },
+        });
       }
     } catch {
       // Ignore broken saved state and start fresh.

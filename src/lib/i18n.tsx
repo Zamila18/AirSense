@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import en from "@/locales/en.json";
 import bn from "@/locales/bn.json";
 import { DATA_BN, DAY_BN, MONTH_BN } from "@/locales/data-bn";
+import { bnDigits } from "@/lib/bn";
 
 export type Lang = "en" | "bn";
 type Dict = typeof en;
@@ -73,9 +74,8 @@ export function useL() {
   return useCallback(<T,>(en: T, bn: T): T => (lang === "bn" ? bn : en), [lang]);
 }
 
-const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
-/** 140 → ১৪০ */
-export const bnDigits = (v: string | number) => String(v).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+/** 140 → ১৪০. Lives in lib/bn so the rules engine can use it outside React. */
+export { bnDigits };
 
 /** Numbers in the reader's digits: ১৪০ in Bangla mode. */
 export function useNum() {

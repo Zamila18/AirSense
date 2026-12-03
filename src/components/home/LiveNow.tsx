@@ -26,7 +26,6 @@ export function LiveNow() {
           <SectionHeading
             className="mb-8 lg:mb-10"
             eyebrow={l("Live air", "এখনকার বাতাস")}
-            sample
             title={l(`The air in ${NOW.area}, right now`, `${tx(NOW.area)}ের বাতাস, এই মুহূর্তে`)}
             sub={l(
               "One number from the nearest station. Sign up to see what it means for your body, your plans and your mask.",

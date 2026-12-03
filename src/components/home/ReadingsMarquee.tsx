@@ -1,7 +1,6 @@
 "use client";
 
 // Looping strip of sample station readings, in the place of bevel.health's "Works with" logo strip.
-import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { aqiCategory, aqiHex, AQI_BN } from "@/lib/levels";
 import { useL, useNum, useTx } from "@/lib/i18n";
 import mapData from "@/data/map.json";
@@ -30,7 +29,6 @@ export function ReadingsMarquee() {
     <section aria-label={l("Sample readings across Dhaka", "ঢাকার বিভিন্ন এলাকার নমুনা রিডিং")} className="section-pad">
       <div className="container-wide mb-6 flex flex-wrap items-center justify-center gap-3">
         <span className="eyebrow text-muted-foreground">{l("Readings across Dhaka", "ঢাকাজুড়ে বাতাসের মান")}</span>
-        <SampleDataBadge />
       </div>
       <div className="marquee">
         <div className="marquee-track">

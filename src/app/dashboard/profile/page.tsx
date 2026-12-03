@@ -5,6 +5,7 @@ import { User, Pill as PillIcon, Bell, Languages, Link2, Trash2, Plus, RotateCcw
 import { Card, CardTitle, PageHeader, Pill, Btn, Chip, Field, inputClass, Notice, Stagger, StaggerItem } from "@/components/kit";
 import { useI18n } from "@/lib/i18n";
 import { useDemo, INITIAL_STATE } from "@/lib/demo-store";
+import { emptyProfile } from "@/lib/profile";
 import misc from "@/data/misc.json";
 
 const NOTIFICATIONS: { id: string; label: string; sub: string }[] = [
@@ -141,7 +142,7 @@ export default function ProfilePage() {
               <div className="flex flex-col gap-3">
                 <Notice tone="danger">This removes your profile, check-ins and reports. (Demo: resets this device&apos;s sample state.)</Notice>
                 <div className="flex gap-2">
-                  <Btn variant="danger" onClick={() => { update((s) => ({ ...INITIAL_STATE, session: s.session, profile: { ...INITIAL_STATE.profile, name: s.profile.name, conditions: [], triggers: [], medicines: [] } })); setDeleted(true); }}>Yes, delete</Btn>
+                  <Btn variant="danger" onClick={() => { update((s) => ({ ...INITIAL_STATE, session: s.session, profile: { ...INITIAL_STATE.profile, name: s.profile.name, conditions: [], triggers: [], medicines: [] }, health: emptyProfile(), onboarding: null })); setDeleted(true); }}>Yes, delete</Btn>
                   <Btn variant="ghost" onClick={() => setConfirmDelete(false)}>Cancel</Btn>
                 </div>
               </div>

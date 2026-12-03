@@ -3,7 +3,6 @@
 // Public-site building blocks. DESIGN.md #22: bevel.health design language
 // (type scale, section rhythm, gradient hero panel, dark sections, tilted phone).
 import { motion } from "motion/react";
-import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,13 +20,11 @@ export function Section({ flush, className, innerClassName, children, ...props }
   );
 }
 
-export function SectionHeading({ eyebrow, title, sub, center, sample, className }: {
+export function SectionHeading({ eyebrow, title, sub, center, className }: {
   eyebrow?: string;
   title: React.ReactNode;
   sub?: React.ReactNode;
   center?: boolean;
-  /** Show the "Sample data" label (required wherever sample readings appear). */
-  sample?: boolean;
   className?: string;
 }) {
   return (
@@ -38,12 +35,7 @@ export function SectionHeading({ eyebrow, title, sub, center, sample, className 
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className={cn("mb-12 flex max-w-3xl flex-col gap-5 lg:mb-16", center && "mx-auto items-center text-center", className)}
     >
-      {(eyebrow || sample) && (
-        <div className="flex flex-wrap items-center gap-3">
-          {eyebrow && <span className="eyebrow text-primary">{eyebrow}</span>}
-          {sample && <SampleDataBadge />}
-        </div>
-      )}
+      {eyebrow && <span className="eyebrow text-primary">{eyebrow}</span>}
       <h2 className="text-title text-balance">{title}</h2>
       {sub && <p className="text-lead max-w-2xl text-muted-foreground">{sub}</p>}
     </motion.div>

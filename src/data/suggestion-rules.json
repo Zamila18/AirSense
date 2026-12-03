@@ -1,0 +1,146 @@
+{
+  "_note": "Content to be approved by the medical advisor. Personalised suggestions: the matrix cell (health status x AQI band), then condition add-ons (blueprint 10.4), then context modifiers (area, activity, tomorrow's forecast, mask already on). Duplicates are dropped by group, the rest are ranked by kind and the top 4 are shown. Owner, 3 Dec 2026: nothing here tells anyone to take a medicine; 'take' reminders follow only the prescription's own schedule. Medicine items are 'carry' reminders or 'follow your action plan if symptoms start', and need a recorded reliever, medicine or plan.",
+  "show": 4,
+  "rank": ["safety", "protection", "plan", "timing", "comfort"],
+  "bands": [
+    { "id": "good", "max": 100 },
+    { "id": "usg", "max": 150 },
+    { "id": "unhealthy", "max": 200 },
+    { "id": "veryUnhealthy", "max": 300 },
+    { "id": "hazardous", "max": 500 }
+  ],
+  "areaThreshold": {
+    "_note": "An area at or above this AQI gets 'avoid' advice: Unhealthy for people who are stable or haven't checked in yet (they get the Stable advice, owner 3 Dec 2026); Sensitive groups for watch and flare. The area outlook in forecast.json is scaled so the home area reads the same AQI as the meter; the other saved area moves by the same ratio. Avoiding an area ranks as protection, not timing.",
+    "stable": 151,
+    "sensitive": 101
+  },
+  "addOns": {
+    "asthmaCopd": { "carryRelieverFrom": "moderate", "checkEvery4hFrom": "high", "teleconsultFrom": "severe" },
+    "sensitiveGroup": { "ageFrom": 65, "limitExertionFromBand": "usg", "stayIndoorsFromBand": "veryUnhealthy", "pregnancyFromBand": "usg" },
+    "child": { "under": 13, "shortenPlayFrom": "moderate", "schoolOutdoorOffFrom": "high" },
+    "biomassFuels": ["biomass"],
+    "exerciseIndoorsFromBand": "usg",
+    "openCommuteFromBand": "usg",
+    "packTonightFrom": "high"
+  },
+  "guards": {
+    "_note": "'Enjoy your usual outdoor activities' is left out when the person's own meter level is above this, so the list never contradicts the meter.",
+    "normalOutdoorUpToLevel": "moderate"
+  },
+  "matrix": {
+    "stable": {
+      "good": ["normalOutdoor", "carryReliever", "checkEvening"],
+      "usg": ["shortenExertion", "preferCleanerHours", "carryReliever"],
+      "unhealthy": ["avoidExertion", "n95Outdoors", "windowsClosedPeak", "carryReliever"],
+      "veryUnhealthy": ["stayIndoorsPostpone", "n95EssentialTrips", "cleanAirRoom"]
+    },
+    "watch": {
+      "good": ["checkIndoorTriggers", "maskNearDust", "carryReliever", "checkInEvening"],
+      "usg": ["cutExertion", "n95Outdoors", "carryReliever", "avoidBusyRoads"],
+      "unhealthy": ["limitTimeOutdoors", "n95IfOut", "carryReliever", "recheck4h"],
+      "veryUnhealthy": ["stayHomeIfCan", "cleanAirRoom", "keepMedicineStock", "followPlanIfSymptoms", "considerTeleconsult"]
+    },
+    "flare": {
+      "good": ["followYellowZone", "avoidIndoorSmoke", "maskNearDust", "contactDoctorIfNoImprovement"],
+      "usg": ["stayIndoorsWhereCan", "followPlan", "carryReliever", "teleconsultIfNotImproving"],
+      "unhealthy": ["stayIndoors", "followPlan", "messageDoctorToday"],
+      "veryUnhealthy": ["stayHome", "followPlan", "contactDoctorNow", "call999IfSevere"]
+    }
+  },
+  "unknown": ["checkInToday"],
+  "hazardous": ["doeHazardous"],
+  "items": {
+    "normalOutdoor": { "kind": "comfort", "source": "epa", "en": "Enjoy your usual outdoor activities.", "bn": "আজ বাইরে স্বাভাবিকভাবেই চলাফেরা করতে পারেন।" },
+    "checkEvening": { "kind": "comfort", "source": "airnow", "group": "evening", "en": "Check the air again this evening.", "bn": "সন্ধ্যায় আরেকবার বাতাসের অবস্থা দেখে নিন।" },
+    "checkInEvening": { "kind": "comfort", "source": "gina", "group": "evening", "action": "checkIn", "en": "Check in again this evening to see how your breathing is changing.", "bn": "সন্ধ্যায় আবার চেক-ইন করুন, শ্বাসের অবস্থা কেমন বদলাচ্ছে বোঝা যাবে।" },
+    "preferCleanerHours": { "kind": "timing", "source": "epa", "en": "Plan time outside for the cleaner hours in your forecast.", "bn": "বাইরের কাজগুলো পূর্বাভাসের পরিষ্কার সময়টায় সেরে নিন।" },
+    "avoidBusyRoads": { "kind": "timing", "source": "epa", "action": "planRoute", "en": "Keep away from busy roads where you can.", "bn": "যতটা পারেন ব্যস্ত রাস্তা এড়িয়ে চলুন।" },
+    "checkInToday": { "kind": "plan", "source": "gina", "action": "checkIn", "en": "Check in for today so this advice fits how you feel.", "bn": "আজকের চেক-ইনটা করে নিন, তাহলে পরামর্শগুলো আপনার আজকের অবস্থার সাথে মিলবে।" },
+
+    "shortenExertion": { "kind": "protection", "source": "epa", "group": "exertion", "requires": "respiratoryOrHeart", "en": "Shorten long or hard exercise outdoors today.", "bn": "আজ বাইরে লম্বা সময় বা ভারী ব্যায়াম কমিয়ে দিন।" },
+    "avoidExertion": { "kind": "protection", "source": "epa", "group": "exertion", "en": "Avoid long or hard exertion outdoors.", "bn": "বাইরে লম্বা সময় ধরে বা ভারী পরিশ্রম এড়িয়ে চলুন।" },
+    "cutExertion": { "kind": "protection", "source": "epa", "group": "exertion", "en": "Cut down on hard work or exercise outdoors today.", "bn": "আজ বাইরে ভারী কাজ বা ব্যায়াম কমিয়ে দিন।" },
+    "limitExertion": { "kind": "protection", "source": "epa", "group": "exertion", "en": "Limit long or hard exertion outdoors.", "bn": "বাইরে লম্বা সময় ধরে ভারী পরিশ্রম করবেন না।" },
+    "n95Outdoors": { "kind": "protection", "source": "airnow", "group": "mask", "n95": true, "en": "Wear a fitted N95 or KN95 mask outdoors.", "bn": "বাইরে গেলে ঠিকমতো ফিট করা N95 বা KN95 মাস্ক পরুন।" },
+    "n95EssentialTrips": { "kind": "protection", "source": "airnow", "group": "mask", "n95": true, "en": "For essential trips, wear a fitted N95 or KN95 mask.", "bn": "খুব দরকারি কাজে বের হলে ঠিকমতো ফিট করা N95 বা KN95 মাস্ক পরুন।" },
+    "n95IfOut": { "kind": "protection", "source": "airnow", "group": "mask", "n95": true, "en": "If you must go out, wear a fitted N95 or KN95 mask.", "bn": "বের হতেই হলে ঠিকমতো ফিট করা N95 বা KN95 মাস্ক পরুন।" },
+    "maskNearDust": { "kind": "protection", "source": "airnow", "group": "mask", "n95": true, "en": "Wear a fitted mask near dust, traffic or smoke.", "bn": "ধুলা, যানজট বা ধোঁয়ার কাছাকাছি গেলে ঠিকমতো ফিট করা মাস্ক পরুন।" },
+    "checkSeal": { "kind": "protection", "source": "airnow", "group": "mask", "n95": true, "en": "Check your mask's seal: both straps on, over the nose and under the chin. Replace it when it gets hard to breathe through or dirty.", "bn": "মাস্কটা ঠিকমতো বসেছে কি না দেখুন: দুটো ফিতাই লাগানো, নাকের ওপর থেকে থুতনির নিচ পর্যন্ত ঢাকা। শ্বাস নিতে কষ্ট হলে বা ময়লা হলে বদলে ফেলুন।" },
+    "childIndoors": { "kind": "protection", "source": "epa", "group": "mask", "en": "N95 masks aren't made for children's faces, so staying indoors protects your child best.", "bn": "N95 মাস্ক বাচ্চাদের মুখের মাপে বানানো হয় না, তাই ঘরে থাকাই বাচ্চার জন্য সবচেয়ে ভালো সুরক্ষা।" },
+    "windowsClosedPeak": { "kind": "protection", "source": "epa", "en": "Keep windows closed when pollution peaks.", "bn": "দূষণ যখন সবচেয়ে বেশি, তখন জানালা বন্ধ রাখুন।" },
+    "stayIndoorsPostpone": { "kind": "protection", "source": "epa", "group": "indoors", "en": "Stay indoors where you can, and put off trips that can wait.", "bn": "যতটা পারেন ঘরে থাকুন; জরুরি না হলে বাইরে যাওয়া পিছিয়ে দিন।" },
+    "cleanAirRoom": { "kind": "protection", "source": "epa", "en": "Make one room a clean-air room: windows closed, a purifier if you have one, and no smoke indoors.", "bn": "ঘরের একটা রুম পরিষ্কার বাতাসের জন্য রাখুন: জানালা বন্ধ, পিউরিফায়ার থাকলে চালু, আর ঘরে কোনো ধোঁয়া নয়।" },
+    "limitTimeOutdoors": { "kind": "protection", "source": "epa", "group": "indoors", "en": "Spend as little time outdoors as you can.", "bn": "বাইরে যতটা কম সময় থাকা যায়, থাকুন।" },
+    "stayHomeIfCan": { "kind": "protection", "source": "epa", "group": "indoors", "en": "Stay home today if you can.", "bn": "পারলে আজ বাসায় থাকুন।" },
+    "stayIndoorsWhereCan": { "kind": "protection", "source": "epa", "group": "indoors", "en": "Stay indoors where you can.", "bn": "যতটা পারেন ঘরের ভেতরে থাকুন।" },
+    "stayIndoors": { "kind": "protection", "source": "epa", "group": "indoors", "en": "Stay indoors today.", "bn": "আজ ঘরের ভেতরেই থাকুন।" },
+    "stayHome": { "kind": "protection", "source": "epa", "group": "indoors", "en": "Stay home today.", "bn": "আজ বাসাতেই থাকুন।" },
+    "checkIndoorTriggers": { "kind": "protection", "source": "gina", "en": "The outdoor air probably isn't the cause today. Check for triggers at home: cooking smoke, mosquito coils, incense, dust or smoking.", "bn": "আজ বাইরের বাতাস সম্ভবত কারণ নয়। ঘরের ভেতরে খেয়াল করুন: রান্নার ধোঁয়া, মশার কয়েল, আগরবাতি, ধুলা বা ধূমপান।" },
+    "avoidIndoorSmoke": { "kind": "protection", "source": "gina", "en": "Keep away from smoke and dust indoors.", "bn": "ঘরের ভেতরের ধোঁয়া আর ধুলা থেকে দূরে থাকুন।" },
+    "childShortenPlay": { "kind": "protection", "source": "epa", "en": "Keep your child's outdoor play short today.", "bn": "আজ বাচ্চার বাইরে খেলার সময় কমিয়ে দিন।" },
+    "childSchoolOutdoorOff": { "kind": "protection", "source": "epa", "en": "Skip outdoor activities at school today.", "bn": "আজ স্কুলে বাইরের খেলাধুলা বাদ রাখুন।" },
+    "biomassCooking": { "kind": "protection", "source": "gold", "en": "Cook with the windows open or under a hood, and keep children away from the stove smoke.", "bn": "জানালা খোলা রেখে বা হুডের নিচে রান্না করুন, আর বাচ্চাদের চুলার ধোঁয়া থেকে দূরে রাখুন।" },
+    "smokeIndoors": { "kind": "protection", "source": "who", "weekly": true, "en": "Smoke indoors makes breathing harder on polluted days.", "bn": "দূষণের দিনে ঘরের ভেতরের ধোঁয়া শ্বাস নেওয়া আরও কঠিন করে তোলে।" },
+    "openCommuteTip": { "kind": "protection", "source": "airnow", "group": "commute", "n95": true, "en": "On a CNG or bus, close the windows where you can and wear a fitted mask.", "bn": "সিএনজি বা বাসে যতটা পারেন জানালা বন্ধ রাখুন, আর ঠিকমতো ফিট করা মাস্ক পরুন।" },
+
+    "carryReliever": { "kind": "plan", "source": "gina", "requires": "reliever", "en": "Keep your reliever inhaler with you today.", "bn": "আজ রিলিভার ইনহেলারটা সাথে রাখুন।" },
+    "followPlanIfSymptoms": { "kind": "plan", "source": "gina", "group": "plan", "requires": "actionPlan", "fallback": "contactDoctorIfSymptoms", "en": "If symptoms start, follow your action plan.", "bn": "উপসর্গ শুরু হলে আপনার অ্যাকশন প্ল্যান মেনে চলুন।" },
+    "contactDoctorIfSymptoms": { "kind": "plan", "source": "doctor", "group": "plan", "en": "If symptoms start, contact your doctor.", "bn": "উপসর্গ শুরু হলে ডাক্তারের সাথে যোগাযোগ করুন।" },
+    "followYellowZone": { "kind": "plan", "source": "gina", "group": "plan", "requires": "actionPlan", "fallback": "breathingNotSettled", "en": "The air is good, but your breathing hasn't settled. Follow the yellow-zone step in your action plan.", "bn": "বাতাস ভালো, কিন্তু আপনার শ্বাস এখনো স্বাভাবিক হয়নি। অ্যাকশন প্ল্যানের হলুদ অংশের ধাপগুলো মেনে চলুন।" },
+    "breathingNotSettled": { "kind": "plan", "source": "doctor", "group": "plan", "en": "The air is good, but your breathing hasn't settled. Ask your doctor what to do.", "bn": "বাতাস ভালো, কিন্তু আপনার শ্বাস এখনো স্বাভাবিক হয়নি। কী করবেন, ডাক্তারের কাছে জেনে নিন।" },
+    "followPlan": { "kind": "plan", "source": "gina", "group": "plan", "requires": "actionPlan", "fallback": "askDoctorWhatToDo", "en": "Follow your action plan.", "bn": "আপনার অ্যাকশন প্ল্যান মেনে চলুন।" },
+    "askDoctorWhatToDo": { "kind": "plan", "source": "doctor", "group": "plan", "en": "Ask your doctor what to do while your breathing is like this.", "bn": "শ্বাসের এই অবস্থায় কী করবেন, ডাক্তারের কাছে জেনে নিন।" },
+    "keepMedicineStock": { "kind": "plan", "source": "epa", "requires": "medicines", "en": "Keep at least 5 days of your prescribed medicines at home.", "bn": "ডাক্তারের দেওয়া ওষুধ অন্তত ৫ দিনের মতো বাসায় রাখুন।" },
+    "recheck4h": { "kind": "plan", "source": "gina", "group": "recheck", "en": "Check your symptoms again in 4 hours.", "bn": "৪ ঘণ্টা পর আবার উপসর্গগুলো খেয়াল করুন।" },
+    "checkEvery4h": { "kind": "plan", "source": "gina", "group": "recheck", "en": "Check your symptoms every 4 hours, and message your doctor if they get worse.", "bn": "প্রতি ৪ ঘণ্টায় উপসর্গগুলো খেয়াল করুন; বাড়লে ডাক্তারকে মেসেজ দিন।" },
+    "pregnancyAskDoctor": { "kind": "plan", "source": "doctor", "en": "Talk to your doctor about what to do on poor-air days.", "bn": "দূষণের দিনে কী করবেন, ডাক্তারের সাথে কথা বলে ঠিক করে নিন।" },
+    "packTonight": { "kind": "plan", "source": "epa", "group": "pack", "requires": "reliever", "fallback": "packMaskTonight", "en": "Tomorrow looks {level} for you. Pack your mask and reliever tonight.", "bn": "কাল আপনার মাত্রা “{level}” থাকতে পারে। আজ রাতেই মাস্ক আর রিলিভার ইনহেলার ব্যাগে ভরে রাখুন।" },
+    "packMaskTonight": { "kind": "plan", "source": "epa", "group": "pack", "en": "Tomorrow looks {level} for you. Pack your mask tonight.", "bn": "কাল আপনার মাত্রা “{level}” থাকতে পারে। আজ রাতেই মাস্ক ব্যাগে ভরে রাখুন।" },
+
+    "contactDoctorIfNoImprovement": { "kind": "safety", "source": "doctor", "en": "If your symptoms don't improve the way your plan says, contact your doctor.", "bn": "প্ল্যান অনুযায়ী উপসর্গ না কমলে ডাক্তারের সাথে যোগাযোগ করুন।" },
+    "teleconsultIfNotImproving": { "kind": "safety", "source": "doctor", "group": "doctor", "action": "bookTeleconsult", "en": "Book a video call with a doctor if your symptoms aren't getting better.", "bn": "উপসর্গ না কমলে ভিডিও কলে ডাক্তার দেখানোর সময় নিন।" },
+    "messageDoctorToday": { "kind": "safety", "source": "doctor", "group": "doctor", "action": "bookTeleconsult", "en": "Message or book your doctor today.", "bn": "আজই ডাক্তারকে মেসেজ দিন বা অ্যাপয়েন্টমেন্ট নিন।" },
+    "contactDoctorNow": { "kind": "safety", "source": "doctor", "group": "doctor", "en": "Contact your doctor now.", "bn": "এখনই ডাক্তারের সাথে যোগাযোগ করুন।" },
+    "considerTeleconsult": { "kind": "safety", "source": "doctor", "group": "doctor", "action": "bookTeleconsult", "en": "Consider a video call with your doctor.", "bn": "চাইলে ভিডিও কলে ডাক্তারের পরামর্শ নিতে পারেন।" },
+    "offerTeleconsult": { "kind": "safety", "source": "doctor", "group": "doctor", "action": "bookTeleconsult", "en": "A video call with a doctor is available if you need one.", "bn": "দরকার হলে ভিডিও কলে ডাক্তার দেখাতে পারেন।" },
+    "call999IfSevere": { "kind": "safety", "source": "gina", "en": "If symptoms become severe, call 999 or go to hospital.", "bn": "উপসর্গ খুব বেড়ে গেলে ৯৯৯-এ কল করুন বা হাসপাতালে যান।" },
+    "doeHazardous": { "kind": "safety", "source": "doe", "en": "Everyone should wear a mask outdoors. Children, older people and anyone who is ill shouldn't go out unless they must.", "bn": "বাইরে সবাই মাস্ক পরুন। শিশু, বয়স্ক আর অসুস্থ মানুষেরা খুব দরকার না হলে বাইরে যাবেন না।" },
+
+    "avoidAreaUntil": { "kind": "protection", "source": "forecast", "group": "area", "action": "planRoute", "en": "Avoid going out in {area} until about {time}, when the forecast drops to about {aqi}.", "bn": "{time} পর্যন্ত {areaIn} বের না হওয়াই ভালো; পূর্বাভাস বলছে তখন একিউআই নেমে প্রায় {aqi} হবে।" },
+    "avoidAreaToday": { "kind": "protection", "source": "forecast", "group": "area", "action": "planRoute", "en": "Avoid going out in {area} today if you can (AQI {aqi}).", "bn": "পারলে আজ {areaIn} বের হবেন না (একিউআই {aqi})।" },
+    "cleanerAreaNow": { "kind": "timing", "source": "forecast", "group": "cleanerArea", "en": "{area} is cleaner right now (AQI {aqi}).", "bn": "এই মুহূর্তে {areaOf} বাতাস তুলনামূলক পরিষ্কার (একিউআই {aqi})।" },
+    "hotspotNear": { "kind": "timing", "source": "reports", "group": "hotspot", "en": "{category} reported near {place}.", "bn": "দূষণের খবর পাওয়া গেছে: {category}, {place}।" },
+    "exerciseIndoors": { "kind": "timing", "source": "epa", "en": "Move your exercise indoors, or to the cleanest hour of the day.", "bn": "ব্যায়ামটা ঘরের ভেতরে করুন, নয়তো দিনের সবচেয়ে পরিষ্কার সময়ে।" }
+  },
+  "sources": {
+    "who": { "en": "WHO", "bn": "WHO" },
+    "epa": { "en": "US EPA", "bn": "US EPA" },
+    "airnow": { "en": "AirNow", "bn": "AirNow" },
+    "gina": { "en": "GINA", "bn": "GINA" },
+    "gold": { "en": "GOLD", "bn": "GOLD" },
+    "doe": { "en": "DoE", "bn": "পরিবেশ অধিদপ্তর" },
+    "doctor": { "en": "Your doctor", "bn": "আপনার ডাক্তার" },
+    "reports": { "en": "Citizen reports", "bn": "নাগরিকদের রিপোর্ট" },
+    "forecast": { "en": "Sample forecast", "bn": "নমুনা পূর্বাভাস" }
+  },
+  "areaIn": { "Mohammadpur": "মোহাম্মদপুরে", "Mirpur": "মিরপুরে", "Dhanmondi": "ধানমন্ডিতে", "Uttara": "উত্তরায়", "Gulshan": "গুলশানে", "Motijheel": "মতিঝিলে", "Farmgate": "ফার্মগেটে" },
+  "areaOf": { "Mohammadpur": "মোহাম্মদপুরের", "Mirpur": "মিরপুরের", "Dhanmondi": "ধানমন্ডির", "Uttara": "উত্তরার", "Gulshan": "গুলশানের", "Motijheel": "মতিঝিলের", "Farmgate": "ফার্মগেটের" },
+  "n95Caution": { "en": "Choose a fitted mask with two head straps. If you have heart or lung disease, ask your doctor before using one. Not for children under 2.", "bn": "দুই ফিতার, মুখে ঠিকমতো বসে এমন মাস্ক বেছে নিন। হৃদরোগ বা ফুসফুসের রোগ থাকলে ব্যবহারের আগে ডাক্তারকে জিজ্ঞেস করুন। ২ বছরের কম বয়সী শিশুদের জন্য নয়।" },
+  "footer": { "en": "This is health information, not a diagnosis.", "bn": "এটা স্বাস্থ্যবিষয়ক তথ্য, রোগ নির্ণয় নয়।" },
+  "reasons": {
+    "redFlag": { "en": "You reported a warning sign.", "bn": "আপনি একটা বিপদের লক্ষণের কথা জানিয়েছেন।" },
+    "pefRed": { "en": "Your peak flow is {pct}% of your best.", "bn": "আপনার পিক-ফ্লো আপনার সেরা রিডিংয়ের {pct}%।" },
+    "spo2Low": { "en": "Your oxygen reading is {spo2}%.", "bn": "আপনার অক্সিজেন রিডিং {spo2}%।" },
+    "pefYellow": { "en": "Your peak flow is {pct}% of your best, in your yellow zone.", "bn": "আপনার পিক-ফ্লো সেরা রিডিংয়ের {pct}%, মানে হলুদ জোনে।" },
+    "symptomsHigh": { "en": "You noted a lot of symptoms today ({score} of 12).", "bn": "আজ উপসর্গ অনেক বেশি ({score}/১২)।" },
+    "relieverOveruse": { "en": "You used your reliever {times} times today.", "bn": "আজ {times} বার রিলিভার নিতে হয়েছে।" },
+    "spo2Borderline": { "en": "Your oxygen reading is {spo2}%.", "bn": "আপনার অক্সিজেন রিডিং {spo2}%।" },
+    "nightAndSymptoms": { "en": "You woke at night and noted symptoms.", "bn": "রাতে ঘুম ভেঙেছে, উপসর্গও ছিল।" },
+    "symptomsSome": { "en": "You noted some symptoms today ({score} of 12).", "bn": "আজ কিছু উপসর্গ ছিল ({score}/১২)।" },
+    "controlNotFull": { "en": "Your answers suggest your symptoms aren't fully under control.", "bn": "আপনার উত্তর বলছে, উপসর্গ এখনো পুরোপুরি নিয়ন্ত্রণে নেই।" },
+    "flareUpHistory": { "en": "Your breathing got much worse at least once in the last 12 months.", "bn": "গত ১২ মাসে অন্তত একবার শ্বাসকষ্ট অনেক বেড়ে গিয়েছিল।" },
+    "fev1Low": { "en": "A recent report shows lower lung function (FEV₁ under 60% of predicted).", "bn": "সাম্প্রতিক রিপোর্টে ফুসফুসের কার্যক্ষমতা কম দেখা গেছে (FEV₁ প্রত্যাশিত মানের ৬০%-এর কম)।" },
+    "notCheckedIn": { "en": "You haven't checked in today, so this is based on your profile.", "bn": "আজ এখনো চেক-ইন করেননি, তাই এটা আপনার প্রোফাইলের ভিত্তিতে।" },
+    "noConcerns": { "en": "Nothing in today's check-in or your profile needs extra care.", "bn": "আজকের চেক-ইন বা প্রোফাইলে বাড়তি সতর্কতার কিছু নেই।" }
+  }
+}

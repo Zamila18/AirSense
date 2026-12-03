@@ -1,0 +1,49 @@
+{
+  "_note": "Single source for the health profile: each field's step, section, options, valid range and when it is shown, plus the completion-ring weights. Onboarding, Profile, the ring and the missing-info banner all read this file. Escapes: preferNot = Prefer not to say, unknown = I don't know; both count as answered. Fields hidden by showIf leave the ring's denominator. Labels live in the locale files.",
+  "sections": [
+    { "id": "basics", "weight": 20 },
+    { "id": "breathing", "weight": 25 },
+    { "id": "medicines", "weight": 20 },
+    { "id": "exposures", "weight": 15 },
+    { "id": "reports", "weight": 10 },
+    { "id": "safety", "weight": 10 }
+  ],
+  "steps": [
+    { "step": 1, "id": "basics", "alwaysRequired": true },
+    { "step": 2, "id": "body" },
+    { "step": 3, "id": "breathing", "consentBefore": true },
+    { "step": 4, "id": "medicines" },
+    { "step": 5, "id": "exposures" },
+    { "step": 6, "id": "reports" }
+  ],
+  "fields": [
+    { "id": "language", "step": 1, "section": "basics", "type": "single", "options": ["bn", "en"] },
+    { "id": "homeArea", "step": 1, "section": "basics", "type": "single", "options": ["Mohammadpur", "Mirpur", "Dhanmondi", "Uttara", "Gulshan", "Motijheel", "Farmgate", "other"] },
+    { "id": "workArea", "step": 1, "section": "basics", "type": "single", "options": ["same", "Mohammadpur", "Mirpur", "Dhanmondi", "Uttara", "Gulshan", "Motijheel", "Farmgate", "other", "notApplicable"] },
+    { "id": "age", "step": 1, "section": "basics", "type": "number", "min": 1, "max": 110, "unit": "years" },
+    { "id": "sex", "step": 2, "section": "basics", "type": "single", "options": ["female", "male", "preferNot"] },
+    { "id": "heightCm", "step": 2, "section": "basics", "type": "number", "min": 50, "max": 230, "unit": "cm", "escapes": ["preferNot", "unknown"] },
+    { "id": "weightKg", "step": 2, "section": "basics", "type": "number", "min": 3, "max": 250, "unit": "kg", "escapes": ["preferNot", "unknown"] },
+    { "id": "pregnant", "step": 2, "section": "basics", "type": "single", "options": ["yes", "no", "preferNot"], "showIf": { "sex": "female", "ageFrom": 12, "ageTo": 55 } },
+    { "id": "conditions", "step": 3, "section": "breathing", "type": "multi", "options": ["asthma", "copd", "pastTb", "rhinitis", "heart", "hypertension", "diabetes", "other", "none", "notSure"], "exclusive": ["none", "notSure"], "escapes": ["preferNot"] },
+    { "id": "flareUps", "step": 3, "section": "breathing", "type": "multi", "options": ["none", "oralSteroids", "er", "hospital"], "exclusive": ["none"], "escapes": ["preferNot", "unknown"] },
+    { "id": "controlCheck", "step": 3, "section": "breathing", "type": "yesNoSet", "items": ["daySymptoms", "nightWaking", "relieverUse", "activityLimit"], "showIf": { "conditionsAny": ["asthma", "notSure"] }, "escapes": ["preferNot", "unknown"] },
+    { "id": "mmrc", "step": 3, "section": "breathing", "type": "scale", "min": 0, "max": 4, "showIf": { "conditionsAny": ["copd"] }, "escapes": ["preferNot", "unknown"] },
+    { "id": "medicines", "step": 4, "section": "medicines", "type": "medicines", "medicineTypes": ["reliever", "preventer", "other"], "escapes": ["preferNot"] },
+    { "id": "actionPlan", "step": 4, "section": "medicines", "type": "single", "options": ["yes", "no", "notSure"] },
+    { "id": "personalBestPef", "step": 4, "section": "medicines", "type": "number", "min": 60, "max": 900, "unit": "L/min", "showIf": { "conditionsAny": ["asthma"] }, "escapes": ["unknown"] },
+    { "id": "smoking", "step": 5, "section": "exposures", "type": "single", "options": ["never", "former", "current", "vaping", "preferNot"] },
+    { "id": "cigarettesPerDay", "step": 5, "section": "exposures", "type": "number", "min": 1, "max": 100, "optional": true, "showIf": { "smoking": "current" } },
+    { "id": "secondHandSmoke", "step": 5, "section": "exposures", "type": "single", "options": ["yes", "no", "preferNot"] },
+    { "id": "cookingFuel", "step": 5, "section": "exposures", "type": "single", "options": ["gas", "electric", "biomass", "kerosene", "other", "preferNot"] },
+    { "id": "dustyWork", "step": 5, "section": "exposures", "type": "single", "options": ["yes", "no", "preferNot"] },
+    { "id": "dustyWorkType", "step": 5, "section": "exposures", "type": "text", "optional": true, "showIf": { "dustyWork": "yes" } },
+    { "id": "commute", "step": 5, "section": "exposures", "type": "single", "options": ["walk", "rickshaw", "bus", "cng", "car", "bike", "wfh"] },
+    { "id": "protectionOwned", "step": 5, "section": "exposures", "type": "multi", "options": ["n95", "surgical", "cloth", "purifier", "none"], "exclusive": ["none"] },
+    { "id": "reports", "step": 6, "section": "reports", "type": "reports" },
+    { "id": "emergencyContact", "step": null, "section": "safety", "type": "contact" },
+    { "id": "linkedDoctor", "step": null, "section": "safety", "type": "text", "optional": true }
+  ],
+  "bannerOrder": ["conditions", "medicines", "actionPlan", "personalBestPef", "flareUps", "controlCheck", "mmrc", "smoking", "secondHandSmoke", "cookingFuel", "dustyWork", "commute", "protectionOwned", "reports"],
+  "important": ["conditions", "medicines"]
+}

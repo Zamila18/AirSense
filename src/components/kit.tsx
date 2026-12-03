@@ -4,7 +4,6 @@
 // shadow + spacious, #11 rich animation (staggered entrances), #22 bevel.health style.
 import Link from "next/link";
 import { motion, type HTMLMotionProps } from "motion/react";
-import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -54,10 +53,7 @@ export function PageHeader({ title, subtitle, children, eyebrow }: {
           </p>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {children}
-        <SampleDataBadge frost />
-      </div>
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }

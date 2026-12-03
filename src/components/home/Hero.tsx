@@ -13,7 +13,6 @@ import {
   NotebookPen, Radio, Send, ShieldCheck, Stethoscope, Users,
 } from "lucide-react";
 import { HeroPanel, PhoneMockup } from "@/components/site";
-import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { LevelPill } from "@/components/DangerMeter";
 import { computeEffectiveAqi, type LevelId } from "@/lib/risk";
 import { LEVEL_BN } from "@/lib/levels";
@@ -335,12 +334,9 @@ export function Hero() {
         transition={{ duration: 0.7, ease: EASE }}
         className="container-wide relative z-10 flex flex-col items-center gap-6"
       >
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <span className="frost inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium shadow-card">
-            <span className="size-2 rounded-full bg-leaf" /> {l("Personal air-health for Dhaka", "ঢাকার বাতাস, আপনার শরীরের মাপে")}
-          </span>
-          <SampleDataBadge frost />
-        </div>
+        <span className="frost inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium shadow-card">
+          <span className="size-2 rounded-full bg-leaf" /> {l("Personal air-health for Dhaka", "ঢাকার বাতাস, আপনার শরীরের মাপে")}
+        </span>
         <h1 className="text-display max-w-4xl text-balance">
           {l("Same air. Different risk.", "বাতাস একই, ঝুঁকি আলাদা।")} <span className="text-primary">{l("Know yours.", "জেনে নিন আপনারটা।")}</span>
         </h1>

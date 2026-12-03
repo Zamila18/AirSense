@@ -33,5 +33,19 @@
     { "day": "Today", "window": "1 PM – 3 PM", "aqi": "116–124", "note": "Cleanest air of the day before evening traffic." },
     { "day": "Tomorrow", "window": "2 PM – 4 PM", "aqi": "135–150", "note": "Mornings look worse; plan errands for the afternoon." },
     { "day": "Saturday", "window": "12 PM – 3 PM", "aqi": "125–140", "note": "Lighter traffic makes midday the best window." }
-  ]
+  ],
+  "areas": {
+    "_note": "Sample 12-hour outlook for the area advice (avoid an area until it clears). Each area starts at its station reading in map.json (9 AM) and follows the hourly forecast's daily shape: cleanest mid-afternoon, worse with evening traffic. Values every 3 hours.",
+    "startHour": 9,
+    "stepHours": 3,
+    "aqi": {
+      "Mohammadpur": [152, 135, 130, 161, 176],
+      "Mirpur": [168, 149, 144, 178, 194],
+      "Dhanmondi": [134, 119, 115, 142, 155],
+      "Uttara": [118, 105, 101, 125, 137],
+      "Gulshan": [126, 112, 108, 133, 146],
+      "Motijheel": [182, 161, 156, 192, 211],
+      "Farmgate": [171, 152, 147, 181, 198]
+    }
+  }
 }

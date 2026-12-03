@@ -1,5 +1,5 @@
 {
-  "_note": "Sample rules for the Round 1 mockup. effectiveAQI = min(cap, aqi x healthFactor x activity x protection), rounded to the nearest whole number.",
+  "_note": "Sample rules for the Round 1 mockup. effectiveAQI = min(cap, aqi x healthFactor x symptoms x activity x protection), rounded to the nearest whole number. The four CLAUDE.md worked examples (210, 189, 238, 176) assume a symptom factor of 1.0.",
   "cap": 500,
   "activity": {
     "rest": { "factor": 1.0, "label": "Rest" },
@@ -27,5 +27,51 @@
     "healthyAdult": { "label": "Healthy adult", "healthFactor": 1.0 },
     "asthmaPatient": { "label": "Asthma patient", "healthFactor": 1.5 },
     "child": { "label": "Child", "healthFactor": 1.3 }
+  },
+  "healthFactor": {
+    "_note": "Used only when no doctor has approved a health factor (blueprint 10.1); a doctor-approved factor always wins (Nadia 1.50, later 1.35; Rafiq 1.10). Illustrative: the medical advisor must approve these weights.",
+    "condition": { "asthmaOrCopd": 0.5, "heart": 0.35, "diabetes": 0.15, "rhinitis": 0.1 },
+    "currentSmoker": 0.15,
+    "conditionCap": 2.2,
+    "group": { "pregnancy": 0.3, "under5": 0.35, "age5to12": 0.2, "age65plus": 0.3 },
+    "findings": {
+      "_note": "From confirmed reports up to 12 months old. Owner, 3 Dec 2026: findings change the meter only after a doctor approves them; until then the report only shows its flags with 'Discuss with your doctor'.",
+      "cap": 1.25,
+      "maxAgeMonths": 12,
+      "fev1BelowPct": 60,
+      "fev1Low": 0.15,
+      "fenoHighAdult": 50,
+      "fenoHighChild": 35,
+      "childUnder": 12,
+      "type2Marker": 0.05,
+      "spo2AtMost": 92,
+      "pao2Below": 60,
+      "lowOxygen": 0.1,
+      "ratioBelow": 0.7
+    }
+  },
+  "symptoms": {
+    "_note": "Today's check-in: breathing, cough or wheeze, and eye or throat irritation, 0 to 4 each (score 0 to 12). The health factor is multiplied by 1 + perPoint x score. No check-in = 1.0.",
+    "perPoint": 0.1,
+    "maxScore": 12
+  },
+  "healthStatus": {
+    "_note": "Illustrative thresholds, medical advisor to approve. First match wins: urgent, flare, watch, then stable. Owner, 3 Dec 2026: a missed check-in never sets Watch; someone with a breathing or heart condition who hasn't checked in shows 'Not checked in yet' (unknown).",
+    "urgentPefBelowPct": 50,
+    "urgentSpo2Below": 92,
+    "flarePefBelowPct": 80,
+    "flareSymptomsAtLeast": 7,
+    "flareRelieverTimesWithoutLimit": 3,
+    "flareSpo2Below": 95,
+    "flareNightWakingSymptomsAtLeast": 4,
+    "watchSymptomsAtLeast": 3,
+    "watchFev1BelowPct": 60,
+    "controlWindowDays": 28,
+    "controlMinDays": 14,
+    "respiratoryOrHeart": ["asthma", "copd", "pastTb", "rhinitis", "heart"]
+  },
+  "actionPlanFloor": {
+    "_note": "The meter never shows a lower level than the person's action-plan zone. Yellow zone (status flare) = at least High. Illustrative.",
+    "flare": "high"
   }
 }

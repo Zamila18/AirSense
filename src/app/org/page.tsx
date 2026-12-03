@@ -56,7 +56,7 @@ export default function OrgDashboardPage() {
   return (
     <>
       <PageHeader eyebrow="Organization view" title="City clean-up" subtitle="Hotspots in your areas, ranked from citizen reports.">
-        <Pill tone="outline">Demo team · sample reports</Pill>
+        <Pill tone="outline">Demo team</Pill>
       </PageHeader>
 
       <Stagger className="grid gap-4 lg:grid-cols-12">

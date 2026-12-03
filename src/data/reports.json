@@ -42,10 +42,10 @@
     }
   ],
   "hotspots": [
-    { "id": "h1", "name": "Mirpur 10 roundabout", "category": "Construction dust", "reports": 14, "priority": "High", "nearSchool": true },
-    { "id": "h2", "name": "Motijheel commercial area", "category": "Vehicle smoke", "reports": 11, "priority": "High", "nearSchool": false },
-    { "id": "h3", "name": "Farmgate junction", "category": "Vehicle smoke", "reports": 9, "priority": "Medium", "nearSchool": true },
-    { "id": "h4", "name": "Krishi Market back road, Mohammadpur", "category": "Waste burning", "reports": 3, "priority": "Medium", "nearSchool": false },
-    { "id": "h5", "name": "Uttara Sector 10 lake side", "category": "Waste burning", "reports": 2, "priority": "Low", "nearSchool": false }
+    { "id": "h1", "area": "Mirpur", "name": "Mirpur 10 roundabout", "category": "Construction dust", "reports": 14, "priority": "High", "nearSchool": true },
+    { "id": "h2", "area": "Motijheel", "name": "Motijheel commercial area", "category": "Vehicle smoke", "reports": 11, "priority": "High", "nearSchool": false },
+    { "id": "h3", "area": "Farmgate", "name": "Farmgate junction", "category": "Vehicle smoke", "reports": 9, "priority": "Medium", "nearSchool": true },
+    { "id": "h4", "area": "Mohammadpur", "name": "Krishi Market back road, Mohammadpur", "category": "Waste burning", "reports": 3, "priority": "Medium", "nearSchool": false },
+    { "id": "h5", "area": "Uttara", "name": "Uttara Sector 10 lake side", "category": "Waste burning", "reports": 2, "priority": "Low", "nearSchool": false }
   ]
 }

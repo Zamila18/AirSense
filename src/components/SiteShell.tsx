@@ -10,7 +10,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { Siren, ChevronDown, Stethoscope, Building2, User, ArrowRight } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { ChatWidget } from "@/components/ChatWidget";
-import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { Welcome, useFirstVisit } from "@/components/Welcome";
 import { useI18n, useL } from "@/lib/i18n";
 import { useDemo, ROLE_HOME } from "@/lib/demo-store";
@@ -317,7 +316,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   "ঢাকার বাতাস, আপনার শরীরের মাপে। এটা স্বাস্থ্যবিষয়ক তথ্য, রোগ নির্ণয় নয়। জরুরি অবস্থায় ৯৯৯-এ কল করুন।",
                 )}
               </p>
-              <SampleDataBadge className="self-start" />
             </div>
             <FooterCol title={l("Explore", "ঘুরে দেখুন")}>
               {LINKS.map(({ key, id }) => <Link key={id} href={`/#${id}`} onClick={go(id)} className="font-medium hover:text-foreground/60">{t.site[key]}</Link>)}
@@ -334,8 +332,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
           <p className="mt-12 text-xs text-muted-foreground">
             {l(
-              "AirSense · Aethermind 2026 National Innovation Challenge entry · Round 1 static mockup. All people, readings and reports shown are fictional sample data. Map tiles © OpenStreetMap contributors.",
-              "AirSense · Aethermind 2026 জাতীয় উদ্ভাবন প্রতিযোগিতায় জমা · রাউন্ড ১-এর স্ট্যাটিক মকআপ। এখানে দেখানো সব মানুষ, রিডিং আর রিপোর্ট কাল্পনিক নমুনা। ম্যাপ টাইল: © OpenStreetMap contributors।",
+              "AirSense · Aethermind 2026 National Innovation Challenge entry · Round 1 static mockup. Sample data: all people, readings and reports shown are fictional. Map tiles © OpenStreetMap contributors.",
+              "AirSense · Aethermind 2026 জাতীয় উদ্ভাবন প্রতিযোগিতায় জমা · রাউন্ড ১-এর স্ট্যাটিক মকআপ। নমুনা ডেটা: এখানে দেখানো সব মানুষ, রিডিং আর রিপোর্ট কাল্পনিক। ম্যাপ টাইল: © OpenStreetMap contributors।",
             )}
           </p>
         </footer>

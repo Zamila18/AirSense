@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Users, Stethoscope, Building2, Megaphone, ArrowRight, ShieldAlert, Activity, Gift } from "lucide-react";
-import { PageHeader, Pill, Stagger, StaggerItem } from "@/components/kit";
+import { PageHeader, Stagger, StaggerItem } from "@/components/kit";
 import { Panel, PanelTitle, StatCard, Legend, BarRow, ShareBar, Ring, TipsCard, Initials } from "@/components/dash";
 import { TrendChart } from "@/components/charts";
 import { useDemo, ROLE_LABEL } from "@/lib/demo-store";
@@ -28,9 +28,7 @@ export default function AdminOverviewPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Admin portal" title="Platform overview" subtitle="Everything across AirSense at a glance.">
-        <Pill tone="outline">Sample figures</Pill>
-      </PageHeader>
+      <PageHeader eyebrow="Admin portal" title="Platform overview" subtitle="Everything across AirSense at a glance." />
 
       <Stagger className="grid gap-4 lg:grid-cols-12">
         <StaggerItem className="col-span-full grid grid-cols-2 gap-4 lg:grid-cols-4">

@@ -10,7 +10,6 @@ import Link from "next/link";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Section, SectionHeading } from "@/components/site";
-import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { aqiHex, LEVEL_BAND, LEVEL_STYLE } from "@/lib/levels";
 import { bnDigits, useI18n, useL } from "@/lib/i18n";
 import { DATA_BN } from "@/locales/data-bn";
@@ -343,9 +342,6 @@ function PixelMap() {
         <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-2 rounded-lg border border-white/10 bg-[#15161a]/90 px-2.5 py-1.5 font-mono text-[11px] text-white/70 backdrop-blur sm:top-5 sm:left-5">
           <span className="size-1.5" style={{ background: LEVEL_STYLE.high.hex }} /> {fmt(item.pos, bn)} <span className="text-white/35">·</span> {l((s: string) => s, bnDigits)(String((index % items.length) + 1).padStart(2, "0"))}
         </div>
-        <div className="absolute top-4 right-4 sm:top-5 sm:right-5">
-          <SampleDataBadge className="border-white/25 bg-white/10 text-white" />
-        </div>
         <Filters kind={kind} onKind={pick} className="absolute bottom-5 left-5 hidden sm:block" />
         <Link
           href="/signup"
@@ -418,7 +414,6 @@ export function PixelMapSection() {
     <Section id="map" flush>
       <SectionHeading
         eyebrow={l("Map", "ম্যাপ")}
-        sample
         title={l("Dhaka's air, on the map of Bangladesh", "বাংলাদেশের ম্যাপে ঢাকার বাতাস")}
         sub={l(
           "Sample stations, citizen reports and pollution hotspots. Hover the map, or pick what to show.",

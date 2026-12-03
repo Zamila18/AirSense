@@ -18,6 +18,8 @@ export const LEVELS = rules.levels as Level[];
 export interface RiskInput {
   aqi: number;
   healthFactor: number;
+  /** Today's symptom factor, 1 + 0.1 × symptom score. Leave out for the old meters (no symptoms step). */
+  symptomFactor?: number;
   activity?: ActivityId;
   protection?: ProtectionId;
   /** Factors edited in the admin portal (demo); fall back to risk-rules.json. */
@@ -31,23 +33,26 @@ export interface RiskResult {
   steps: { label: string; factor: number }[];
 }
 
-/** effectiveAQI = min(cap, aqi × healthFactor × activity × protection), rounded. */
+/** effectiveAQI = min(cap, aqi × healthFactor × symptoms × activity × protection), rounded. */
 export function computeEffectiveAqi({
   aqi,
   healthFactor,
+  symptomFactor,
   activity = "rest",
   protection = "none",
   overrides,
 }: RiskInput): RiskResult {
   const a = { ...rules.activity[activity], factor: overrides?.activity?.[activity] ?? rules.activity[activity].factor };
   const p = { ...rules.protection[protection], factor: overrides?.protection?.[protection] ?? rules.protection[protection].factor };
-  const raw = aqi * healthFactor * a.factor * p.factor;
-  const effectiveAqi = Math.min(rules.cap, Math.round(raw));
+  const raw = aqi * healthFactor * (symptomFactor ?? 1) * a.factor * p.factor;
+  // toFixed(6) first, so float noise can't round a true .5 down (145 × 0.7 is 101.49999… in floats).
+  const effectiveAqi = Math.min(rules.cap, Math.round(Number(raw.toFixed(6))));
   return {
     effectiveAqi,
     level: levelFor(effectiveAqi),
     steps: [
       { label: "Health factor", factor: healthFactor },
+      ...(symptomFactor == null ? [] : [{ label: "Symptoms", factor: symptomFactor }]),
       { label: a.label, factor: a.factor },
       { label: p.label, factor: p.factor },
     ],

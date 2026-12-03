@@ -4,10 +4,10 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Plus, Trash2, UserPlus, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, UserPlus, CheckCircle2 } from "lucide-react";
 import { Field, inputClass, Btn, Chip, Notice } from "@/components/kit";
 import { AuthFrame, DemoAuthNote, ROLE_OPTIONS, parseRole, type PublicRole } from "@/components/auth";
-import { useDemo, ROLE_HOME, type Medicine } from "@/lib/demo-store";
+import { useDemo, ROLE_HOME, newPatient } from "@/lib/demo-store";
 import misc from "@/data/misc.json";
 
 const ORG_TYPES = ["City corporation", "Department of Environment", "NGO", "Clean-up partner"];
@@ -26,12 +26,6 @@ function SignupForm() {
   // Shared
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
-  // General user
-  const [area, setArea] = useState(misc.areas[0]);
-  const [ageBand, setAgeBand] = useState("18–39");
-  const [conditions, setConditions] = useState<string[]>([]);
-  const [triggers, setTriggers] = useState<string[]>([]);
-  const [medicines, setMedicines] = useState<Medicine[]>([]);
   // Doctor
   const [bmdc, setBmdc] = useState("");
   const [specialty, setSpecialty] = useState(SPECIALTIES[0]);
@@ -46,19 +40,22 @@ function SignupForm() {
   const [areasCovered, setAreasCovered] = useState<string[]>([]);
 
   // Demo only: records name, role and contact for the admin list; no password is read or saved.
+  // A new patient's area, age and health questions come next, in a popup on their dashboard
+  // (owner, 3 Dec 2026), so the general user form asks for the account details only.
   const submit = () => {
     if (!role) return;
+    const id = `new-${Date.now()}`;
     const detail =
       role === "user"
-        ? `${area} · ${conditions.length ? conditions.join(", ") : "No health profile"}`
+        ? "Health profile not set up yet"
         : role === "doctor"
           ? `${specialty} · BMDC ${bmdc} · awaiting verification`
           : `${orgType} · ${areasCovered.join(", ") || "No areas yet"}`;
     update((s) => ({
       ...s,
       session: { role, name },
-      signups: [{ id: `new-${Date.now()}`, role, name, contact, detail, joined: "Today" }, ...s.signups],
-      profile: role === "user" ? { ...s.profile, name, area, ageBand, conditions, triggers, medicines: medicines.filter((m) => m.name.trim()) } : s.profile,
+      signups: [{ id, role, name, contact, detail, joined: "Today" }, ...s.signups],
+      ...(role === "user" ? newPatient(name, id) : {}),
     }));
     router.push(ROLE_HOME[role]);
   };
@@ -140,48 +137,6 @@ function SignupForm() {
                 <span><span className="font-medium">Join as a participating doctor</span><br /><span className="text-muted-foreground">Patients can redeem green points for a free follow-up with you, funded by a partner clinic.</span></span>
               </label>
               <Notice>The admin team verifies your BMDC registration before you can see patients.</Notice>
-            </>
-          )}
-
-          {role === "user" && (
-            <>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Area">
-                  <select className={inputClass} value={area} onChange={(e) => setArea(e.target.value)}>{misc.areas.map((a) => <option key={a}>{a}</option>)}</select>
-                </Field>
-                <Field label="Age group">
-                  <select className={inputClass} value={ageBand} onChange={(e) => setAgeBand(e.target.value)}>{misc.ageBands.map((a) => <option key={a}>{a}</option>)}</select>
-                </Field>
-              </div>
-              <details className="group rounded-2xl border p-4">
-                <summary className="cursor-pointer list-none text-sm font-semibold">
-                  <span className="flex items-center justify-between">Health profile (optional) <Plus className="size-4 transition-transform group-open:rotate-45" /></span>
-                </summary>
-                <div className="mt-4 flex flex-col gap-4">
-                  <div className="flex flex-col gap-2">
-                    <span className="text-sm font-medium">Conditions</span>
-                    <div className="flex flex-wrap gap-2">{misc.conditions.map((c) => <Chip key={c} active={conditions.includes(c)} onClick={() => setConditions((l) => toggle(l, c))}>{c}</Chip>)}</div>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <span className="text-sm font-medium">Triggers</span>
-                    <div className="flex flex-wrap gap-2">{misc.triggers.map((c) => <Chip key={c} active={triggers.includes(c)} onClick={() => setTriggers((l) => toggle(l, c))}>{c}</Chip>)}</div>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <span className="text-sm font-medium">Prescribed medicines</span>
-                    {medicines.map((m, i) => (
-                      <div key={i} className="flex flex-col gap-2 rounded-xl bg-muted p-3">
-                        <div className="flex gap-2">
-                          <input className={inputClass} placeholder="Medicine name" value={m.name} onChange={(e) => setMedicines((l) => l.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-                          <Btn variant="ghost" aria-label="Remove" onClick={() => setMedicines((l) => l.filter((_, j) => j !== i))}><Trash2 /></Btn>
-                        </div>
-                        <input className={inputClass} placeholder="Doctor's exact instructions" value={m.instructions} onChange={(e) => setMedicines((l) => l.map((x, j) => (j === i ? { ...x, instructions: e.target.value } : x)))} />
-                        {!m.instructions.trim() && <span className="text-xs text-amber-700">Please confirm instructions from your prescription.</span>}
-                      </div>
-                    ))}
-                    <Btn variant="outline" size="sm" className="self-start" onClick={() => setMedicines((l) => [...l, { name: "", instructions: "" }])}><Plus /> Add prescribed medicine</Btn>
-                  </div>
-                </div>
-              </details>
             </>
           )}
 

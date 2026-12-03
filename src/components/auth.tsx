@@ -2,7 +2,6 @@
 
 import { User, Stethoscope, Building2, Info } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { HeroPanel, DarkCard } from "@/components/site";
 import type { Role } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
@@ -70,7 +69,6 @@ export function AuthFrame({ title, sub, children, aside }: { title: string; sub:
               <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium ring-1 ring-white/15">Asthma: Severe (210)</span>
             </div>
           </div>
-          <SampleDataBadge className="relative self-start border-white/30 bg-white/10 text-white" />
         </DarkCard>
         <div className="flex flex-col gap-6 rounded-[1.5rem] bg-card p-6 shadow-card sm:p-10">
           <div>

@@ -11,7 +11,7 @@ export function WeekForecast() {
   const summary = useForecastSummary();
   return (
     <Section id="forecast" flush>
-      <SectionHeading eyebrow={l("Forecast", "পূর্বাভাস")} sample title={l("The week ahead", "এ সপ্তাহের বাতাস")} sub={summary} />
+      <SectionHeading eyebrow={l("Forecast", "পূর্বাভাস")} title={l("The week ahead", "এ সপ্তাহের বাতাস")} sub={summary} />
       <ForecastCards />
     </Section>
   );

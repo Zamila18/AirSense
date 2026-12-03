@@ -1,0 +1,15 @@
+{
+  "_note": "Front-end settings for the Round 1 mockup. onboarding.mode is \"required\" (every step answered; sensitive questions still offer Prefer not to say / I don't know) or \"guided-skippable\" (only step 1 required). Owner, 3 Dec 2026: required. Onboarding answers are saved in this browser only (owner, 3 Dec 2026). Reminders are in-app banners only in Round 1.",
+  "today": "2026-12-03",
+  "onboarding": {
+    "mode": "required",
+    "minutes": 2
+  },
+  "reminders": {
+    "daysAfterSignUp": [1, 3, 7],
+    "thenEveryDays": 30,
+    "maxPerDay": 1,
+    "profileReviewMonths": 6,
+    "reportStaleMonths": 12
+  }
+}

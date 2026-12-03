@@ -1,6 +1,5 @@
 {
   "appName": "AirSense",
-  "sampleData": "Sample data",
   "language": "বাংলা",
   "site": {
     "home": "Home",
@@ -38,5 +37,245 @@
     "doctor": "Doctor",
     "org": "Organization",
     "admin": "Admin"
+  },
+  "health": {
+    "steps": {
+      "basics": "Basics",
+      "body": "Body",
+      "breathing": "Breathing health",
+      "medicines": "Medicines and plan",
+      "exposures": "Smoke, dust and getting around"
+    },
+    "stepOf": "Step {n} of {total} · {name}",
+    "escapes": {
+      "preferNot": "Prefer not to say",
+      "unknown": "I don't know"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "fields": {
+      "homeArea": {
+        "title": "Which area do you live in?",
+        "sub": "We'll read the air where you live.",
+        "options": {
+          "other": "Other area"
+        }
+      },
+      "workArea": {
+        "title": "Where do you work or study?",
+        "sub": "So we can warn you when the air there is bad.",
+        "options": {
+          "same": "Same as home",
+          "other": "Other area",
+          "notApplicable": "Doesn't apply"
+        }
+      },
+      "age": {
+        "title": "How old are you?",
+        "sub": "Children and older people are more at risk from polluted air.",
+        "unit": "years"
+      },
+      "sex": {
+        "title": "What is your sex?",
+        "sub": "It helps estimate a normal peak flow for you.",
+        "options": {
+          "female": "Female",
+          "male": "Male"
+        }
+      },
+      "heightCm": {
+        "title": "How tall are you?",
+        "sub": "In centimetres. 5 feet is about 152 cm.",
+        "unit": "cm"
+      },
+      "weightKg": {
+        "title": "How much do you weigh?",
+        "sub": "In kilograms.",
+        "unit": "kg"
+      },
+      "pregnant": {
+        "title": "Are you pregnant?",
+        "sub": "Polluted air needs extra care during pregnancy.",
+        "options": {}
+      },
+      "conditions": {
+        "title": "Has a doctor ever told you that you have any of these?",
+        "sub": "Choose all that apply.",
+        "options": {
+          "asthma": "Asthma",
+          "copd": "COPD or chronic bronchitis",
+          "pastTb": "TB in the past",
+          "rhinitis": "Allergic rhinitis or sinus trouble",
+          "heart": "Heart disease",
+          "hypertension": "High blood pressure",
+          "diabetes": "Diabetes",
+          "other": "Something else",
+          "none": "None of these",
+          "notSure": "Not sure"
+        }
+      },
+      "flareUps": {
+        "title": "In the last 12 months, did your breathing get bad enough to need any of these?",
+        "sub": "Choose all that apply.",
+        "options": {
+          "none": "No, none of these",
+          "oralSteroids": "Steroid tablets or syrup",
+          "er": "An emergency visit",
+          "hospital": "A stay in hospital"
+        }
+      },
+      "controlCheck": {
+        "title": "In the past 4 weeks…",
+        "sub": "Answer yes or no for each.",
+        "items": {
+          "daySymptoms": "Breathing symptoms in the day, more than twice a week?",
+          "nightWaking": "Woken at night by breathing trouble?",
+          "relieverUse": "Needed your reliever more than twice a week?",
+          "activityLimit": "Stopped from doing something by breathing trouble?"
+        }
+      },
+      "mmrc": {
+        "title": "How breathless do you get?",
+        "sub": "Pick the one that fits you best.",
+        "options": {
+          "0": "Only with hard exercise",
+          "1": "When I hurry, or walk up a slight slope",
+          "2": "I walk slower than others my age, or stop for breath on flat ground",
+          "3": "I stop for breath after about 100 metres, or a few minutes",
+          "4": "Too breathless to leave the house, or breathless when dressing"
+        }
+      },
+      "medicines": {
+        "title": "Do you use any medicines a doctor prescribed?",
+        "sub": "We only use them for reminders that repeat your doctor's own instructions.",
+        "options": {
+          "yes": "Yes, I'll add them",
+          "none": "No prescribed medicines"
+        },
+        "name": "Medicine name",
+        "type": "Type",
+        "types": {
+          "reliever": "Reliever",
+          "preventer": "Preventer",
+          "other": "Other"
+        },
+        "typeHint": "Reliever: for quick relief. Preventer: for long-term control.",
+        "instructions": "Your doctor's exact instructions",
+        "confirm": "Please confirm instructions from your prescription.",
+        "add": "Add another medicine",
+        "remove": "Remove this medicine"
+      },
+      "actionPlan": {
+        "title": "Do you have a written action plan from your doctor?",
+        "sub": "It says what to do when your breathing gets worse.",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "notSure": "Not sure"
+        }
+      },
+      "personalBestPef": {
+        "title": "What is your personal best peak flow?",
+        "sub": "Your highest reading when your breathing was good, in litres per minute.",
+        "unit": "L/min"
+      },
+      "smoking": {
+        "title": "Do you smoke?",
+        "sub": "Smoking makes polluted days harder on your lungs.",
+        "options": {
+          "never": "Never",
+          "former": "I used to",
+          "current": "Yes, I smoke now",
+          "vaping": "I vape"
+        },
+        "followUp": "About how many a day? (optional)"
+      },
+      "secondHandSmoke": {
+        "title": "Does anyone smoke inside your home?",
+        "sub": "Smoke indoors adds to the pollution outside.",
+        "options": {}
+      },
+      "cookingFuel": {
+        "title": "What do you cook with at home?",
+        "sub": "Cooking smoke is a big source of pollution indoors.",
+        "options": {
+          "gas": "Gas",
+          "electric": "Electric",
+          "biomass": "Wood, dung or crop waste",
+          "kerosene": "Kerosene",
+          "other": "Something else"
+        }
+      },
+      "dustyWork": {
+        "title": "Is your work dusty or smoky?",
+        "sub": "For example a building site, a factory or a roadside shop.",
+        "options": {},
+        "followUp": "What kind of dust or smoke? (optional)"
+      },
+      "commute": {
+        "title": "How do you usually get around?",
+        "sub": "Pick the one you use most.",
+        "options": {
+          "walk": "On foot",
+          "rickshaw": "Rickshaw",
+          "bus": "Bus",
+          "cng": "CNG",
+          "car": "Car",
+          "bike": "Motorbike or bicycle",
+          "wfh": "I work from home"
+        }
+      },
+      "protectionOwned": {
+        "title": "Which of these do you have?",
+        "sub": "Choose all that apply.",
+        "options": {
+          "n95": "N95 or KN95 mask",
+          "surgical": "Surgical mask",
+          "cloth": "Cloth mask",
+          "purifier": "Air purifier at home",
+          "none": "None of these"
+        }
+      }
+    },
+    "onboarding": {
+      "dialog": "Set up your health profile",
+      "intro": {
+        "title": "Let's set up your health profile",
+        "sub": "A few questions so the meter and the advice fit you. About 2 minutes.",
+        "language": "Language",
+        "start": "Get started",
+        "note": "Health information, not a diagnosis."
+      },
+      "consent": {
+        "title": "Before the health questions",
+        "sub": "The next questions are about your health. Here's how your answers are used.",
+        "whyTitle": "Why we ask",
+        "why": "So the meter and the advice fit your body. Every question has a 'Prefer not to say' answer.",
+        "whoTitle": "Who can see them",
+        "who": "Only you, and a doctor if you choose to share with one. In this demo they stay in this browser.",
+        "deleteTitle": "Deleting them",
+        "delete": "You can delete them any time from Profile.",
+        "agree": "I agree, continue",
+        "decline": "Skip the health questions",
+        "declineNote": "If you skip them, the meter treats you like anyone else and may underestimate your risk."
+      },
+      "finish": {
+        "title": "Your profile is ready",
+        "complete": "Your profile is {pct}% complete.",
+        "addLater": "Add the rest later in Profile.",
+        "reading": "Your first reading",
+        "today": "Today's AQI {aqi} · {station}",
+        "underestimate": "This meter may underestimate your risk. Complete your profile.",
+        "go": "Go to my dashboard"
+      },
+      "ui": {
+        "continue": "Continue",
+        "finish": "Finish",
+        "back": "Back",
+        "urgent": "Urgent help",
+        "saved": "Your answers are saved in this browser",
+        "range": "Enter a number from {min} to {max}."
+      }
+    }
   }
 }

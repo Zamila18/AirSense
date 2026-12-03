@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { LogIn } from "lucide-react";
 import { Field, inputClass, Btn } from "@/components/kit";
 import { AuthFrame, DemoAuthNote, RoleTabs, parseRole, type PublicRole } from "@/components/auth";
-import { useDemo, ROLE_HOME, DEMO_NAMES } from "@/lib/demo-store";
+import { useDemo, withDemoPatient, ROLE_HOME, DEMO_NAMES } from "@/lib/demo-store";
 
 const DEMO_CONTACT: Record<PublicRole, string> = {
   user: "nadia@example.com",
@@ -21,10 +21,15 @@ function LoginForm() {
   const [role, setRole] = useState<PublicRole>(parseRole(params.get("as")));
   const [contact, setContact] = useState("");
 
-  // Demo only: opens the chosen dashboard. Nothing is verified.
-  const signIn = () => {
-    const name = role === "user" ? state.profile.name || DEMO_NAMES.user : DEMO_NAMES[role];
-    update((s) => ({ ...s, session: { role, name } }));
+  // Demo only: opens the chosen dashboard. Nothing is verified. Logging in as a patient who
+  // signed up here picks their onboarding up where it stopped; the demo account is always Nadia.
+  const signIn = (demo = false) => {
+    if (role === "user" && demo) {
+      update(withDemoPatient);
+    } else {
+      const name = role === "user" ? state.profile.name || DEMO_NAMES.user : DEMO_NAMES[role];
+      update((s) => ({ ...s, session: { role, name } }));
+    }
     router.push(ROLE_HOME[role]);
   };
 
@@ -40,7 +45,7 @@ function LoginForm() {
           <input className={inputClass} type="password" placeholder="••••••••" autoComplete="off" />
         </Field>
         <Btn type="submit" size="lg"><LogIn /> Log in</Btn>
-        <Btn variant="outline" onClick={() => { setContact(DEMO_CONTACT[role]); signIn(); }}>
+        <Btn variant="outline" onClick={() => { setContact(DEMO_CONTACT[role]); signIn(true); }}>
           Use the demo {role === "user" ? "user" : role === "doctor" ? "doctor" : "organization"} account
         </Btn>
       </form>

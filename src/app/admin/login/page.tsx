@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ShieldCheck, LogIn, ArrowLeft, Info } from "lucide-react";
 import { Field, inputClass, Btn } from "@/components/kit";
-import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { HeroPanel } from "@/components/site";
 import { useDemo, DEMO_NAMES } from "@/lib/demo-store";
 
@@ -30,7 +29,6 @@ export default function AdminLoginPage() {
             <h1 className="text-card-title">AirSense admin portal</h1>
             <p className="text-sm text-muted-foreground">Restricted area for platform administrators.</p>
           </div>
-          <SampleDataBadge />
         </div>
         <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
           <Field label="Admin ID"><input className={inputClass} value={adminId} onChange={(e) => setAdminId(e.target.value)} placeholder="admin-demo" autoComplete="off" /></Field>
@@ -39,7 +37,7 @@ export default function AdminLoginPage() {
           <Btn type="submit" size="lg"><LogIn /> Sign in to admin</Btn>
         </form>
         <div className="flex items-start gap-2 rounded-xl bg-muted p-3 text-xs text-muted-foreground">
-          <Info className="mt-0.5 size-3.5 shrink-0" /> Demo: no admin account exists and no password is checked or saved.
+          <Info className="mt-0.5 size-3.5 shrink-0" /> Demo with sample data: no admin account exists and no password is checked or saved.
         </div>
         <Link href="/" className="inline-flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Back to the website</Link>
       </motion.div>

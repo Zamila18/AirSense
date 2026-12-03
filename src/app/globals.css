@@ -191,6 +191,14 @@
   line-height: 1;
   text-transform: uppercase;
 }
+/* Bangla has no capitals, and wide tracking pulls its letters apart: small uppercase labels keep
+   normal spacing in Bangla, English keeps the tracking (owner, 3 Dec 2026). */
+@layer utilities {
+  .eyebrow:lang(bn),
+  .uppercase:lang(bn) {
+    letter-spacing: normal;
+  }
+}
 
 /* ---------- Layout ---------- */
 @utility section-pad {

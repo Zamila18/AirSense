@@ -45,12 +45,14 @@ export function LevelPill({ level, className }: { level: Level | LevelId; classN
   );
 }
 
-export function DangerMeter({ value, level, caption, className, compact }: {
+export function DangerMeter({ value, level, caption, className, compact, hideValue }: {
   value: number;
   level: Level;
   caption?: React.ReactNode;
   className?: string;
   compact?: boolean;
+  /** Leave out the "Effective AQI" line when the card already shows the numbers (Home's Today card). */
+  hideValue?: boolean;
 }) {
   const { lang } = useI18n();
   const n = useNum();
@@ -102,9 +104,11 @@ export function DangerMeter({ value, level, caption, className, compact }: {
       </svg>
       <div className="-mt-1 flex flex-col items-center gap-1.5 text-center">
         <LevelPill level={level} className={compact ? "text-xs" : "text-base"} />
-        <span className={cn("text-muted-foreground", compact ? "text-xs" : "text-sm")}>
-          {lang === "bn" ? "আপনার জন্য একিউআই" : "Effective AQI"} <span className="font-semibold text-foreground tabular-nums">{n(value)}</span>
-        </span>
+        {!hideValue && (
+          <span className={cn("text-muted-foreground", compact ? "text-xs" : "text-sm")}>
+            {lang === "bn" ? "আপনার জন্য একিউআই" : "Effective AQI"} <span className="font-semibold text-foreground tabular-nums">{n(value)}</span>
+          </span>
+        )}
         {caption}
       </div>
     </div>

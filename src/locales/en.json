@@ -416,6 +416,95 @@
       "pefUnit": "L/min",
       "pefPct": "{pct}% of your best",
       "spo2": "Oxygen (SpO₂)"
+    },
+    "today": {
+      "eyebrow": "Today for you",
+      "numbers": "Air quality {aqi} · your risk {risk}",
+      "levels": {
+        "safe": {
+          "headline": "Good air for you today",
+          "advice": "Enjoy your time outside."
+        },
+        "low": {
+          "headline": "Mostly fine for you today",
+          "advice": "Outdoor plans are fine; slow down if you feel unwell."
+        },
+        "moderate": {
+          "headline": "Take some care today",
+          "advice": "Keep long or hard exercise outside short."
+        },
+        "high": {
+          "headline": "Risky for you today",
+          "advice": "Keep time outside short and wear a mask if you go out."
+        },
+        "severe": {
+          "headline": "Very risky for you today",
+          "advice": "Stay indoors when you can. Wear a fitted N95 if you go out."
+        },
+        "emergency": {
+          "headline": "Stay indoors today",
+          "advice": "Avoid going out and keep windows closed."
+        }
+      },
+      "words": {
+        "safe": "Good",
+        "low": "Fine",
+        "moderate": "Take care",
+        "high": "Risky",
+        "severe": "Very risky",
+        "emergency": "Stay in"
+      },
+      "addDetails": "Add details",
+      "hideDetails": "Hide details",
+      "adjust": "Adjust for your plans",
+      "adjustSub": "Going out, exercise or a mask changes your risk.",
+      "best": {
+        "title": "Best time to go out today: {window}",
+        "sub": "Colours show the risk for you, not only the air.",
+        "group": "Today, part by part",
+        "tag": "Best",
+        "hint": "Tap a part of the day to see its AQI.",
+        "detail": "{part}, {hours}: AQI {low}–{high}.",
+        "parts": {
+          "morning": "Morning",
+          "midday": "Midday",
+          "afternoon": "Afternoon",
+          "evening": "Evening",
+          "night": "Night"
+        },
+        "hours": {
+          "morning": "6–11 AM",
+          "midday": "11 AM–1 PM",
+          "afternoon": "1–5 PM",
+          "evening": "5–9 PM",
+          "night": "9 PM–6 AM"
+        }
+      },
+      "doToday": "Do today",
+      "plan": {
+        "title": "Your plan today",
+        "day": "Day {day} of {total}",
+        "tasks": "{done} of {total} tasks done",
+        "next": "Next:",
+        "allDone": "All of today's tasks are done.",
+        "open": "Open today's tasks",
+        "points": "{points} green points: your next follow-up is free",
+        "reliever": "You used your reliever on {n} of the last 7 days. Mention it at your next checkpoint."
+      },
+      "tomorrow": {
+        "title": "Tomorrow",
+        "levels": {
+          "safe": "Good air for you",
+          "low": "Mostly fine for you",
+          "moderate": "Take some care",
+          "high": "Risky for you",
+          "severe": "Very risky for you",
+          "emergency": "Best to stay indoors"
+        },
+        "range": "AQI {low}–{high}",
+        "best": "Best time to go out: {window}.",
+        "link": "7-day forecast"
+      }
     }
   }
 }

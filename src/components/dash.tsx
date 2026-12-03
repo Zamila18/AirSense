@@ -353,6 +353,7 @@ export function Board<T extends { id: string }>({ columns, render, className }: 
   render: (item: T, column: string) => React.ReactNode;
   className?: string;
 }) {
+  const bn = useI18n().lang === "bn";
   return (
     <LayoutGroup>
       <div className={cn("grid items-start gap-4", className)}>
@@ -380,7 +381,7 @@ export function Board<T extends { id: string }>({ columns, render, className }: 
                 </motion.div>
               ))}
             </AnimatePresence>
-            {c.items.length === 0 && <div className="grid flex-1 place-items-center rounded-2xl border border-dashed p-4 text-center text-xs text-muted-foreground">Nothing here</div>}
+            {c.items.length === 0 && <div className="grid flex-1 place-items-center rounded-2xl border border-dashed p-4 text-center text-xs text-muted-foreground">{bn ? "এখানে কিছু নেই" : "Nothing here"}</div>}
           </div>
         ))}
       </div>
@@ -404,10 +405,12 @@ export function Initials({ name, tone = "primary", size = "md" }: { name: string
 
 /* ---------- Tips (scripted, not AI) ---------- */
 
-export function TipsCard({ title = "Sample insights", tips, action }: { title?: string; tips: React.ReactNode[]; action?: React.ReactNode }) {
+export function TipsCard({ title, tips, action }: { title?: string; tips: React.ReactNode[]; action?: React.ReactNode }) {
+  const { lang } = useI18n();
+  const bn = lang === "bn";
   return (
     <Panel className="bg-linear-to-br from-secondary/70 via-card to-card">
-      <PanelTitle sub="Written from the sample data on this page. Not AI.">{title}</PanelTitle>
+      <PanelTitle sub={bn ? "এই পাতার নমুনা তথ্য থেকে লেখা। AI নয়।" : "Written from the sample data on this page. Not AI."}>{title ?? (bn ? "নমুনা তথ্য থেকে টিপস" : "Sample insights")}</PanelTitle>
       <ol className="flex flex-col gap-2">
         {tips.map((t, i) => (
           <motion.li
@@ -417,7 +420,7 @@ export function TipsCard({ title = "Sample insights", tips, action }: { title?: 
             transition={{ delay: 0.15 + i * 0.08, duration: 0.4, ease: EASE }}
             className="flex gap-3 rounded-xl bg-card/80 p-3 text-xs leading-relaxed shadow-card"
           >
-            <span className="font-medium text-primary tabular-nums">0{i + 1}</span>
+            <span className="font-medium text-primary tabular-nums">{bn ? `০${"১২৩৪৫৬৭৮৯"[i] ?? ""}` : `0${i + 1}`}</span>
             <span>{t}</span>
           </motion.li>
         ))}

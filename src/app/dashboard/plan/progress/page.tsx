@@ -4,6 +4,7 @@ import { CalendarDays, MessageSquareQuote, ArrowUpCircle, ListPlus, MessageCircl
 import { Card, CardTitle, Pill, Notice, Stagger, StaggerItem } from "@/components/kit";
 import { PlanHeader, DayGrid } from "@/components/plan";
 import { TaskProgressBar } from "@/components/ProgressBars";
+import { AirBreathingCard, HourlyTrendCard } from "@/components/trends";
 import { planTotals } from "@/lib/plan";
 import { useDemo, type CheckpointDecision } from "@/lib/demo-store";
 import carePlan from "@/data/care-plan.json";
@@ -69,6 +70,14 @@ export default function PlanProgressPage() {
               ))}
             </div>
           </Card>
+        </StaggerItem>
+
+        {/* The charts that left Home when it went "Today first" (owner, 4 Dec 2026: DESIGN.md #29) */}
+        <StaggerItem className="lg:col-span-3">
+          <AirBreathingCard className="h-full" />
+        </StaggerItem>
+        <StaggerItem className="lg:col-span-2">
+          <HourlyTrendCard className="h-full" />
         </StaggerItem>
 
         <StaggerItem className="lg:col-span-3">

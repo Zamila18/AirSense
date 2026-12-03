@@ -55,6 +55,10 @@ export const DATA_BN: Record<string, string> = {
   "Evening peak-flow reading": "সন্ধ্যার পিক-ফ্লো মাপা",
   "Evening breathing note": "রাতের শ্বাসের নোট",
 
+  // Reminders
+  "Air quality near campus is poor this morning (AQI 165). Before leaving for class, check that your prescribed inhaler is in your bag.":
+    "আজ সকালে ক্যাম্পাসের আশেপাশে বাতাস খারাপ (একিউআই ১৬৫)। ক্লাসে বের হওয়ার আগে দেখে নিন, ডাক্তারের দেওয়া ইনহেলারটা ব্যাগে আছে কিনা।",
+
   // Days
   Today: "আজ",
   Tomorrow: "আগামীকাল",

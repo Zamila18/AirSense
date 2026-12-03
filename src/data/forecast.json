@@ -13,7 +13,19 @@
       { "hour": "6 PM", "aqi": 148 }, { "hour": "7 PM", "aqi": 155 }, { "hour": "8 PM", "aqi": 160 }
     ]
   },
-  "today": { "sky": "haze", "windKmh": 5, "why": "Calm air overnight kept smoke near the ground. It clears by early afternoon, then evening traffic builds." },
+  "today": {
+    "sky": "haze",
+    "windKmh": 5,
+    "why": "Calm air overnight kept smoke near the ground. It clears by early afternoon, then evening traffic builds.",
+    "_partsNote": "Today's five parts for Home's 'Best time to go out' strip (sample). Morning to evening are the low and high of the hourly points above; night is a sample forecast for tonight.",
+    "parts": [
+      { "id": "morning", "low": 136, "high": 155 },
+      { "id": "midday", "low": 124, "high": 130 },
+      { "id": "afternoon", "low": 116, "high": 128 },
+      { "id": "evening", "low": 138, "high": 160 },
+      { "id": "night", "low": 150, "high": 170 }
+    ]
+  },
   "week": [
     { "day": "Fri", "date": "4 Dec", "low": 150, "high": 175, "sky": "haze", "windKmh": 3, "why": "Calm winds overnight trap smoke and dust near the ground." },
     { "day": "Sat", "date": "5 Dec", "low": 130, "high": 160, "sky": "haze", "windKmh": 6, "why": "Less weekend traffic, but brick kilns are still active." },

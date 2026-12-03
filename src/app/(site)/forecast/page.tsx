@@ -1,9 +1,6 @@
-import Screen from "@/screens/ForecastScreen";
+import { HashRedirect } from "@/components/HashRedirect";
 
+// Moved to the homepage (DESIGN.md #5): this address now jumps to /#forecast.
 export default function Page() {
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <Screen />
-    </div>
-  );
+  return <HashRedirect id="forecast" label="Forecast" />;
 }

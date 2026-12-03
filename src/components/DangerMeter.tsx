@@ -4,7 +4,8 @@
 import { useEffect } from "react";
 import { motion, useSpring, useTransform } from "motion/react";
 import { LEVELS, type Level, type LevelId } from "@/lib/risk";
-import { LEVEL_STYLE } from "@/lib/levels";
+import { LEVEL_STYLE, LEVEL_BN } from "@/lib/levels";
+import { useI18n, useNum } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const CX = 100;
@@ -34,11 +35,12 @@ export function needleDegrees(value: number) {
 }
 
 export function LevelPill({ level, className }: { level: Level | LevelId; className?: string }) {
+  const { lang } = useI18n();
   const l = typeof level === "string" ? LEVELS.find((x) => x.id === level)! : level;
   const s = LEVEL_STYLE[l.id];
   return (
     <span className={cn("inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold", s.bg, s.text, className)}>
-      {l.label}
+      {lang === "bn" ? LEVEL_BN[l.id] : l.label}
     </span>
   );
 }
@@ -50,6 +52,8 @@ export function DangerMeter({ value, level, caption, className, compact }: {
   className?: string;
   compact?: boolean;
 }) {
+  const { lang } = useI18n();
+  const n = useNum();
   const deg = useSpring(0, { stiffness: 70, damping: 11, mass: 0.9 });
   useEffect(() => {
     deg.set(needleDegrees(value));
@@ -64,7 +68,7 @@ export function DangerMeter({ value, level, caption, className, compact }: {
         viewBox="0 0 200 118"
         className={cn("w-full", compact ? "max-w-[180px]" : "max-w-[320px]")}
         role="img"
-        aria-label={`Personal Danger Meter: ${level.label}, effective AQI ${value}`}
+        aria-label={lang === "bn" ? `ব্যক্তিগত ঝুঁকি মিটার: ${LEVEL_BN[level.id]}, আপনার জন্য একিউআই ${n(value)}` : `Personal Danger Meter: ${level.label}, effective AQI ${value}`}
       >
         {LEVELS.map((l, i) => {
           const from = 180 - i * SEG - 1;
@@ -78,7 +82,7 @@ export function DangerMeter({ value, level, caption, className, compact }: {
               stroke={LEVEL_STYLE[l.id].hex}
               strokeWidth={active ? 20 : 15}
               strokeLinecap="butt"
-              opacity={active ? 1 : 0.4}
+              opacity={active ? 1 : 0.6}
               style={{ transition: "opacity 300ms, stroke-width 300ms" }}
             />
           );
@@ -99,7 +103,7 @@ export function DangerMeter({ value, level, caption, className, compact }: {
       <div className="-mt-1 flex flex-col items-center gap-1.5 text-center">
         <LevelPill level={level} className={compact ? "text-xs" : "text-base"} />
         <span className={cn("text-muted-foreground", compact ? "text-xs" : "text-sm")}>
-          Effective AQI <span className="font-semibold text-foreground tabular-nums">{value}</span>
+          {lang === "bn" ? "আপনার জন্য একিউআই" : "Effective AQI"} <span className="font-semibold text-foreground tabular-nums">{n(value)}</span>
         </span>
         {caption}
       </div>

@@ -29,7 +29,7 @@ function LoginForm() {
   };
 
   return (
-    <AuthFrame title="Welcome back" sub="Log in to your AirSense BD dashboard.">
+    <AuthFrame title="Welcome back" sub="Log in to your AirSense dashboard.">
       <RoleTabs value={role} onChange={setRole} />
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
         <Field label={role === "org" ? "Official email" : "Phone or email"}>

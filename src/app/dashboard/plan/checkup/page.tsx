@@ -104,9 +104,9 @@ function NadiaView() {
                 </div>
               </div>
               <div className="flex flex-col items-center gap-1 rounded-2xl p-4 text-center" style={{ backgroundColor: `${aqiHex(CHECKUP_AQI)}22` }}>
-                <Wind className="size-5" style={{ color: aqiHex(CHECKUP_AQI) }} />
+                <Wind className="size-5 text-foreground/70" />
                 <span className="text-xs text-muted-foreground">Local AQI now</span>
-                <span className="text-3xl font-bold tabular-nums" style={{ color: aqiHex(CHECKUP_AQI) }}>{CHECKUP_AQI}</span>
+                <span className="text-3xl font-bold tabular-nums">{CHECKUP_AQI}</span>
                 <span className="max-w-28 text-xs">{aqiCategory(CHECKUP_AQI).label}</span>
               </div>
             </div>

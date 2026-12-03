@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 import { Stethoscope, Leaf, Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { percent } from "@/lib/plan";
+import { useL, useNum } from "@/lib/i18n";
 
 function Track({ value, color, className }: { value: number; color: string; className?: string }) {
   return (
@@ -29,6 +30,8 @@ export function TaskProgressBar({ label, done, total, detail, className }: {
   detail?: string;
   className?: string;
 }) {
+  const l = useL();
+  const n = useNum();
   const p = percent(done, total);
   return (
     <div className={cn("flex flex-col gap-2", className)}>
@@ -39,11 +42,11 @@ export function TaskProgressBar({ label, done, total, detail, className }: {
           </span>
           {label}
         </span>
-        <span className="font-semibold tabular-nums text-primary">{p}%</span>
+        <span className="font-semibold tabular-nums text-primary">{n(p)}%</span>
       </div>
       <Track value={p} color="bg-primary" />
       <span className="text-xs text-muted-foreground">
-        {detail ?? `${done} of ${total} completed · ${p}%`}
+        {detail ?? l(`${done} of ${total} completed · ${p}%`, `${n(total)}টার মধ্যে ${n(done)}টা শেষ · ${n(p)}%`)}
       </span>
     </div>
   );
@@ -81,6 +84,8 @@ export function ActivityProgressBar({ label, done, total, className }: {
 }
 
 export function PointsBar({ earned, needed, paused }: { earned: number; needed: number; paused?: boolean }) {
+  const l = useL();
+  const n = useNum();
   const remaining = Math.max(0, needed - earned);
   return (
     <div className="flex flex-col gap-2">
@@ -89,19 +94,19 @@ export function PointsBar({ earned, needed, paused }: { earned: number; needed: 
           <span className="grid size-7 place-items-center rounded-lg bg-leaf/15 text-leaf">
             <Gift className="size-4" aria-hidden />
           </span>
-          Green points
+          {l("Green points", "গ্রিন পয়েন্ট")}
         </span>
         <span className="font-semibold tabular-nums">
-          {earned} / {needed}
+          {n(earned)} / {n(needed)}
         </span>
       </div>
       <Track value={percent(earned, needed)} color={paused ? "bg-muted-foreground" : "bg-leaf"} />
       <span className="text-xs text-muted-foreground">
         {paused
-          ? "Points are paused while urgent guidance is shown."
+          ? l("Points are paused while urgent guidance is shown.", "জরুরি পরামর্শ দেখানোর সময় পয়েন্ট জমা বন্ধ থাকে।")
           : remaining === 0
-            ? `${earned} / ${needed} – next consultation free · 0 points remaining`
-            : `${remaining} points remaining before your free follow-up`}
+            ? l(`${earned} / ${needed} – next consultation free · 0 points remaining`, `${n(earned)} / ${n(needed)} – পরের পরামর্শ ফ্রি · আর কোনো পয়েন্ট লাগবে না`)
+            : l(`${remaining} points remaining before your free follow-up`, `ফ্রি ফলো-আপের জন্য আর ${n(remaining)} পয়েন্ট লাগবে`)}
       </span>
     </div>
   );

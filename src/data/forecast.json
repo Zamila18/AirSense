@@ -1,5 +1,5 @@
 {
-  "_note": "Sample forecast. Not a real prediction.",
+  "_note": "Sample forecast. Not a real prediction. sky is haze | fog | sun | partly (partly cloudy); windKmh is the daytime average wind.",
   "hourly": {
     "nowIndex": 12,
     "points": [
@@ -13,14 +13,15 @@
       { "hour": "6 PM", "aqi": 148 }, { "hour": "7 PM", "aqi": 155 }, { "hour": "8 PM", "aqi": 160 }
     ]
   },
+  "today": { "sky": "haze", "windKmh": 5, "why": "Calm air overnight kept smoke near the ground. It clears by early afternoon, then evening traffic builds." },
   "week": [
-    { "day": "Fri", "date": "4 Dec", "low": 150, "high": 175, "why": "Calm winds overnight trap smoke and dust near the ground." },
-    { "day": "Sat", "date": "5 Dec", "low": 130, "high": 160, "why": "Less weekend traffic, but brick kilns are still active." },
-    { "day": "Sun", "date": "6 Dec", "low": 140, "high": 170, "why": "Morning fog holds pollution until midday." },
-    { "day": "Mon", "date": "7 Dec", "low": 120, "high": 150, "why": "A light northerly wind helps clear the air." },
-    { "day": "Tue", "date": "8 Dec", "low": 110, "high": 140, "why": "Wind stays steady through the afternoon." },
-    { "day": "Wed", "date": "9 Dec", "low": 135, "high": 165, "why": "Wind drops and evening traffic builds up." },
-    { "day": "Thu", "date": "10 Dec", "low": 145, "high": 180, "why": "Still air expected; more uncertainty this far ahead." }
+    { "day": "Fri", "date": "4 Dec", "low": 150, "high": 175, "sky": "haze", "windKmh": 3, "why": "Calm winds overnight trap smoke and dust near the ground." },
+    { "day": "Sat", "date": "5 Dec", "low": 130, "high": 160, "sky": "haze", "windKmh": 6, "why": "Less weekend traffic, but brick kilns are still active." },
+    { "day": "Sun", "date": "6 Dec", "low": 140, "high": 170, "sky": "fog", "windKmh": 4, "why": "Morning fog holds pollution until midday." },
+    { "day": "Mon", "date": "7 Dec", "low": 120, "high": 150, "sky": "sun", "windKmh": 10, "why": "A light northerly wind helps clear the air." },
+    { "day": "Tue", "date": "8 Dec", "low": 110, "high": 140, "sky": "sun", "windKmh": 12, "why": "Wind stays steady through the afternoon." },
+    { "day": "Wed", "date": "9 Dec", "low": 135, "high": 165, "sky": "partly", "windKmh": 6, "why": "Wind drops and evening traffic builds up." },
+    { "day": "Thu", "date": "10 Dec", "low": 145, "high": 180, "sky": "haze", "windKmh": 3, "why": "Still air expected; more uncertainty this far ahead." }
   ],
   "calendar": {
     "_note": "Chance (%) of an Unhealthy day (AQI above 150) for the next 30 days, starting today (Thu 3 Dec 2026). Confidence falls with distance.",

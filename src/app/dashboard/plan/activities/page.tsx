@@ -19,7 +19,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 /** A drawn placeholder standing in for a user's proof photo. Not a real photo. */
 function PhotoMock({ label }: { label: string }) {
   return (
-    <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-linear-to-b from-sky-200 to-lime-200 dark:from-sky-900 dark:to-lime-900">
+    <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-linear-to-b from-sky-200 to-lime-200">
       <svg viewBox="0 0 120 90" className="absolute inset-0 size-full" aria-hidden>
         <rect x="0" y="62" width="120" height="28" className="fill-amber-800/50" />
         <path d="M60 62 V44" className="stroke-green-800" strokeWidth="2.5" />

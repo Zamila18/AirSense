@@ -72,7 +72,7 @@ function RulesEditor() {
               const changed = id in overrides[g.id];
               return (
                 <li key={id} className="flex items-center justify-between gap-3 px-3 py-1.5">
-                  <span className={changed ? "font-medium text-amber-700 dark:text-amber-300" : ""}>{item.label}</span>
+                  <span className={changed ? "font-medium text-amber-700" : ""}>{item.label}</span>
                   <input
                     type="number"
                     step="0.05"

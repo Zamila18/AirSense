@@ -2,15 +2,15 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* DESIGN.md #2a: premium white by default; dark only when the user turns it on */
-@custom-variant dark (&:where(.dark, .dark *));
+/* DESIGN.md #2a: light only. Dark sections (.theme-dark) are part of the style, not a mode. */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* DESIGN.md #3: Poppins (English) + Hind Siliguri (Bangla) */
-  --font-sans: var(--font-poppins), var(--font-hind-siliguri), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-poppins), var(--font-hind-siliguri), ui-sans-serif, system-ui, sans-serif;
+  /* DESIGN.md #3: SF Pro on Apple devices, Inter elsewhere, Anek Bangla for Bangla letters.
+     In Bangla mode (and on any lang="bn" text) Anek Bangla goes first; see the :lang(bn) rule below. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), var(--font-anek-bangla), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), var(--font-anek-bangla), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -42,18 +42,22 @@
   --color-card: var(--card);
 
   /* DESIGN.md #2b: standard AQI colours for the six Danger Meter levels */
-  --color-level-safe: #00e400;
-  --color-level-low: #ffff00;
-  --color-level-moderate: #ff7e00;
-  --color-level-high: #ff0000;
-  --color-level-severe: #8f3f97;
-  --color-level-emergency: #7e0023;
+  --color-level-safe: #39d121;
+  --color-level-low: #bfe14f;
+  --color-level-moderate: #fae385;
+  --color-level-high: #f4a238;
+  --color-level-severe: #e81f25;
+  --color-level-emergency: #84001f;
 
   /* DESIGN.md #14: doctor's tasks = teal (primary); personal activities = leaf green */
   --color-leaf: var(--leaf);
 
-  /* DESIGN.md #20: warm off-white canvas behind the signed-in dashboards */
+  /* DESIGN.md #20: cool off-white canvas behind every page */
   --color-canvas: var(--canvas);
+
+  /* DESIGN.md #2c: near-black buttons; teal (primary) stays the accent */
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -64,25 +68,29 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Premium white: pure white surfaces, cool hairline borders, teal brand */
+/*
+ * DESIGN.md #22: style reference bevel.health (design language only).
+ * Cool off-white page, white surfaces, near-black text and buttons, teal accent.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.2 0.015 230);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.015 230);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.015 230);
+  --background: #f3f6f7;
+  --foreground: #1f2025;
+  --card: #ffffff;
+  --card-foreground: #1f2025;
+  --popover: #ffffff;
+  --popover-foreground: #1f2025;
   --primary: oklch(0.55 0.1 190);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.965 0.02 190);
   --secondary-foreground: oklch(0.34 0.07 195);
-  --muted: oklch(0.975 0.003 230);
-  --muted-foreground: oklch(0.52 0.015 230);
+  --muted: #ebf0f8;
+  /* #1f2025 at about 65% on white; 60% would fall under AA contrast on the #f3f6f7 page */
+  --muted-foreground: #6b6d71;
   --accent: oklch(0.955 0.025 190);
   --accent-foreground: oklch(0.32 0.06 195);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.93 0.005 230);
-  --input: oklch(0.91 0.006 230);
+  --border: rgb(31 32 37 / 0.09);
+  --input: rgb(31 32 37 / 0.14);
   --ring: oklch(0.55 0.1 190);
   --leaf: oklch(0.6 0.15 145);
   --chart-1: oklch(0.55 0.1 190);
@@ -90,59 +98,51 @@
   --chart-3: oklch(0.72 0.15 60);
   --chart-4: oklch(0.55 0.12 260);
   --chart-5: oklch(0.6 0.18 25);
-  /* DESIGN.md #7: rounded, spacious */
+  --ink: #1f2025;
+  --ink-foreground: #ebf0f8;
+  /* Shared corner radius scale (cards set 1.5rem themselves; DESIGN.md #7) */
   --radius: 1rem;
-  --sidebar: oklch(0.99 0.002 230);
-  --sidebar-foreground: oklch(0.2 0.015 230);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1f2025;
   --sidebar-primary: oklch(0.55 0.1 190);
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.955 0.025 190);
   --sidebar-accent-foreground: oklch(0.32 0.06 195);
-  --sidebar-border: oklch(0.93 0.005 230);
+  --sidebar-border: rgb(31 32 37 / 0.09);
   --sidebar-ring: oklch(0.55 0.1 190);
-  --shadow-soft: 0 0 0 1px oklch(0.2 0.02 230 / 0.04), 0 1px 2px oklch(0.2 0.02 230 / 0.04), 0 12px 32px -8px oklch(0.2 0.02 230 / 0.08);
-  --canvas: oklch(0.972 0.004 80);
-  --shadow-card: 0 0 0 1px oklch(0.3 0.01 70 / 0.045), 0 1px 2px oklch(0.3 0.01 70 / 0.04), 0 8px 24px -12px oklch(0.3 0.01 70 / 0.12);
-  --shadow-card-hover: 0 0 0 1px oklch(0.3 0.01 70 / 0.06), 0 2px 4px oklch(0.3 0.01 70 / 0.05), 0 16px 36px -14px oklch(0.3 0.01 70 / 0.2);
+  --canvas: #f3f6f7;
+  --shadow-soft: 0 0 0 1px rgb(31 32 37 / 0.04), 0 1px 2px rgb(31 32 37 / 0.04), 0 12px 32px -8px rgb(31 32 37 / 0.08);
+  --shadow-card: 0 0 0 1px rgb(31 32 37 / 0.04), 0 1px 2px rgb(31 32 37 / 0.03), 0 8px 24px -12px rgb(31 32 37 / 0.1);
+  --shadow-card-hover: 0 0 0 1px rgb(31 32 37 / 0.06), 0 2px 4px rgb(31 32 37 / 0.04), 0 16px 36px -14px rgb(31 32 37 / 0.18);
 }
 
-.dark {
-  --background: oklch(0.17 0.015 220);
-  --foreground: oklch(0.95 0.008 200);
-  --card: oklch(0.21 0.018 220);
-  --card-foreground: oklch(0.95 0.008 200);
-  --popover: oklch(0.21 0.018 220);
-  --popover-foreground: oklch(0.95 0.008 200);
-  --primary: oklch(0.72 0.11 188);
-  --primary-foreground: oklch(0.18 0.02 200);
-  --secondary: oklch(0.28 0.03 200);
-  --secondary-foreground: oklch(0.92 0.02 190);
-  --muted: oklch(0.25 0.015 220);
-  --muted-foreground: oklch(0.7 0.015 200);
-  --accent: oklch(0.3 0.04 195);
-  --accent-foreground: oklch(0.92 0.02 190);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.72 0.11 188);
-  --leaf: oklch(0.72 0.16 145);
-  --chart-1: oklch(0.72 0.11 188);
-  --chart-2: oklch(0.72 0.16 145);
-  --chart-3: oklch(0.78 0.14 70);
-  --chart-4: oklch(0.68 0.13 260);
-  --chart-5: oklch(0.7 0.17 25);
-  --sidebar: oklch(0.19 0.017 220);
-  --sidebar-foreground: oklch(0.95 0.008 200);
-  --sidebar-primary: oklch(0.72 0.11 188);
-  --sidebar-primary-foreground: oklch(0.18 0.02 200);
-  --sidebar-accent: oklch(0.3 0.04 195);
-  --sidebar-accent-foreground: oklch(0.92 0.02 190);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.72 0.11 188);
-  --shadow-soft: 0 0 0 1px oklch(1 0 0 / 0.05), 0 12px 32px -8px oklch(0 0 0 / 0.45);
-  --canvas: oklch(0.15 0.012 220);
-  --shadow-card: 0 0 0 1px oklch(1 0 0 / 0.06), 0 10px 28px -14px oklch(0 0 0 / 0.6);
-  --shadow-card-hover: 0 0 0 1px oklch(1 0 0 / 0.1), 0 16px 36px -14px oklch(0 0 0 / 0.7);
+/*
+ * Dark section on the light page (Bevel's mid-page band and privacy card).
+ * Re-scopes the tokens, so cards, text and buttons inside render light-on-dark.
+ */
+.theme-dark {
+  --background: #1f2025;
+  --foreground: #ffffff;
+  --card: rgb(255 255 255 / 0.05);
+  --card-foreground: #ffffff;
+  --popover: #2a2b31;
+  --popover-foreground: #ffffff;
+  --primary: oklch(0.8 0.11 185);
+  --primary-foreground: #1f2025;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #ffffff;
+  --muted: rgb(255 255 255 / 0.08);
+  --muted-foreground: rgb(255 255 255 / 0.6);
+  --accent: rgb(255 255 255 / 0.08);
+  --accent-foreground: #ffffff;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --ink: #ebf0f8;
+  --ink-foreground: #1f2025;
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.08);
+  --shadow-card-hover: 0 0 0 1px rgb(255 255 255 / 0.14);
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 @utility shadow-soft {
@@ -155,6 +155,70 @@
   box-shadow: var(--shadow-card-hover);
 }
 
+/* ---------- Type scale (bevel.health) ---------- */
+@utility text-display {
+  font-size: clamp(3rem, 2.857vw + 2.429rem, 5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+@utility text-title {
+  font-size: clamp(2.5rem, 2.143vw + 2.071rem, 4rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+@utility text-subtitle {
+  font-size: clamp(2rem, 0.714vw + 1.857rem, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+@utility text-card-title {
+  font-size: clamp(1.25rem, 0.357vw + 1.179rem, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+@utility text-lead {
+  font-size: clamp(1.125rem, 0.357vw + 1.05rem, 1.375rem);
+  line-height: 1.35;
+}
+@utility eyebrow {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ---------- Layout ---------- */
+@utility section-pad {
+  padding-top: clamp(5rem, 7.143vw + 3.571rem, 10rem);
+  padding-bottom: clamp(5rem, 7.143vw + 3.571rem, 10rem);
+  /* A hash jump (/#map) lands on the heading, not on the top of this padding */
+  scroll-margin-top: calc(1.5rem - clamp(5rem, 7.143vw + 3.571rem, 10rem));
+}
+/* Same, without top padding, for a section that follows another light one */
+@utility section-pad-flush {
+  padding-bottom: clamp(5rem, 7.143vw + 3.571rem, 10rem);
+  scroll-margin-top: 1.5rem;
+}
+@utility container-wide {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 1.429vw + 0.714rem, 2rem);
+}
+/* Hero and closing panels: sky to cream. Owner, 3 Dec 2026: a little less blue (was #d2e5ff). */
+@utility bg-hero {
+  background-image: linear-gradient(#dae6f6, #fff9ee);
+}
+/* Teal glow rising from the top of a dark card */
+@utility bg-dark-glow {
+  background-image: radial-gradient(circle at 50% 0, transparent 40%, rgb(45 212 191 / 0.2) 90%, rgb(45 212 191 / 0.4));
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -162,12 +226,23 @@
   html {
     @apply font-sans;
     color-scheme: light;
-  }
-  html.dark {
-    color-scheme: dark;
+    scroll-behavior: smooth;
+    /* Hash links (/#map) land below the fixed navbar */
+    scroll-padding-top: 6rem;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* Bangla mode, or any lang="bn" text: Anek Bangla first (its Latin set then covers mixed English).
+     :where() keeps specificity at zero so classes like font-mono still win. */
+  :where(:lang(bn)) {
+    font-family: var(--font-anek-bangla), -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
@@ -186,66 +261,130 @@
   display: none;
 }
 
-/* ---------- Liquid glass (public navbar) ---------- */
 /*
- * A thick, clear slab (light blur, boosted colour), with a bright specular edge
- * top-left, a softer rim bottom-right, an inner glow for thickness, and a faint
- * cool/warm tint where the light splits at the edges. CSS only, so every browser
- * renders the same.
+ * Frost, buttons and marquee. In the components layer, so utilities such as
+ * `fixed`, `h-11` or `bg-*` still win.
+ *
+ *   .frost         Bevel's navbar frost: 60% white, 12px blur
+ *   .frost-panel   denser frost for panels with text (menus, drawer, chat)
+ *   .frost-dark    near-black frost for toasts and chart tooltips
+ *   .btn-ink       near-black pill button (light pill inside .theme-dark)
+ *   .btn-outline   outlined pill button
  */
-.glass {
-  position: relative;
-  isolation: isolate;
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.12) 60%, rgb(255 255 255 / 0.2));
-  -webkit-backdrop-filter: blur(7px) saturate(200%) brightness(1.08) contrast(1.05);
-  backdrop-filter: blur(7px) saturate(200%) brightness(1.08) contrast(1.05);
-  border: 1px solid rgb(255 255 255 / 0.45);
-  box-shadow:
-    inset 1.5px 2px 1px -0.5px rgb(255 255 255 / 0.95),
-    inset -1.5px -2px 1px -0.5px rgb(255 255 255 / 0.45),
-    inset 0 0 22px 0 rgb(255 255 255 / 0.28),
-    inset 10px 10px 18px -16px rgb(165 225 255 / 0.9),
-    inset -12px -10px 18px -16px rgb(255 175 225 / 0.7),
-    0 16px 36px -14px rgb(12 40 90 / 0.4),
-    0 3px 8px -3px rgb(12 40 90 / 0.18);
+@layer components {
+  .frost {
+    background-color: rgb(255 255 255 / 0.6);
+    -webkit-backdrop-filter: blur(0.75rem);
+    backdrop-filter: blur(0.75rem);
+  }
+  .frost-panel {
+    background-color: rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(0.75rem) saturate(160%);
+    backdrop-filter: blur(0.75rem) saturate(160%);
+    box-shadow: var(--shadow-card);
+  }
+  .frost-dark {
+    color: #fff;
+    background-color: rgb(31 32 37 / 0.92);
+    -webkit-backdrop-filter: blur(0.75rem);
+    backdrop-filter: blur(0.75rem);
+    box-shadow: 0 16px 36px -12px rgb(0 0 0 / 0.4);
+  }
+
+  .btn-ink,
+  .btn-outline {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .btn-ink {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--ink-foreground);
+  }
+  .btn-outline {
+    background-color: transparent;
+    border-color: color-mix(in srgb, var(--foreground) 25%, transparent);
+    color: var(--foreground);
+  }
+  .btn-ink:hover,
+  .btn-outline:hover {
+    background-color: #000;
+    border-color: #000;
+    color: #ebf0f8;
+  }
+
+  .marquee {
+    display: flex;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20% 80%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 20% 80%, transparent 100%);
+  }
+  .marquee-track {
+    display: flex;
+    flex: none;
+    width: max-content;
+    animation: marquee 48s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
 }
-/* Specular sheen across the upper half, like light on a curved surface */
-.glass::before {
-  content: "";
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/*
+ * Hero "tunnel", after bevel.health's hero video: light streaks rushing out of a pastel
+ * horizon towards both edges. Each streak sets --dir (-1 left, 1 right), --y (end offset),
+ * --dur, --delay and --c (its colour).
+ */
+@keyframes tunnel-streak {
+  0% {
+    transform: translate(-50%, -50%) scaleX(0.08);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dir) * 58vw), calc(-50% + var(--y))) scaleX(1.6);
+    opacity: 0;
+  }
+}
+.tunnel-streak {
   position: absolute;
-  inset: 1px;
-  z-index: -1;
-  border-radius: inherit;
-  background:
-    radial-gradient(90% 120% at 18% -20%, rgb(255 255 255 / 0.65), transparent 55%),
-    linear-gradient(180deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0) 50%);
-  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  width: 24%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--c, rgb(255 255 255 / 0.95)), transparent);
+  animation: tunnel-streak var(--dur, 3s) cubic-bezier(0.55, 0, 1, 0.45) var(--delay, 0s) infinite;
+  will-change: transform, opacity;
 }
-.dark .glass {
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.08));
-  border-color: rgb(255 255 255 / 0.16);
-  box-shadow:
-    inset 1.5px 2px 1px -0.5px rgb(255 255 255 / 0.4),
-    inset -1.5px -2px 1px -0.5px rgb(255 255 255 / 0.14),
-    inset 0 0 22px 0 rgb(255 255 255 / 0.06),
-    inset 10px 10px 18px -16px rgb(120 200 255 / 0.5),
-    inset -12px -10px 18px -16px rgb(255 140 210 / 0.35),
-    0 16px 36px -14px rgb(0 0 0 / 0.7);
-}
-.dark .glass::before {
-  background:
-    radial-gradient(90% 120% at 18% -20%, rgb(255 255 255 / 0.16), transparent 55%),
-    linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 50%);
-}
-/* The knob that sits on the glass (active link, active theme) */
-.glass-knob {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.7));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 1),
-    inset 0 -1px 1px rgb(12 40 90 / 0.08),
-    0 3px 10px -3px rgb(12 40 90 / 0.3);
-}
-.dark .glass-knob {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.1));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 3px 10px -3px rgb(0 0 0 / 0.6);
+@media (prefers-reduced-motion: reduce) {
+  .tunnel-streak {
+    animation: none;
+    opacity: 0;
+  }
 }

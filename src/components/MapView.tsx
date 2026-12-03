@@ -4,7 +4,7 @@
 import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer, CircleMarker, Circle, Popup, Tooltip } from "react-leaflet";
 import type { LatLngTuple } from "leaflet";
-import { aqiCategory, aqiHex } from "@/lib/levels";
+import { aqiCategory, aqiHex, LEVEL_STYLE } from "@/lib/levels";
 import mapData from "@/data/map.json";
 import { useDemo } from "@/lib/demo-store";
 
@@ -25,7 +25,7 @@ export default function MapView({ layers }: { layers: Layers }) {
       />
       {layers.hotspots &&
         mapData.hotspots.map((h) => (
-          <Circle key={h.name} center={h.position as LatLngTuple} radius={h.radius} pathOptions={{ color: "#ff7e00", fillColor: "#ff7e00", fillOpacity: 0.18, weight: 1.5, dashArray: "4 4" }}>
+          <Circle key={h.name} center={h.position as LatLngTuple} radius={h.radius} pathOptions={{ color: LEVEL_STYLE.high.hex, fillColor: LEVEL_STYLE.high.hex, fillOpacity: 0.18, weight: 1.5, dashArray: "4 4" }}>
             <Popup><b>Hotspot: {h.name}</b><br />{h.reports} reports (sample)</Popup>
           </Circle>
         ))}

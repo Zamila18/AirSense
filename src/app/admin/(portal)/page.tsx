@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Users, Stethoscope, Building2, Megaphone, ArrowRight, ShieldAlert, Activity, Gift } from "lucide-react";
 import { PageHeader, Pill, Stagger, StaggerItem } from "@/components/kit";
-import { Panel, PanelTitle, StatCard, SmoothAreaChart, Legend, BarRow, ShareBar, Ring, TipsCard, Initials } from "@/components/dash";
+import { Panel, PanelTitle, StatCard, Legend, BarRow, ShareBar, Ring, TipsCard, Initials } from "@/components/dash";
+import { TrendChart } from "@/components/charts";
 import { useDemo, ROLE_LABEL } from "@/lib/demo-store";
 import { allAccounts, doctorStatus } from "@/lib/accounts";
 import data from "@/data/accounts.json";
@@ -27,7 +28,7 @@ export default function AdminOverviewPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Admin portal" title="Platform overview" subtitle="Everything across AirSense BD at a glance.">
+      <PageHeader eyebrow="Admin portal" title="Platform overview" subtitle="Everything across AirSense at a glance.">
         <Pill tone="outline">Sample figures</Pill>
       </PageHeader>
 
@@ -41,7 +42,7 @@ export default function AdminOverviewPage() {
 
         {pending > 0 && (
           <StaggerItem className="col-span-full">
-            <Link href="/admin/doctors" className="group flex items-center justify-between gap-3 rounded-[1.4rem] bg-amber-50 p-4 text-sm text-amber-900 shadow-card dark:bg-amber-950/60 dark:text-amber-100">
+            <Link href="/admin/doctors" className="group flex items-center justify-between gap-3 rounded-[1.4rem] bg-amber-50 p-4 text-sm text-amber-900 shadow-card">
               <span className="flex items-center gap-2.5 font-medium">
                 <span className="grid size-8 place-items-center rounded-full bg-amber-500/20"><ShieldAlert className="size-4" /></span>
                 {pending} doctor{pending > 1 ? "s are" : " is"} waiting for BMDC verification
@@ -57,7 +58,7 @@ export default function AdminOverviewPage() {
             <div className="mb-4">
               <Legend items={[{ label: "Sign-ups this week", color: "var(--primary)", value: signupTotal }]} />
             </div>
-            <SmoothAreaChart data={signups} xKey="day" height={250} leftDomain={[0, "auto"]} series={[{ key: "users", label: "Sign-ups", color: "var(--primary)" }]} />
+            <TrendChart data={signups} xKey="day" height={250} domain={[0, "auto"]} series={[{ key: "users", label: "Sign-ups", color: "var(--primary)" }]} />
           </Panel>
         </StaggerItem>
 

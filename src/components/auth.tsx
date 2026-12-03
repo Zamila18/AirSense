@@ -3,6 +3,7 @@
 import { User, Stethoscope, Building2, Info } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { SampleDataBadge } from "@/components/SampleDataBadge";
+import { HeroPanel, DarkCard } from "@/components/site";
 import type { Role } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +31,7 @@ export function DemoAuthNote() {
 
 export function RoleTabs({ value, onChange }: { value: PublicRole; onChange: (r: PublicRole) => void }) {
   return (
-    <div role="tablist" className="grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1">
+    <div role="tablist" className="grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1 sm:rounded-full">
       {ROLE_OPTIONS.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
@@ -38,7 +39,7 @@ export function RoleTabs({ value, onChange }: { value: PublicRole; onChange: (r:
           role="tab"
           aria-selected={value === id}
           onClick={() => onChange(id)}
-          className={cn("flex flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-xs font-medium transition-colors sm:flex-row sm:justify-center sm:text-sm", value === id ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
+          className={cn("flex flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-xs font-medium sm:rounded-full transition-colors sm:flex-row sm:justify-center sm:text-sm", value === id ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground")}
         >
           <Icon className="size-4" /> {label}
         </button>
@@ -47,32 +48,38 @@ export function RoleTabs({ value, onChange }: { value: PublicRole; onChange: (r:
   );
 }
 
-/** Two-panel frame for the sign-in pages. */
+/** Two-panel frame for the sign-in pages: a dark card beside a white form, on the gradient hero panel. */
 export function AuthFrame({ title, sub, children, aside }: { title: string; sub: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-16">
-      <div className="relative hidden overflow-hidden rounded-[2rem] bg-linear-to-br from-teal-600 to-primary p-10 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
-        <div className="pointer-events-none absolute -right-24 -bottom-24 size-80 rounded-full bg-white/10 blur-2xl" />
-        <div className="relative [&_a]:text-white">
-          <Logo />
+    // -mt-20 slides the panel up under the floating navbar, leaving Bevel's 0.5rem gap at the top.
+    <HeroPanel className="-mt-20 pt-20">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-16">
+        <DarkCard className="hidden p-10 lg:flex lg:flex-col lg:justify-between">
+          <div className="relative">
+            <Logo />
+          </div>
+          <div className="relative flex flex-col gap-4">
+            {aside ?? (
+              <>
+                <p className="text-subtitle">Same air. Different risk. Know yours.</p>
+                <p className="text-muted-foreground">Personal air-health for Dhaka, with doctors and city teams on the same page.</p>
+              </>
+            )}
+            <div className="flex flex-wrap gap-2 pt-2">
+              <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium ring-1 ring-white/15">AQI 140 · Mohammadpur</span>
+              <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium ring-1 ring-white/15">Asthma: Severe (210)</span>
+            </div>
+          </div>
+          <SampleDataBadge className="relative self-start border-white/30 bg-white/10 text-white" />
+        </DarkCard>
+        <div className="flex flex-col gap-6 rounded-[1.5rem] bg-card p-6 shadow-card sm:p-10">
+          <div>
+            <h1 className="text-subtitle">{title}</h1>
+            <p className="mt-2 text-muted-foreground">{sub}</p>
+          </div>
+          {children}
         </div>
-        <div className="relative flex flex-col gap-4">
-          {aside ?? (
-            <>
-              <p className="text-3xl leading-tight font-semibold">Same air. Different risk. Know yours.</p>
-              <p className="text-white/80">Personal air-health for Dhaka, with doctors and city teams on the same page.</p>
-            </>
-          )}
-        </div>
-        <SampleDataBadge className="relative self-start border-white/40 bg-white/15 text-white" />
       </div>
-      <div className="flex flex-col gap-6 rounded-[2rem] border bg-card p-6 shadow-soft sm:p-10">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-          <p className="mt-1 text-muted-foreground">{sub}</p>
-        </div>
-        {children}
-      </div>
-    </div>
+    </HeroPanel>
   );
 }

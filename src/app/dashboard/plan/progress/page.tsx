@@ -117,7 +117,7 @@ export default function PlanProgressPage() {
               ))}
               {carePlan.questions.map((q) => (
                 <div key={q.day} className="flex flex-col gap-2">
-                  <div className="self-end rounded-2xl rounded-br-md bg-primary p-3 text-primary-foreground">
+                  <div className="self-end rounded-2xl rounded-br-md bg-ink p-3 text-ink-foreground">
                     <div className="mb-1 text-xs opacity-80">You · Day {q.day}</div>
                     {q.text}
                   </div>
@@ -128,7 +128,7 @@ export default function PlanProgressPage() {
                 </div>
               ))}
               {myQuestions.map((q) => (
-                <div key={q.task} className="self-end rounded-2xl rounded-br-md bg-primary p-3 text-primary-foreground">
+                <div key={q.task} className="self-end rounded-2xl rounded-br-md bg-ink p-3 text-ink-foreground">
                   <div className="mb-1 text-xs opacity-80">You · Today</div>
                   {q.entry?.status === "question" && q.entry.text}
                   <div className="mt-1 text-xs opacity-80">Waiting for a reply</div>

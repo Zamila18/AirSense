@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Users, Flag, MessageCircleQuestion, AlertTriangle, Hourglass, FilePlus2, Video, BadgeCheck, ChevronRight, CalendarClock } from "lucide-react";
 import { PageHeader, Pill, Stagger, StaggerItem } from "@/components/kit";
-import { Panel, PanelTitle, StatCard, SmoothAreaChart, Legend, DeltaChip, TipsCard, Board, BoardCard, Initials, type BoardColumn } from "@/components/dash";
+import { Panel, PanelTitle, StatCard, Legend, DeltaChip, TipsCard, Board, BoardCard, Initials, type BoardColumn } from "@/components/dash";
+import { AqiFlowCharts, AQI_SERIES, FLOW_SERIES } from "@/components/charts";
 import { useDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 import patients from "@/data/patients.json";
@@ -19,7 +20,7 @@ type PatientCard = { id: string; name: string; sub: string; plan: string; href?:
 const FLAG_TONE = {
   primary: "bg-primary/10 text-primary",
   leaf: "bg-leaf/12 text-leaf",
-  warn: "bg-amber-500/14 text-amber-700 dark:text-amber-300",
+  warn: "bg-amber-500/14 text-amber-700",
 };
 
 export default function DoctorDashboardPage() {
@@ -98,22 +99,12 @@ export default function DoctorDashboardPage() {
             <div className="mb-4">
               <Legend
                 items={[
-                  { label: "AQI", color: "#f97316", value: soFar[soFar.length - 1].aqi, note: <DeltaChip tone="muted">Day {TODAY}</DeltaChip> },
-                  { label: "Peak flow", color: "var(--primary)", value: `${lastFlow}%`, note: <DeltaChip tone={lastFlow >= firstFlow ? "good" : "bad"}>{lastFlow >= firstFlow ? "↑" : "↓"} {Math.abs(lastFlow - firstFlow)} pts</DeltaChip> },
+                  { label: "AQI", color: AQI_SERIES.color, value: soFar[soFar.length - 1].aqi, note: <DeltaChip tone="muted">Day {TODAY}</DeltaChip> },
+                  { label: "Peak flow", color: FLOW_SERIES.color, value: `${lastFlow}%`, note: <DeltaChip tone={lastFlow >= firstFlow ? "good" : "bad"}>{lastFlow >= firstFlow ? "↑" : "↓"} {Math.abs(lastFlow - firstFlow)} pts</DeltaChip> },
                 ]}
               />
             </div>
-            <SmoothAreaChart
-              data={soFar.map((d) => ({ day: `Day ${d.day}`, aqi: d.aqi, flow: d.peakFlowPercent }))}
-              xKey="day"
-              height={340}
-              leftDomain={[80, 180]}
-              rightDomain={[60, 100]}
-              series={[
-                { key: "aqi", label: "AQI", color: "#f97316" },
-                { key: "flow", label: "Peak flow", color: "var(--primary)", axis: "right", fill: false, format: (v) => `${v}%` },
-              ]}
-            />
+            <AqiFlowCharts data={soFar.map((d) => ({ day: `Day ${d.day}`, aqi: d.aqi, flow: d.peakFlowPercent }))} aqiHeight={190} flowHeight={120} />
           </Panel>
         </StaggerItem>
 

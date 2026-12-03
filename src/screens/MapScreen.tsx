@@ -3,10 +3,11 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Layers as LayersIcon, Radio, Megaphone, Flame } from "lucide-react";
-import { Card, PageHeader, Chip } from "@/components/kit";
+import { Card, PageHeader } from "@/components/kit";
 import type { Layers } from "@/components/MapView";
 import { LEVEL_STYLE } from "@/lib/levels";
 import { LEVELS } from "@/lib/risk";
+import { cn } from "@/lib/utils";
 
 // Leaflet needs the browser, so the map loads on the client only.
 const MapView = dynamic(() => import("@/components/MapView"), {
@@ -23,25 +24,46 @@ export default function MapPage() {
   return (
     <>
       <PageHeader title="Map" subtitle="Air-quality stations across Dhaka, citizen reports and pollution hotspots. Tap a marker for details." />
-      <Card className="flex flex-col gap-4 p-3 sm:p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <LayersIcon className="size-4 text-muted-foreground" />
-          <Chip active={layers.stations} onClick={() => toggle("stations")}><span className="inline-flex items-center gap-1.5"><Radio className="size-3.5" /> Stations</span></Chip>
-          <Chip active={layers.reports} onClick={() => toggle("reports")}><span className="inline-flex items-center gap-1.5"><Megaphone className="size-3.5" /> Reports</span></Chip>
-          <Chip active={layers.hotspots} onClick={() => toggle("hotspots")}><span className="inline-flex items-center gap-1.5"><Flame className="size-3.5" /> Hotspots</span></Chip>
-        </div>
-        <div className="relative z-0 h-[60dvh] min-h-96">
-          <MapView layers={layers} />
-        </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
-          {LEVELS.map((l, i) => (
-            <span key={l.id} className="flex items-center gap-1.5">
-              <span className={`size-3 rounded-full ${LEVEL_STYLE[l.id].bg}`} /> AQI {AQI_BANDS[i]}
-            </span>
-          ))}
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-blue-600" /> You</span>
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-teal-700" /> Report</span>
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-dashed border-orange-500 bg-orange-500/20" /> Hotspot</span>
+      <Card className="p-2 sm:p-2.5">
+        <div className="relative isolate h-[68dvh] min-h-112 overflow-hidden rounded-[1.1rem]">
+          <div className="absolute inset-0 z-0">
+            <MapView layers={layers} />
+          </div>
+
+          {/* Frosted layer switches, floating over the tiles */}
+          <div className="frost absolute top-3 right-3 z-1000 flex flex-wrap items-center gap-1 rounded-full p-1 shadow-card">
+            <LayersIcon className="mx-1.5 size-4 text-foreground/70" aria-hidden />
+            {([
+              { key: "stations", label: "Stations", icon: Radio },
+              { key: "reports", label: "Reports", icon: Megaphone },
+              { key: "hotspots", label: "Hotspots", icon: Flame },
+            ] as const).map(({ key, label, icon: Icon }) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={layers[key]}
+                onClick={() => toggle(key)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                  layers[key] ? "bg-ink text-ink-foreground" : "text-foreground/70 hover:text-foreground",
+                )}
+              >
+                <Icon className="size-3.5" /> {label}
+              </button>
+            ))}
+          </div>
+
+          {/* Frosted legend */}
+          <div className="frost-panel absolute bottom-3 left-3 z-1000 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-x-3.5 gap-y-1.5 rounded-2xl px-3.5 py-2.5 text-[11px] text-muted-foreground sm:max-w-md">
+            {LEVELS.map((l, i) => (
+              <span key={l.id} className="flex items-center gap-1.5">
+                <span className={`size-2.5 rounded-full ${LEVEL_STYLE[l.id].bg}`} /> {AQI_BANDS[i]}
+              </span>
+            ))}
+            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-blue-600" /> You</span>
+            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-teal-700" /> Report</span>
+            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full border border-dashed border-orange-500 bg-orange-500/20" /> Hotspot</span>
+          </div>
         </div>
       </Card>
     </>

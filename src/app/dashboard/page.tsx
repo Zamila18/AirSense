@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { Smile, Frown, Siren, ArrowRight, CloudSun, NotebookPen, Stethoscope, Megaphone, Backpack, CheckCircle2, Wind, Gauge, Activity, Gift } from "lucide-react";
 import { PageHeader, Stagger, StaggerItem, Notice, Pill } from "@/components/kit";
 import { MeterCard, ActionPlanCard, useMeter } from "@/components/air";
-import { Panel, PanelTitle, StatCard, SmoothAreaChart, PeriodSwitch, Legend, DeltaChip, TipsCard, Ring, MiniBars, useToast } from "@/components/dash";
+import { Panel, PanelTitle, StatCard, PeriodSwitch, Legend, DeltaChip, TipsCard, Ring, MiniBars, useToast } from "@/components/dash";
+import { AqiFlowCharts, TrendChart, AQI_SERIES, AQI_THRESHOLD } from "@/components/charts";
 import { useDemo } from "@/lib/demo-store";
 import { aqiCategory } from "@/lib/levels";
 import { pointsTotal } from "@/lib/plan";
@@ -16,7 +17,7 @@ import forecast from "@/data/forecast.json";
 import misc from "@/data/misc.json";
 
 const TODAY = aqiData.today.planDay;
-const AQI_COLOR = "#f97316";
+const AQI_COLOR = AQI_SERIES.color;
 const FLOW_COLOR = "var(--primary)";
 
 export default function UserDashboardPage() {
@@ -80,17 +81,7 @@ export default function UserDashboardPage() {
                 ]}
               />
             </div>
-            <SmoothAreaChart
-              data={chartData}
-              xKey="day"
-              height={380}
-              leftDomain={[80, 180]}
-              rightDomain={[60, 100]}
-              series={[
-                { key: "aqi", label: "AQI", color: AQI_COLOR },
-                { key: "flow", label: "Peak flow", color: FLOW_COLOR, axis: "right", fill: false, format: (v) => `${v}%` },
-              ]}
-            />
+            <AqiFlowCharts data={chartData} aqiHeight={210} flowHeight={130} />
             <p className="mt-2 text-xs text-muted-foreground">Gaps are days without a reading. Health information, not a diagnosis.</p>
           </Panel>
         </StaggerItem>
@@ -139,7 +130,19 @@ export default function UserDashboardPage() {
             <PanelTitle sub="Past 12 hours and next 12 hours (sample forecast)." action={<Link href="/dashboard/forecast" className="text-xs font-medium text-primary">7-day forecast</Link>}>
               Hour by hour
             </PanelTitle>
-            <SmoothAreaChart data={hourly} xKey="hour" height={200} leftDomain={[100, 180]} series={[{ key: "aqi", label: "AQI", color: AQI_COLOR }]} />
+            <TrendChart
+              data={hourly}
+              xKey="hour"
+              height={210}
+              series={[AQI_SERIES]}
+              domain={[0, 200]}
+              ticks={[0, 100, 200]}
+              threshold={AQI_THRESHOLD}
+              marker={{ index: forecast.hourly.nowIndex, label: "Now" }}
+              forecastFrom={forecast.hourly.nowIndex}
+              dots="none"
+              xInterval={3}
+            />
             <p className="mt-2 text-xs text-muted-foreground">Cleanest window today: <b className="text-foreground">{best.window}</b> (AQI {best.aqi}).</p>
           </Panel>
         </StaggerItem>

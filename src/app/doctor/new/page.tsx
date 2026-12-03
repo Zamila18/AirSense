@@ -49,7 +49,7 @@ export default function StartPlanPage() {
           </p>
           <div className="flex gap-2">
             <Btn variant="outline" onClick={() => setSaved(false)}>Edit</Btn>
-            <Link href="/dashboard/plan" className="inline-flex h-11 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">See patient&apos;s view</Link>
+            <Link href="/dashboard/plan" className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-ink-foreground hover:bg-black">See patient&apos;s view</Link>
           </div>
         </Card>
       ) : (

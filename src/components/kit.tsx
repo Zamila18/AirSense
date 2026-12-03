@@ -1,7 +1,7 @@
 "use client";
 
-// Shared building blocks. DESIGN.md #1 calm medical, #7 rounded + soft shadow +
-// spacious, #11 rich animation (staggered entrances).
+// Shared building blocks. DESIGN.md #1 calm medical, #7 rounded (cards 1.5rem) + soft
+// shadow + spacious, #11 rich animation (staggered entrances), #22 bevel.health style.
 import Link from "next/link";
 import { motion, type HTMLMotionProps } from "motion/react";
 import { SampleDataBadge } from "@/components/SampleDataBadge";
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 export function Card({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("rounded-[1.4rem] bg-card p-5 text-card-foreground shadow-card sm:p-6", className)} {...props}>
+    <div className={cn("rounded-[1.5rem] bg-card p-5 text-card-foreground shadow-card sm:p-6", className)} {...props}>
       {children}
     </div>
   );
@@ -45,9 +45,9 @@ export function PageHeader({ title, subtitle, children, eyebrow }: {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-normal tracking-tight sm:text-[1.75rem]">{title}</h1>
+        <h1 className="text-subtitle">{title}</h1>
         {(eyebrow || subtitle) && (
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
             {eyebrow}
             {eyebrow && subtitle && " · "}
             {subtitle}
@@ -56,7 +56,7 @@ export function PageHeader({ title, subtitle, children, eyebrow }: {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {children}
-        <SampleDataBadge />
+        <SampleDataBadge frost />
       </div>
     </div>
   );
@@ -66,8 +66,8 @@ const PILL_TONES = {
   default: "bg-muted text-foreground",
   primary: "bg-secondary text-secondary-foreground",
   leaf: "bg-leaf/15 text-leaf",
-  warn: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  danger: "bg-red-500/15 text-red-700 dark:text-red-300",
+  warn: "bg-amber-500/15 text-amber-700",
+  danger: "bg-red-500/15 text-red-700",
   outline: "border border-dashed border-muted-foreground/40 text-muted-foreground",
 } as const;
 
@@ -89,9 +89,9 @@ export function FictionalTag({ label = "Fictional" }: { label?: string }) {
 }
 
 const BTN = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+  primary: "bg-ink text-ink-foreground hover:bg-black",
   secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
-  outline: "border bg-card hover:bg-muted",
+  outline: "border border-foreground/20 bg-transparent hover:border-black hover:bg-black hover:text-[#ebf0f8]",
   ghost: "hover:bg-muted",
   danger: "bg-red-600 text-white hover:bg-red-700",
   leaf: "bg-leaf text-white hover:bg-leaf/90",
@@ -101,7 +101,7 @@ export type BtnVariant = keyof typeof BTN;
 
 export function btnClass(variant: BtnVariant = "primary", size: "md" | "sm" | "lg" = "md") {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_svg]:size-4 [&_svg]:shrink-0",
+    "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_svg]:size-4 [&_svg]:shrink-0",
     size === "sm" && "h-9 px-3 text-sm",
     size === "md" && "h-11 px-4 text-sm",
     size === "lg" && "h-14 px-6 text-base",
@@ -143,8 +143,8 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
           className={cn(
             "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
             value === o.value
-              ? "border-primary bg-primary text-primary-foreground"
-              : "bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground",
+              ? "border-ink bg-ink text-ink-foreground"
+              : "bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground",
           )}
         >
           {o.label}
@@ -178,8 +178,8 @@ export function Notice({ tone = "info", icon: Icon, children, className }: {
 }) {
   const tones = {
     info: "bg-secondary text-secondary-foreground",
-    warn: "bg-amber-500/10 text-amber-800 dark:text-amber-200",
-    danger: "bg-red-500/10 text-red-800 dark:text-red-200",
+    warn: "bg-amber-500/10 text-amber-800",
+    danger: "bg-red-500/10 text-red-800",
     leaf: "bg-leaf/10 text-foreground",
   };
   return (
@@ -254,4 +254,4 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const inputClass =
-  "w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-primary focus:ring-3 focus:ring-ring/30";
+  "w-full rounded-[0.5rem] border bg-background px-3.5 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-3 focus:ring-ring/30";

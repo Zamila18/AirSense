@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Smile, Frown, Siren, NotebookPen, LineChart as LineIcon, CheckCircle2, Lightbulb } from "lucide-react";
-import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { TrendChart, BarTrend, AQI_SERIES, AQI_THRESHOLD } from "@/components/charts";
 import { Card, CardTitle, PageHeader, Chip, Field, inputClass, Btn, Notice, Stagger, StaggerItem } from "@/components/kit";
 import { useDemo } from "@/lib/demo-store";
 import misc from "@/data/misc.json";
 
 type Choice = "usual" | "uncomfortable" | "severe";
+
+const SYMPTOMS = { key: "symptoms", label: "Symptoms noted", color: "var(--chart-4)" };
 
 export default function DiaryPage() {
   const router = useRouter();
@@ -19,6 +21,7 @@ export default function DiaryPage() {
   const [peak, setPeak] = useState("");
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState(false);
+  const [hover, setHover] = useState<number | null>(null); // shared by the two charts
 
   const pick = (c: Choice) => {
     if (c === "severe") {
@@ -91,18 +94,36 @@ export default function DiaryPage() {
         <StaggerItem>
           <Card className="h-full">
             <CardTitle icon={LineIcon}>This week: symptoms and AQI</CardTitle>
-            <div className="h-72">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={misc.diaryWeek} margin={{ left: -10, right: -10, top: 8 }}>
-                  <XAxis dataKey="day" tick={{ fontSize: 10 }} stroke="var(--muted-foreground)" tickFormatter={(v: string) => v.split(" ")[0]} />
-                  <YAxis yAxisId="s" allowDecimals={false} domain={[0, 4]} tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
-                  <YAxis yAxisId="a" orientation="right" domain={[0, 200]} tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
-                  <Tooltip contentStyle={{ borderRadius: 12, border: "none", background: "var(--popover)", color: "var(--popover-foreground)" }} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar yAxisId="s" dataKey="symptoms" name="Symptoms noted" fill="var(--chart-3)" radius={[6, 6, 0, 0]} />
-                  <Line yAxisId="a" dataKey="aqi" name="Local AQI" stroke="var(--primary)" strokeWidth={2.5} dot={{ r: 3 }} />
-                </ComposedChart>
-              </ResponsiveContainer>
+            <div className="flex flex-col gap-4">
+              <TrendChart
+                syncId="diary"
+                data={misc.diaryWeek}
+                xKey="day"
+                height={150}
+                hideX
+                band
+                caption="Local AQI"
+                series={[AQI_SERIES]}
+                tipSeries={[SYMPTOMS]}
+                domain={[0, 200]}
+                ticks={[0, 100, 200]}
+                threshold={AQI_THRESHOLD}
+                onActive={setHover}
+              />
+              <BarTrend
+                syncId="diary"
+                data={misc.diaryWeek}
+                xKey="day"
+                height={130}
+                silent
+                caption="Symptoms noted"
+                series={SYMPTOMS}
+                domain={[0, 4]}
+                ticks={[0, 2, 4]}
+                xTickFormat={(v) => v.split(" ")[0]}
+                active={hover}
+                onActive={setHover}
+              />
             </div>
             <Notice icon={Lightbulb} className="mt-3">
               Insight: you noted symptoms on 4 of the 5 days when AQI was 138 or higher, and on none of the cleaner days (AQI 118–128). Share this with your doctor.

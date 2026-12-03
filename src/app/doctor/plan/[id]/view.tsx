@@ -6,7 +6,7 @@ import {
   ArrowLeft, LineChart as LineIcon, Flag, MessageCircleQuestion, ArrowUpCircle, SlidersHorizontal, ListPlus, PauseCircle, CalendarClock,
   ClipboardCheck, BadgeCheck, Pencil, Undo2, Hourglass, CheckCircle2, Send,
 } from "lucide-react";
-import { ComposedChart, Line, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, Cell } from "recharts";
+import { BarTrend, TrendChart, AQI_SERIES, FLOW_SERIES } from "@/components/charts";
 import { Card, CardTitle, PageHeader, Pill, Btn, Notice, inputClass, Stagger, StaggerItem } from "@/components/kit";
 import { TaskProgressBar } from "@/components/ProgressBars";
 import { DangerMeter } from "@/components/DangerMeter";
@@ -29,29 +29,43 @@ const DECISIONS: { id: CheckpointDecision; label: string; icon: React.ComponentT
   { id: "seeSooner", label: "See sooner", icon: CalendarClock },
 ];
 
+/** Local AQI per day (bars in the AQI category colours) above morning peak flow; one shared hover. */
 function MonthChart() {
-  const data = dailyEntries().map((d) => ({
-    day: d.day,
-    aqi: d.aqi,
-    peak: d.peakFlowPercent,
-    checkIn: d.status === "unknown" ? 0 : 1,
-    status: d.status,
-  }));
+  const [hover, setHover] = useState<number | null>(null);
+  const data = dailyEntries().map((d) => ({ day: d.day, aqi: d.aqi, flow: d.peakFlowPercent }));
   return (
-    <div className="h-72">
-      <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ left: -10, right: -10, top: 8 }}>
-          <XAxis dataKey="day" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
-          <YAxis yAxisId="aqi" domain={[0, 220]} tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
-          <YAxis yAxisId="pf" orientation="right" domain={[60, 100]} unit="%" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
-          <Tooltip contentStyle={{ borderRadius: 12, border: "none", background: "var(--popover)", color: "var(--popover-foreground)" }} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar yAxisId="aqi" dataKey="aqi" name="Local AQI" radius={[4, 4, 0, 0]} opacity={0.45}>
-            {data.map((d) => <Cell key={d.day} fill={aqiHex(d.aqi)} />)}
-          </Bar>
-          <Line yAxisId="pf" dataKey="peak" name="Morning peak flow %" stroke="var(--primary)" strokeWidth={2.5} dot={{ r: 3 }} connectNulls={false} />
-        </ComposedChart>
-      </ResponsiveContainer>
+    <div className="flex flex-col gap-4">
+      <BarTrend
+        syncId="month"
+        data={data}
+        xKey="day"
+        height={190}
+        hideX
+        caption="Local AQI · bar colour is the AQI category"
+        series={AQI_SERIES}
+        colorFor={(r) => aqiHex(r.aqi as number)}
+        tipSeries={[FLOW_SERIES]}
+        domain={[0, 200]}
+        ticks={[0, 100, 200]}
+        labelFormat={(l) => `Day ${l}`}
+        active={hover}
+        onActive={setHover}
+      />
+      <TrendChart
+        syncId="month"
+        data={data}
+        xKey="day"
+        height={120}
+        band
+        silent
+        caption="Morning peak flow · % of personal best"
+        series={[FLOW_SERIES]}
+        domain={[60, 100]}
+        ticks={[60, 80, 100]}
+        yFormat={(v) => `${v}%`}
+        xTickFormat={(v) => `Day ${v}`}
+        onActive={setHover}
+      />
     </div>
   );
 }
@@ -75,7 +89,7 @@ function CheckpointPanel() {
             type="button"
             onClick={() => setDecision(id)}
             aria-pressed={decision === id}
-            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${decision === id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}
+            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors ${decision === id ? "border-ink bg-ink text-ink-foreground" : "bg-card hover:bg-muted"}`}
           >
             <Icon className="size-4" /> {label}
           </button>

@@ -13,8 +13,8 @@ import accounts from "@/data/accounts.json";
 type Hotspot = (typeof reports.hotspots)[number];
 
 const PRIORITY = {
-  High: "bg-rose-500/12 text-rose-600 dark:text-rose-400",
-  Medium: "bg-amber-500/14 text-amber-700 dark:text-amber-300",
+  High: "bg-rose-500/12 text-rose-600",
+  Medium: "bg-amber-500/14 text-amber-700",
   Low: "bg-muted text-muted-foreground",
 } as const;
 const CATEGORY_COLOR: Record<string, string> = { "Construction dust": "#f59e0b", "Vehicle smoke": "#3b82f6", "Waste burning": "#f43f5e" };

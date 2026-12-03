@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { MapPin, Clock, ChevronDown, ShieldCheck, Gauge, Wind, CheckCircle2 } from "lucide-react";
-import { Area, AreaChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { TrendChart, AQI_SERIES, AQI_THRESHOLD } from "@/components/charts";
 import { Card, CardTitle, Segmented, Pill } from "@/components/kit";
 import { DangerMeter } from "@/components/DangerMeter";
 import { computeEffectiveAqi, type ActivityId, type ProtectionId, type LevelId } from "@/lib/risk";
@@ -63,7 +63,7 @@ export function AqiCard({ className }: { className?: string }) {
     <Card className={className}>
       <CardTitle icon={Wind}>Air near {today.area}</CardTitle>
       <div className="flex items-center gap-5">
-        <div className="grid size-28 shrink-0 place-items-center rounded-3xl text-center" style={{ backgroundColor: `${aqiHex(today.aqi)}26`, color: aqiHex(today.aqi) }}>
+        <div className="grid size-28 shrink-0 place-items-center rounded-3xl text-center" style={{ backgroundColor: `${aqiHex(today.aqi)}59` }}>
           <div>
             <div className="text-4xl font-bold tabular-nums">{today.aqi}</div>
             <div className="text-xs font-semibold tracking-wide uppercase">AQI</div>
@@ -178,23 +178,19 @@ export function HourlyCard({ forecastHref, className }: { forecastHref: string; 
       <CardTitle icon={Clock} action={<Link href={forecastHref} className="text-sm font-medium text-primary">7-day forecast</Link>}>
         Past 12 hours and next 12 hours
       </CardTitle>
-      <div className="h-48">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={forecast.hourly.points} margin={{ left: -20, right: 8, top: 8 }}>
-            <defs>
-              <linearGradient id="aqiFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.35} />
-                <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <XAxis dataKey="hour" tick={{ fontSize: 11 }} interval={3} stroke="var(--muted-foreground)" />
-            <YAxis domain={[100, 180]} tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" />
-            <Tooltip contentStyle={{ borderRadius: 12, border: "none", background: "var(--popover)", color: "var(--popover-foreground)" }} />
-            <ReferenceLine x={forecast.hourly.points[forecast.hourly.nowIndex].hour} stroke="var(--foreground)" strokeDasharray="4 4" label={{ value: "Now", fontSize: 11, fill: "var(--foreground)", position: "top" }} />
-            <Area type="monotone" dataKey="aqi" name="AQI" stroke="var(--primary)" strokeWidth={2.5} fill="url(#aqiFill)" />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+      <TrendChart
+        data={forecast.hourly.points}
+        xKey="hour"
+        height={200}
+        series={[AQI_SERIES]}
+        domain={[0, 200]}
+        ticks={[0, 100, 200]}
+        threshold={AQI_THRESHOLD}
+        marker={{ index: forecast.hourly.nowIndex, label: "Now" }}
+        forecastFrom={forecast.hourly.nowIndex}
+        dots="none"
+        xInterval={3}
+      />
       <p className="mt-2 text-sm text-muted-foreground">Cleanest window today: <b className="text-foreground">1 PM – 3 PM</b> (AQI 116–124).</p>
     </Card>
   );

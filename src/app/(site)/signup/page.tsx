@@ -175,7 +175,7 @@ function SignupForm() {
                           <Btn variant="ghost" aria-label="Remove" onClick={() => setMedicines((l) => l.filter((_, j) => j !== i))}><Trash2 /></Btn>
                         </div>
                         <input className={inputClass} placeholder="Doctor's exact instructions" value={m.instructions} onChange={(e) => setMedicines((l) => l.map((x, j) => (j === i ? { ...x, instructions: e.target.value } : x)))} />
-                        {!m.instructions.trim() && <span className="text-xs text-amber-700 dark:text-amber-300">Please confirm instructions from your prescription.</span>}
+                        {!m.instructions.trim() && <span className="text-xs text-amber-700">Please confirm instructions from your prescription.</span>}
                       </div>
                     ))}
                     <Btn variant="outline" size="sm" className="self-start" onClick={() => setMedicines((l) => [...l, { name: "", instructions: "" }])}><Plus /> Add prescribed medicine</Btn>

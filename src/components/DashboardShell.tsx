@@ -10,8 +10,9 @@ import {
   ShieldCheck, FileCog, Menu, X, LogOut, Siren, LogIn, Globe, Search,
 } from "lucide-react";
 import { ToastProvider } from "@/components/dash";
+import { HeroPanel } from "@/components/site";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle, LanguageToggle } from "@/components/toggles";
+import { LanguageToggle } from "@/components/toggles";
 import { SampleDataBadge } from "@/components/SampleDataBadge";
 import { ChatWidget } from "@/components/ChatWidget";
 import { useI18n } from "@/lib/i18n";
@@ -63,22 +64,22 @@ function DemoGate({ role }: { role: Role }) {
     update((s) => ({ ...s, session: { role, name: DEMO_NAMES[role] } }));
   };
   return (
-    <div className="grid min-h-dvh place-items-center bg-muted/40 p-4">
-      <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-3xl bg-card p-8 text-center shadow-soft">
+    <HeroPanel className="grid place-items-center p-4">
+      <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-[1.5rem] bg-card p-8 text-center shadow-card">
         <Logo />
-        <h1 className="text-xl font-semibold">{t.roles[role]} dashboard</h1>
+        <h1 className="text-card-title">{t.roles[role]} dashboard</h1>
         <p className="text-sm text-muted-foreground">
           {state.session
             ? `You're signed in to the demo as ${t.roles[state.session.role].toLowerCase()}. Switch to the ${t.roles[role].toLowerCase()} demo to see this page.`
             : "Sign in to see this dashboard."}
         </p>
         {role === "admin" ? (
-          <button type="button" onClick={() => router.push("/admin/login")} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground">
+          <button type="button" onClick={() => router.push("/admin/login")} className="btn-ink w-full">
             <LogIn className="size-4" /> Go to admin login
           </button>
         ) : (
           <>
-            <button type="button" onClick={signIn} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground">
+            <button type="button" onClick={signIn} className="btn-ink w-full">
               <LogIn className="size-4" /> Continue as demo {t.roles[role].toLowerCase()}
             </button>
             <Link href="/login" className="text-sm font-medium text-primary">Use the log-in page instead</Link>
@@ -87,7 +88,7 @@ function DemoGate({ role }: { role: Role }) {
         <p className="text-xs text-muted-foreground">Demo sign-in: no real account or password is used.</p>
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><Globe className="size-4" /> Back to the website</Link>
       </div>
-    </div>
+    </HeroPanel>
   );
 }
 
@@ -151,7 +152,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
   return (
     <ToastProvider>
     <div className="flex min-h-dvh bg-canvas">
-      <aside className="sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col gap-7 overflow-y-auto rounded-[1.6rem] bg-card p-4 shadow-card lg:flex">
+      <aside className="sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col gap-7 overflow-y-auto rounded-[1.5rem] bg-card p-4 shadow-card lg:flex">
         <div className="px-2 pt-1"><Logo href={ROLE_HOME[role]} /></div>
         {nav()}
         <div className="mt-auto flex flex-col gap-3">
@@ -163,9 +164,9 @@ export function DashboardShell({ role, children }: { role: Role; children: React
       <AnimatePresence>
         {drawer && (
           <>
-            <motion.div className="fixed inset-0 z- bg-black/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} />
+            <motion.div className="fixed inset-0 z-1100 bg-black/30 backdrop-blur-[2px] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} />
             <motion.aside
-              className="fixed inset-y-2 left-2 z- flex w-72 flex-col gap-6 overflow-y-auto rounded-[1.6rem] bg-card p-4 shadow-2xl lg:hidden"
+              className="frost-panel fixed inset-y-2 left-2 z-1200 flex w-72 flex-col gap-6 overflow-y-auto rounded-[1.5rem] p-4 lg:hidden"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
@@ -173,7 +174,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
             >
               <div className="flex items-center justify-between">
                 <Logo href={ROLE_HOME[role]} />
-                <button type="button" onClick={() => setDrawer(false)} className="grid size-9 place-items-center rounded-full border" aria-label="Close menu"><X className="size-4" /></button>
+                <button type="button" onClick={() => setDrawer(false)} className="grid size-9 place-items-center rounded-full bg-muted" aria-label="Close menu"><X className="size-4" /></button>
               </div>
               {nav(() => setDrawer(false))}
               <div className="mt-auto flex flex-col gap-3">
@@ -185,11 +186,13 @@ export function DashboardShell({ role, children }: { role: Role; children: React
         )}
       </AnimatePresence>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z- bg-canvas/80 backdrop-blur-xl">
-          <div className="flex h-18 items-center justify-between gap-3 px-4 lg:px-8">
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-1000 px-2 pt-2 pb-3 lg:px-6">
+          {/* Soft fade behind the floating pills, so content slides under the bar instead of showing through it */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-background via-background/85 to-transparent" />
+          <div className="flex h-16 items-center justify-between gap-3 px-2">
             <div className="flex items-center gap-3">
-              <button type="button" onClick={() => setDrawer(true)} className="grid size-10 place-items-center rounded-full bg-card shadow-card lg:hidden" aria-label="Open menu"><Menu className="size-4" /></button>
+              <button type="button" onClick={() => setDrawer(true)} className="frost-panel grid size-10 place-items-center rounded-full lg:hidden" aria-label="Open menu"><Menu className="size-4" /></button>
               <span className="lg:hidden"><Logo href={ROLE_HOME[role]} /></span>
             </div>
             <PageSearch items={NAV[role].map((i) => ({ href: i.href, label: t.dash[i.key], icon: i.icon }))} />
@@ -199,7 +202,6 @@ export function DashboardShell({ role, children }: { role: Role; children: React
                   <Siren className="size-4" /> <span className="hidden sm:inline">Urgent help</span>
                 </Link>
               )}
-              <ThemeToggle />
               <LanguageToggle className="hidden sm:inline-flex" />
               <span className="hidden size-10 place-items-center rounded-full bg-linear-to-br from-primary to-teal-400 text-sm font-medium text-primary-foreground shadow-card sm:grid" title={state.session.name}>
                 {state.session.name[0]}
@@ -208,7 +210,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
           </div>
           {role === "user" && <EmergencyBanner />}
         </header>
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 lg:px-8 lg:pb-12">{children}</main>
+        <main className="relative mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 lg:px-8 lg:pb-12">{children}</main>
       </div>
 
       {role === "user" && <ChatWidget />}
@@ -230,8 +232,8 @@ function PageSearch({ items }: { items: { href: string; label: string; icon: Rea
   };
   return (
     <div className="relative hidden w-full max-w-sm md:block">
-      <div className="flex h-11 items-center gap-2.5 rounded-full bg-card pr-1.5 pl-1.5 shadow-card focus-within:ring-2 focus-within:ring-ring/30">
-        <span className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground"><Search className="size-4" /></span>
+      <div className="frost-panel flex h-11 items-center gap-2.5 rounded-full pr-1.5 pl-1.5 focus-within:ring-2 focus-within:ring-ring/30">
+        <span className="grid size-8 place-items-center rounded-full bg-ink text-ink-foreground"><Search className="size-4" /></span>
         <input
           value={q}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
@@ -250,7 +252,7 @@ function PageSearch({ items }: { items: { href: string; label: string; icon: Rea
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.16 }}
-            className="absolute inset-x-0 top-13 z-10 flex flex-col gap-0.5 rounded-2xl bg-popover p-1.5 shadow-card-hover"
+            className="frost-panel absolute inset-x-0 top-13 z-10 flex flex-col gap-0.5 rounded-2xl p-1.5"
           >
             {matches.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">No page matches</li>}
             {matches.map(({ href, label, icon: Icon }) => (
@@ -273,8 +275,9 @@ function EmergencyBanner() {
   return (
     <AnimatePresence>
       {state.emergency && pathname !== "/dashboard/emergency" && (
-        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden bg-red-600 text-white">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm lg:px-8">
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-2 pb-2">
+          {/* A floating rounded bar, like the other header pills (a full-width band looked broken over the content) */}
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-[1.25rem] bg-red-600 px-4 py-2.5 text-sm text-white shadow-[0_12px_28px_-12px_rgb(220_38_38/0.65)]">
             <span className="flex items-center gap-2 font-medium"><Siren className="size-4" /> Urgent guidance is on. Tasks and points are paused.</span>
             <span className="flex gap-2">
               <Link href="/dashboard/emergency" className="rounded-full bg-white/20 px-3 py-1 font-semibold hover:bg-white/30">Open urgent help</Link>

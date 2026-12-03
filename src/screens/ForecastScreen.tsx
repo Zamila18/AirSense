@@ -1,106 +1,123 @@
 "use client";
 
-import { CloudSun, CalendarRange, Sun, Info } from "lucide-react";
+// Dashboard › Forecast. The seven-day cards are the homepage's own (owner, 3 Dec 2026: "use it
+// in the dashboard too"); below them, the 30-day risk calendar and the best times to go out.
+import { CalendarRange, Sun, Info } from "lucide-react";
 import { Card, CardTitle, PageHeader, Pill, Stagger, StaggerItem } from "@/components/kit";
-import { aqiCategory, aqiHex } from "@/lib/levels";
+import { ForecastCards } from "@/components/ForecastCards";
+import { LEVEL_STYLE } from "@/lib/levels";
+import { useDates, useL, useNum, useTx } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import forecast from "@/data/forecast.json";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** How sure the sample forecast is, by distance: the first week, the next ten days, then later. */
+const CONFIDENCE = {
+  High: { en: "High", bn: "বেশি" },
+  Medium: { en: "Medium", bn: "মাঝারি" },
+  Low: { en: "Low", bn: "কম" },
+} as const;
 
-function confidence(i: number) {
+function confidence(i: number): keyof typeof CONFIDENCE {
   const c = forecast.calendar.confidence;
   return i < c.highUntilDay ? "High" : i < c.mediumUntilDay ? "Medium" : "Low";
 }
 
 export default function ForecastPage() {
+  const l = useL();
+  const n = useNum();
+  const tx = useTx();
+  const dates = useDates();
   const [y, m, d] = forecast.calendar.startDate.split("-").map(Number);
   const days = forecast.calendar.chances.map((chance, i) => {
     const date = new Date(y, m - 1, d + i);
-    return { chance, date, conf: confidence(i), i };
+    return { chance, date, conf: CONFIDENCE[confidence(i)], i };
   });
   const lead = days[0].date.getDay();
 
   return (
     <>
-      <PageHeader title="Forecast" subtitle="The week ahead for Mohammadpur, and the chance of an unhealthy day over the next 30 days." />
-      <Stagger className="grid gap-5">
+      <PageHeader
+        title={l("Forecast", "পূর্বাভাস")}
+        subtitle={l(
+          "The week ahead for Mohammadpur, and the chance of an unhealthy day over the next 30 days.",
+          "মোহাম্মদপুরে এ সপ্তাহের বাতাস কেমন থাকবে, আর সামনের ৩০ দিনে অস্বাস্থ্যকর দিনের সম্ভাবনা কতটা।",
+        )}
+      />
+      {/* grid-cols-1 = minmax(0, 1fr): keeps the swipeable row from widening the page on phones */}
+      <Stagger className="grid grid-cols-1 gap-5">
         <StaggerItem>
-          <Card>
-            <CardTitle icon={CloudSun}>Next 7 days · likely AQI range</CardTitle>
-            <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2">
-              {forecast.week.map((w) => {
-                const mid = Math.round((w.low + w.high) / 2);
-                return (
-                  <div key={w.date} className="flex min-w-44 flex-1 snap-start flex-col gap-2 rounded-2xl border p-4">
-                    <div className="flex items-baseline justify-between">
-                      <span className="font-semibold">{w.day}</span>
-                      <span className="text-xs text-muted-foreground">{w.date}</span>
-                    </div>
-                    <div className="text-2xl font-semibold tabular-nums" style={{ color: aqiHex(mid) }}>
-                      {w.low}–{w.high}
-                    </div>
-                    <div className="h-2 rounded-full" style={{ background: `linear-gradient(90deg, ${aqiHex(w.low)}, ${aqiHex(w.high)})` }} />
-                    <span className="text-xs font-medium">{aqiCategory(mid).label}</span>
-                    <p className="text-xs text-muted-foreground"><b className="text-foreground">Why?</b> {w.why}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
+          <ForecastCards />
         </StaggerItem>
 
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <StaggerItem className="lg:col-span-2">
             <Card>
-              <CardTitle icon={CalendarRange} action={<span className="text-xs text-muted-foreground">Dec 2026 – Jan 2027</span>}>
-                30-day Risk Calendar
+              <CardTitle
+                icon={CalendarRange}
+                action={<span className="text-xs text-muted-foreground">{l("Dec 2026 – Jan 2027", "ডিসেম্বর ২০২৬ – জানুয়ারি ২০২৭")}</span>}
+              >
+                {l("30-day Risk Calendar", "৩০ দিনের ঝুঁকির ক্যালেন্ডার")}
               </CardTitle>
               <div className="grid grid-cols-7 gap-1.5 text-center">
                 {WEEKDAYS.map((w) => (
-                  <div key={w} className="pb-1 text-xs font-medium text-muted-foreground">{w}</div>
+                  <div key={w} className="pb-1 text-xs font-medium text-muted-foreground">{dates.day(w)}</div>
                 ))}
                 {Array.from({ length: lead }, (_, i) => <div key={`pad-${i}`} />)}
                 {days.map(({ chance, date, conf, i }) => (
                   <div
                     key={i}
-                    title={`${chance}% chance of an Unhealthy day · ${conf} confidence`}
+                    title={l(
+                      `${chance}% chance of an Unhealthy day · ${conf.en} confidence`,
+                      `অস্বাস্থ্যকর দিনের সম্ভাবনা ${n(chance)}% · নিশ্চয়তা ${conf.bn}`,
+                    )}
                     className={cn("relative flex aspect-square flex-col items-center justify-center rounded-xl text-xs", i === 0 && "ring-2 ring-primary")}
-                    style={{ backgroundColor: `color-mix(in oklch, #ff0000 ${Math.round(chance * 0.55)}%, var(--muted))` }}
+                    style={{ backgroundColor: `color-mix(in oklch, ${LEVEL_STYLE.high.hex} ${Math.round(chance * 0.75)}%, var(--muted))` }}
                   >
-                    <span className="font-semibold">{date.getDate() === 1 ? `${MONTHS[date.getMonth()]} 1` : date.getDate()}</span>
-                    <span className="tabular-nums">{chance}%</span>
-                    <span className="hidden text-[9px] text-muted-foreground sm:block">{conf}</span>
+                    <span className="font-semibold">{date.getDate() === 1 ? dates.date(`1 ${MONTHS[date.getMonth()]}`) : n(date.getDate())}</span>
+                    <span className="tabular-nums">{n(chance)}%</span>
+                    <span className="hidden text-[9px] text-muted-foreground sm:block">{l(conf.en, conf.bn)}</span>
                   </div>
                 ))}
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                 <span className="flex items-center gap-2">
-                  Chance of an Unhealthy day (AQI over 150):
-                  <span className="h-2.5 w-24 rounded-full" style={{ background: "linear-gradient(90deg, var(--muted), color-mix(in oklch, #ff0000 55%, var(--muted)))" }} />
+                  {l("Chance of an Unhealthy day (AQI over 150):", "অস্বাস্থ্যকর দিনের সম্ভাবনা (একিউআই ১৫০-এর বেশি):")}
+                  <span className="h-2.5 w-24 rounded-full" style={{ background: `linear-gradient(90deg, var(--muted), color-mix(in oklch, ${LEVEL_STYLE.high.hex} 75%, var(--muted)))` }} />
                 </span>
-                <span>Confidence: High (first week) · Medium · Low (further ahead)</span>
+                <span>
+                  {l(
+                    "Confidence: High (first week) · Medium · Low (further ahead)",
+                    "নিশ্চয়তা: প্রথম সপ্তাহে বেশি · তারপর মাঝারি · আরও পরে কম",
+                  )}
+                </span>
               </div>
             </Card>
           </StaggerItem>
 
           <StaggerItem>
             <Card className="h-full">
-              <CardTitle icon={Sun}>Best time to go out</CardTitle>
+              <CardTitle icon={Sun}>{l("Best time to go out", "বের হওয়ার ভালো সময়")}</CardTitle>
               <ul className="flex flex-col gap-3">
                 {forecast.bestTimes.map((b) => (
                   <li key={b.day} className="rounded-2xl bg-muted p-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">{b.day}</span>
-                      <Pill tone="primary">AQI {b.aqi}</Pill>
+                      <span className="text-sm text-muted-foreground">{tx(b.day)}</span>
+                      <Pill tone="primary">{l(`AQI ${b.aqi}`, `একিউআই ${n(b.aqi)}`)}</Pill>
                     </div>
-                    <div className="mt-1 text-lg font-semibold">{b.window}</div>
-                    <p className="text-xs text-muted-foreground">{b.note}</p>
+                    <div className="mt-1 text-lg font-semibold">{tx(b.window)}</div>
+                    <p className="text-xs text-muted-foreground">{tx(b.note)}</p>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground"><Info className="mt-0.5 size-3.5 shrink-0" /> Sample forecast. Real forecasts come with uncertainty, shown as a range.</p>
+              <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">
+                <Info className="mt-0.5 size-3.5 shrink-0" />
+                {l(
+                  "Sample forecast. Real forecasts come with uncertainty, shown as a range.",
+                  "নমুনা পূর্বাভাস। আসল পূর্বাভাসে অনিশ্চয়তা থাকে, তাই একিউআই একটা পরিসর হিসেবে দেখানো হয়।",
+                )}
+              </p>
             </Card>
           </StaggerItem>
         </div>

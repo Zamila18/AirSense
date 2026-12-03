@@ -5,8 +5,8 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, animate, motion, useInView } from "motion/react";
 import { CheckCircle2 } from "lucide-react";
-import { Area, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -14,7 +14,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Panel({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("rounded-[1.4rem] bg-card p-5 text-card-foreground shadow-card sm:p-6", className)} {...props}>
+    <div className={cn("rounded-[1.5rem] bg-card p-5 text-card-foreground shadow-card sm:p-6", className)} {...props}>
       {children}
     </div>
   );
@@ -45,10 +45,10 @@ export type Tone = "primary" | "leaf" | "sky" | "violet" | "amber" | "rose";
 const TONE_BG: Record<Tone, string> = {
   primary: "bg-primary/12 text-primary",
   leaf: "bg-leaf/12 text-leaf",
-  sky: "bg-sky-500/12 text-sky-600 dark:text-sky-400",
-  violet: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
-  amber: "bg-amber-500/14 text-amber-600 dark:text-amber-400",
-  rose: "bg-rose-500/12 text-rose-600 dark:text-rose-400",
+  sky: "bg-sky-500/12 text-sky-600",
+  violet: "bg-violet-500/12 text-violet-600",
+  amber: "bg-amber-500/14 text-amber-600",
+  rose: "bg-rose-500/12 text-rose-600",
 };
 export const TONE_HEX: Record<Tone, string> = {
   primary: "var(--primary)",
@@ -72,19 +72,22 @@ export function CountUp({ value, decimals = 0, prefix = "", suffix = "", classNa
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const from = useRef(0);
+  const { lang } = useI18n();
   useEffect(() => {
     if (!inView || !ref.current) return;
     const node = ref.current;
+    // Bangla mode counts in Bangla digits (bn-BD formats as ১৪০)
+    const locale = lang === "bn" ? "bn-BD" : "en-US";
     const controls = animate(from.current, value, {
       duration: 1.1,
       ease: EASE,
       onUpdate: (v) => {
-        node.textContent = `${prefix}${v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
+        node.textContent = `${prefix}${v.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
       },
     });
     from.current = value;
     return () => controls.stop();
-  }, [inView, value, decimals, prefix, suffix]);
+  }, [inView, value, decimals, prefix, suffix, lang]);
   return (
     <span ref={ref} className={cn("tabular-nums", className)}>
       {prefix}0{suffix}
@@ -106,12 +109,12 @@ export function StatCard({ label, icon, tone = "primary", value, decimals, prefi
 }) {
   return (
     <motion.div whileHover={{ y: -3 }} transition={{ type: "spring", stiffness: 400, damping: 30 }} className={cn("h-full", className)}>
-      <Panel className="flex h-full flex-col gap-3 sm:p-5">
+      <div className="flex h-full flex-col gap-3 rounded-[1.5rem] bg-card p-5 shadow-card">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-muted-foreground">{label}</span>
           <IconBadge icon={icon} tone={tone} />
         </div>
-        <div className="text-2xl leading-none font-normal tracking-tight whitespace-nowrap sm:text-[1.75rem]">
+        <div className="text-2xl leading-none font-semibold tracking-[-0.03em] whitespace-nowrap sm:text-[1.75rem]">
           <CountUp value={value} decimals={decimals} prefix={prefix} suffix={suffix} />
         </div>
         {foot && (
@@ -120,14 +123,14 @@ export function StatCard({ label, icon, tone = "primary", value, decimals, prefi
               "text-xs",
               footTone === "muted" && "text-muted-foreground",
               footTone === "good" && "text-leaf",
-              footTone === "warn" && "text-amber-600 dark:text-amber-400",
-              footTone === "bad" && "text-rose-600 dark:text-rose-400",
+              footTone === "warn" && "text-amber-600",
+              footTone === "bad" && "text-rose-600",
             )}
           >
             {foot}
           </div>
         )}
-      </Panel>
+      </div>
     </motion.div>
   );
 }
@@ -164,154 +167,7 @@ export function PeriodSwitch<T extends string>({ options, value, onChange, label
   );
 }
 
-/* ---------- Charts ---------- */
-
-export type Series = {
-  key: string;
-  label: string;
-  color: string;
-  axis?: "left" | "right";
-  /** Draw the shaded fill under the curve (default true). */
-  fill?: boolean;
-  format?: (v: number) => string;
-};
-
-/** Mounts children only once the box scrolls into view, so charts draw in where people see them. */
-function InView({ className, children }: { className?: string; children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  return (
-    <div ref={ref} className={className}>
-      {inView ? children : null}
-    </div>
-  );
-}
-
-function GlowDot(props: { cx?: number; cy?: number; fill?: string }) {
-  const { cx, cy, fill } = props;
-  if (cx == null || cy == null) return null;
-  return (
-    <g>
-      <circle cx={cx} cy={cy} r={11} fill={fill} opacity={0.16} />
-      <circle cx={cx} cy={cy} r={5.5} fill="var(--card)" stroke={fill} strokeWidth={2.5} />
-    </g>
-  );
-}
-
-type TipPayload = { dataKey?: string | number; value?: number | null; color?: string };
-
-function DarkTooltip({ active, payload, label, series, labelFormat }: {
-  active?: boolean;
-  payload?: TipPayload[];
-  label?: string | number;
-  series: Series[];
-  labelFormat?: (l: string | number) => string;
-}) {
-  if (!active || !payload?.length) return null;
-  const rows = series
-    .map((s) => ({ s, p: payload.find((p) => p.dataKey === s.key) }))
-    .filter((r) => r.p);
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 4, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.18, ease: EASE }}
-      className="min-w-36 rounded-xl bg-neutral-900/95 px-3 py-2.5 text-[11px] text-white shadow-xl ring-1 ring-black/5 backdrop-blur dark:bg-neutral-700/95 dark:ring-white/15"
-    >
-      <div className="mb-1.5 text-white/60">{labelFormat && label != null ? labelFormat(label) : label}</div>
-      {rows.map(({ s, p }) => (
-        <div key={s.key} className="flex items-center justify-between gap-4 py-0.5">
-          <span className="flex items-center gap-1.5 text-white/80">
-            <span className="size-1.5 rounded-full" style={{ background: s.color }} />
-            {s.label}
-          </span>
-          <span className="font-semibold tabular-nums">{p!.value == null ? "No reading" : s.format ? s.format(p!.value) : p!.value}</span>
-        </div>
-      ))}
-    </motion.div>
-  );
-}
-
-/**
- * Smooth area chart with a hatched fill under each curve, a dashed hover guide,
- * glowing hover dots and a dark tooltip. Supports a second (right) axis.
- */
-export function SmoothAreaChart({ data, xKey, series, height = 280, leftDomain, rightDomain, labelFormat, className }: {
-  data: Record<string, unknown>[];
-  xKey: string;
-  series: Series[];
-  height?: number;
-  leftDomain?: [number | "auto", number | "auto"];
-  rightDomain?: [number | "auto", number | "auto"];
-  labelFormat?: (l: string | number) => string;
-  className?: string;
-}) {
-  const uid = useId().replace(/:/g, "");
-  const hasRight = series.some((s) => s.axis === "right");
-  return (
-    <InView className={className}>
-      <div className="h-60 sm:h-(--chart-h)" style={{ "--chart-h": `${height}px` } as React.CSSProperties}>
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ top: 10, right: hasRight ? 0 : 8, left: -14, bottom: 0 }}>
-            <defs>
-              {series.map((s) => (
-                <g key={s.key}>
-                  <linearGradient id={`${uid}-g-${s.key}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={s.color} stopOpacity={0.22} />
-                    <stop offset="100%" stopColor={s.color} stopOpacity={0} />
-                  </linearGradient>
-                  <pattern id={`${uid}-h-${s.key}`} width="6" height="5" patternUnits="userSpaceOnUse">
-                    <rect width="6" height="1" fill={s.color} fillOpacity={0.28} />
-                  </pattern>
-                </g>
-              ))}
-            </defs>
-            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="0" />
-            <XAxis dataKey={xKey} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickMargin={10} minTickGap={16} />
-            <YAxis yAxisId="left" domain={leftDomain} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} width={44} />
-            {hasRight && <YAxis yAxisId="right" orientation="right" domain={rightDomain} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} width={44} />}
-            <Tooltip
-              cursor={{ stroke: "var(--muted-foreground)", strokeOpacity: 0.45, strokeDasharray: "3 4" }}
-              content={(p) => <DarkTooltip active={p.active} payload={p.payload as unknown as TipPayload[] | undefined} label={p.label} series={series} labelFormat={labelFormat} />}
-            />
-            {series.filter((s) => s.fill !== false).map((s) => (
-              <Area
-                key={`${s.key}-glow`}
-                yAxisId={s.axis ?? "left"}
-                type="monotone"
-                dataKey={s.key}
-                stroke="none"
-                fill={`url(#${uid}-g-${s.key})`}
-                tooltipType="none"
-                activeDot={false}
-                isAnimationActive
-                animationDuration={1500}
-                animationEasing="ease-out"
-              />
-            ))}
-            {series.map((s) => (
-              <Area
-                key={s.key}
-                yAxisId={s.axis ?? "left"}
-                type="monotone"
-                dataKey={s.key}
-                name={s.label}
-                stroke={s.color}
-                strokeWidth={2.25}
-                fill={s.fill === false ? "none" : `url(#${uid}-h-${s.key})`}
-                dot={false}
-                activeDot={<GlowDot fill={s.color} />}
-                isAnimationActive
-                animationDuration={1500}
-                animationEasing="ease-out"
-              />
-            ))}
-          </ComposedChart>
-        </ResponsiveContainer>
-      </div>
-    </InView>
-  );
-}
+/* Charts live in components/charts.tsx (TrendChart, BarTrend, AqiFlowCharts). */
 
 export function Legend({ items }: { items: { label: string; color: string; value?: React.ReactNode; note?: React.ReactNode }[] }) {
   return (
@@ -340,7 +196,7 @@ export function DeltaChip({ children, tone = "good" }: { children: React.ReactNo
       className={cn(
         "rounded-full px-1.5 py-0.5 text-[10px] font-medium",
         tone === "good" && "bg-leaf/12 text-leaf",
-        tone === "bad" && "bg-rose-500/12 text-rose-600 dark:text-rose-400",
+        tone === "bad" && "bg-rose-500/12 text-rose-600",
         tone === "muted" && "bg-muted text-muted-foreground",
       )}
     >
@@ -501,7 +357,7 @@ export function Board<T extends { id: string }>({ columns, render, className }: 
     <LayoutGroup>
       <div className={cn("grid items-start gap-4", className)}>
         {columns.map((c) => (
-          <div key={c.id} className="flex min-h-40 flex-col gap-3 rounded-[1.4rem] bg-card/60 p-3 shadow-card">
+          <div key={c.id} className="flex min-h-40 flex-col gap-3 rounded-[1.5rem] bg-card/60 p-3 shadow-card">
             <div className="flex items-center justify-between px-1.5 pt-1 text-xs font-medium">
               <span className="flex items-center gap-2">
                 <span className="size-2 rounded-full" style={{ background: c.dot }} />
@@ -585,7 +441,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={(msg, detail) => setToast({ id: Date.now(), msg, detail })}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z- flex justify-center px-4">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-1500 flex justify-center px-4">
         <AnimatePresence>
           {toast && (
             <motion.div
@@ -594,7 +450,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 16, scale: 0.98 }}
               transition={{ type: "spring", stiffness: 420, damping: 32 }}
-              className="flex items-center gap-3 rounded-2xl bg-neutral-900 px-4 py-3 text-sm text-white shadow-2xl dark:bg-neutral-800"
+              className="frost-dark flex items-center gap-3 rounded-2xl px-4 py-3 text-sm"
             >
               <CheckCircle2 className="size-5 text-emerald-400" />
               <span className="font-medium">{toast.msg}</span>

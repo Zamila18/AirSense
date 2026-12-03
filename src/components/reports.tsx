@@ -46,7 +46,7 @@ export function ReportTimeline({ step, events }: { step: number; events?: { labe
 /** Drawn placeholder for a before/after photo. Not a real photo. */
 export function SitePhotoMock({ after, label }: { after?: boolean; label: string }) {
   return (
-    <div className={cn("relative aspect-[4/3] overflow-hidden rounded-xl", after ? "bg-linear-to-b from-sky-300 to-sky-100 dark:from-sky-800 dark:to-sky-950" : "bg-linear-to-b from-stone-400 to-amber-200 dark:from-stone-700 dark:to-amber-900")}>
+    <div className={cn("relative aspect-[4/3] overflow-hidden rounded-xl", after ? "bg-linear-to-b from-sky-300 to-sky-100" : "bg-linear-to-b from-stone-400 to-amber-200")}>
       <svg viewBox="0 0 120 90" className="absolute inset-0 size-full" aria-hidden>
         <rect x="14" y="34" width="36" height="40" className={after ? "fill-slate-500" : "fill-stone-600"} />
         <rect x="58" y="22" width="30" height="52" className={after ? "fill-slate-400" : "fill-stone-500"} />

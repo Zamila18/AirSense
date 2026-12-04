@@ -1,0 +1,46 @@
+{
+  "_note": "Sample data. Illustrative outdoor-activity rules for institutions (Round 1). After US EPA / AirNow 'Air Quality and Outdoor Activity Guidance for Schools' (2014), Bangladesh Meteorological Department heat-wave bands and OSHA 'Water. Rest. Shade.'. A medical advisor must review every number before real use.",
+  "version": "org-rules-2026-12-04",
+  "illustrative": true,
+  "approvedBy": null,
+  "order": ["continue", "modify", "move_indoors", "reschedule", "cancel"],
+  "sensitiveUnderAge": 13,
+  "aqi": {
+    "_bands": "Upper AQI of good, moderate, usg, unhealthy, veryUnhealthy; anything above is hazardous.",
+    "bands": [50, 100, 150, 200, 300],
+    "names": ["good", "moderate", "usg", "unhealthy", "veryUnhealthy", "hazardous"],
+    "standard": ["continue", "continue", "modify", "move_indoors", "reschedule", "cancel"],
+    "sensitive": ["continue", "modify", "move_indoors", "move_indoors", "cancel", "cancel"],
+    "heavy": ["continue", "continue", "modify", "reschedule", "reschedule", "cancel"],
+    "heavyEssential": ["continue", "continue", "modify", "modify", "modify", "cancel"],
+    "_moderateLong": "Standard group, Moderate air: activities longer than this many minutes get more breaks (modify).",
+    "moderateLongMinutes": 60,
+    "_shortLight": "A short, low-intensity activity is judged one AQI band cleaner, up to Very Unhealthy.",
+    "shortLightMinutes": 20
+  },
+  "heat": {
+    "metric": "temperature",
+    "_bands": "Lower edge in °C of mild, moderate, severe and very severe heat waves (BMD).",
+    "bands": [36, 38, 40, 42],
+    "names": ["none", "mild", "moderate", "severe", "verySevere"],
+    "standard": ["continue", "modify", "modify", "move_indoors", "cancel"],
+    "standardIntense": ["continue", "modify", "move_indoors", "move_indoors", "cancel"],
+    "sensitive": ["continue", "modify", "move_indoors", "cancel", "cancel"]
+  },
+  "weather": {
+    "storm": "move_indoors",
+    "heavyRain": "move_indoors",
+    "waterlogging": "reschedule"
+  },
+  "slots": {
+    "days": 7,
+    "top": 3,
+    "onePerDay": true
+  },
+  "sources": {
+    "aqi": { "en": "US EPA school guidance", "bn": "মার্কিন ইপিএ-র স্কুল নির্দেশিকা" },
+    "aqiWork": { "en": "illustrative workplace rule, after the US EPA AQI bands", "bn": "মার্কিন ইপিএ-র একিউআই মাত্রা অনুসারে উদাহরণমূলক কর্মস্থল নিয়ম" },
+    "heat": { "en": "BMD heat-wave bands", "bn": "আবহাওয়া অধিদপ্তরের তাপপ্রবাহের মাত্রা" },
+    "weather": { "en": "Weather warning", "bn": "আবহাওয়ার সতর্কতা" }
+  }
+}

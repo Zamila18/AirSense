@@ -6,11 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, UserPlus, CheckCircle2 } from "lucide-react";
 import { Field, inputClass, Btn, Chip, Notice } from "@/components/kit";
-import { AuthFrame, DemoAuthNote, ROLE_OPTIONS, parseRole, type PublicRole } from "@/components/auth";
-import { useDemo, ROLE_HOME, newPatient } from "@/lib/demo-store";
+import { AuthFrame, DemoAuthNote, ROLE_OPTIONS, RoleSubChoice, parseRole, tabOf, type PublicRole } from "@/components/auth";
+import { useDemo, ROLE_HOME, ROLE_LABEL, newPatient } from "@/lib/demo-store";
 import misc from "@/data/misc.json";
 
 const ORG_TYPES = ["City corporation", "Department of Environment", "NGO", "Clean-up partner"];
+const INSTITUTION_TYPES = ["School", "College", "University", "Office", "Factory", "Construction firm"];
 const SPECIALTIES = ["Pulmonologist", "Child lung specialist", "Allergy specialist", "General physician", "Internal medicine"];
 const LANGS = ["Bangla", "English"];
 
@@ -35,6 +36,7 @@ function SignupForm() {
   const [participating, setParticipating] = useState(true);
   // Organization
   const [orgType, setOrgType] = useState(ORG_TYPES[0]);
+  const [instType, setInstType] = useState(INSTITUTION_TYPES[0]);
   const [contactPerson, setContactPerson] = useState("");
   const [phone, setPhone] = useState("");
   const [areasCovered, setAreasCovered] = useState<string[]>([]);
@@ -48,9 +50,11 @@ function SignupForm() {
     const detail =
       role === "user"
         ? "Health profile not set up yet"
-        : role === "doctor"
-          ? `${specialty} · BMDC ${bmdc} · awaiting verification`
-          : `${orgType} · ${areasCovered.join(", ") || "No areas yet"}`;
+        : role === "parent"
+          ? "Parent · no child linked yet"
+          : role === "doctor"
+            ? `${specialty} · BMDC ${bmdc} · awaiting verification`
+            : `${role === "institution" ? instType : orgType} · ${areasCovered.join(", ") || "No areas yet"}`;
     update((s) => ({
       ...s,
       session: { role, name },
@@ -80,26 +84,31 @@ function SignupForm() {
     );
   }
 
-  const roleLabel = ROLE_OPTIONS.find((r) => r.id === role)!.label;
+  const roleLabel = ROLE_LABEL[role];
+  const isOrg = tabOf(role) === "org";
+  const types = role === "institution" ? INSTITUTION_TYPES : ORG_TYPES;
+  const type = role === "institution" ? instType : orgType;
+  const setType = role === "institution" ? setInstType : setOrgType;
 
   return (
     <AuthFrame title={`Sign up as ${roleLabel.toLowerCase()}`} sub="Only the details we really need.">
       <button type="button" onClick={() => setRole(null)} className="-mt-2 inline-flex items-center gap-1 self-start text-sm font-medium text-primary"><ArrowLeft className="size-4" /> Change account type</button>
+      <RoleSubChoice value={role} onChange={setRole} />
       <AnimatePresence mode="wait">
         <motion.form
-          key={role}
+          key={tabOf(role)}
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
           className="flex flex-col gap-4"
           onSubmit={(e) => { e.preventDefault(); submit(); }}
         >
-          {role === "org" ? (
+          {isOrg ? (
             <>
-              <Field label="Organization name"><input required className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Green Dhaka Volunteers" /></Field>
+              <Field label="Organization name"><input required className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder={role === "institution" ? "e.g. Green Valley School" : "e.g. Green Dhaka Volunteers"} /></Field>
               <div className="flex flex-col gap-2">
                 <span className="text-sm font-medium">Type</span>
-                <div className="flex flex-wrap gap-2">{ORG_TYPES.map((t) => <Chip key={t} active={orgType === t} onClick={() => setOrgType(t)}>{t}</Chip>)}</div>
+                <div className="flex flex-wrap gap-2">{types.map((t) => <Chip key={t} active={type === t} onClick={() => setType(t)}>{t}</Chip>)}</div>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Contact person"><input required className={inputClass} value={contactPerson} onChange={(e) => setContactPerson(e.target.value)} /></Field>
@@ -107,7 +116,7 @@ function SignupForm() {
               </div>
               <Field label="Official email"><input required type="email" className={inputClass} value={contact} onChange={(e) => setContact(e.target.value)} /></Field>
               <div className="flex flex-col gap-2">
-                <span className="text-sm font-medium">Areas covered</span>
+                <span className="text-sm font-medium">{role === "institution" ? "Where your sites are" : "Areas covered"}</span>
                 <div className="flex flex-wrap gap-2">{misc.areas.map((a) => <Chip key={a} active={areasCovered.includes(a)} onClick={() => setAreasCovered((l) => toggle(l, a))}>{a}</Chip>)}</div>
               </div>
             </>

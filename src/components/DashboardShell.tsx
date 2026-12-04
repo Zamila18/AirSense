@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Home, Activity, NotebookPen, Map, CloudSun, Megaphone, Stethoscope, User, Users, FilePlus2, Flame, LayoutDashboard,
-  ShieldCheck, FileCog, Menu, X, LogOut, Siren, LogIn, Globe, Search,
+  ShieldCheck, FileCog, Menu, X, LogOut, Siren, LogIn, Globe, Search, CalendarHeart, CalendarClock, HeartPulse, MapPinned, CalendarPlus,
 } from "lucide-react";
 import { ToastProvider } from "@/components/dash";
 import { HeroPanel } from "@/components/site";
@@ -32,8 +32,20 @@ const NAV: Record<Role, Item[]> = {
     { key: "map", href: "/dashboard/map", icon: Map },
     { key: "forecast", href: "/dashboard/forecast", icon: CloudSun },
     { key: "reports", href: "/dashboard/reports", icon: Megaphone },
+    { key: "events", href: "/dashboard/events", icon: CalendarHeart },
     { key: "doctors", href: "/dashboard/doctors", icon: Stethoscope },
     { key: "profile", href: "/dashboard/profile", icon: User },
+  ],
+  parent: [
+    { key: "childToday", href: "/parent", icon: Home, exact: true },
+    { key: "childSharing", href: "/parent/privacy", icon: ShieldCheck },
+    { key: "events", href: "/parent/events", icon: CalendarHeart },
+  ],
+  institution: [
+    { key: "activities", href: "/institution", icon: CalendarClock, exact: true },
+    { key: "groupPeople", href: "/institution/group", icon: Users },
+    { key: "healthCare", href: "/institution/health", icon: HeartPulse },
+    { key: "myDay", href: "/institution/me", icon: User },
   ],
   doctor: [
     { key: "patients", href: "/doctor", icon: Users, exact: true },
@@ -41,6 +53,8 @@ const NAV: Record<Role, Item[]> = {
   ],
   org: [
     { key: "hotspots", href: "/org", icon: Flame, exact: true },
+    { key: "areas", href: "/org/areas", icon: MapPinned },
+    { key: "orgEvents", href: "/org/events", icon: CalendarPlus },
     { key: "map", href: "/org/map", icon: Map },
   ],
   admin: [

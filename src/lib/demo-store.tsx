@@ -4,6 +4,10 @@
 // Patient, Doctor and Authority views stay in step. No server, no database.
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { DEMO_PROFILES, SCHEMA, emptyProfile, type CheckIn, type HealthProfile } from "@/lib/profile";
+import type { Decision } from "@/lib/activityDecision";
+import type { OrgEvent } from "@/lib/events";
+import type { InstId } from "@/lib/institutions";
+import type { ShareLevel } from "@/lib/privacy";
 
 export type TaskEntry =
   | { status: "done" }
@@ -64,6 +68,8 @@ export interface DemoState {
    * which demo dashboard is open (CLAUDE.md 0.4: no auth logic in Round 1).
    */
   session: { role: Role; name: string } | null;
+  /** Institutions, parents and community events (owner, 4 Dec 2026). Front-end only. */
+  community: Community;
   /** Demo sign-ups, listed in the admin portal (name, role and contact only). */
   signups: DemoAccount[];
   /** Admin portal actions on sample accounts. */
@@ -82,7 +88,39 @@ export interface DemoState {
   };
 }
 
-export type Role = "user" | "doctor" | "org" | "admin";
+export type Role = "user" | "parent" | "doctor" | "institution" | "org" | "admin";
+
+/** Whose eyes the institution demo shows: the admin, the class teacher or supervisor, the health focal person, or a student or worker. */
+export type ViewAs = "admin" | "lead" | "health" | "member";
+
+export interface Community {
+  inst: InstId;
+  viewAs: ViewAs;
+  /** The morning check has been run today (demo button) */
+  morningCheck: boolean;
+  /** Confirmed activity decisions; nothing reaches parents or workers before this */
+  decisions: Record<string, { final: Decision; suggested: Decision; reason?: string; slot?: number; by: string; at: string }>;
+  /** Teacher or health-focal observations, and "I feel unwell" reports */
+  wellbeing: { id: string; subject: string; kind: "observation" | "self"; chips: string[]; text: string; by?: string; at: string; urgent?: boolean }[];
+  /** Notices a parent or member tapped "Got it" on, and their replies */
+  acks: string[];
+  replies: Record<string, string>;
+  /** "Briefed in person" per notice and worker, for workers without smartphones */
+  briefed: string[];
+  /** Health-sharing levels changed in this browser, by member id */
+  shares: Record<string, ShareLevel>;
+  /** Members who left their organization in this browser */
+  left: string[];
+  /** "I'm going": the person's own bookmark; organizers only see a count */
+  going: string[];
+  reminderOff: string[];
+  /** Events posted, postponed or cancelled by the social-service org in this browser */
+  posted: OrgEvent[];
+  eventChanges: Record<string, { status: "postponed" | "cancelled"; reason: string }>;
+  /** Events whose one "new event near you" notice was sent */
+  notified: string[];
+  socialOrg: "o-waste" | "o-green";
+}
 
 export interface RuleOverrides {
   activity: Record<string, number>;
@@ -125,6 +163,24 @@ export const INITIAL_STATE: DemoState = {
   notifications: { poorAir: true, carry: true, take: true, checkIn: true, plan: true, reports: true },
   quietHours: { from: "22:00", to: "07:00" },
   session: null,
+  community: {
+    inst: "gv",
+    viewAs: "admin",
+    morningCheck: false,
+    decisions: {},
+    wellbeing: [],
+    acks: [],
+    replies: {},
+    briefed: [],
+    shares: {},
+    left: [],
+    going: [],
+    reminderOff: [],
+    posted: [],
+    eventChanges: {},
+    notified: [],
+    socialOrg: "o-waste",
+  },
   signups: [],
   admin: {
     deleted: [],
@@ -141,21 +197,27 @@ export const INITIAL_STATE: DemoState = {
 
 export const ROLE_HOME: Record<Role, string> = {
   user: "/dashboard",
+  parent: "/parent",
   doctor: "/doctor",
+  institution: "/institution",
   org: "/org",
   admin: "/admin",
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
   user: "General user",
+  parent: "Parent",
   doctor: "Doctor",
-  org: "Organization",
+  institution: "School or employer",
+  org: "Social-service org",
   admin: "Admin",
 };
 
 export const DEMO_NAMES: Record<Role, string> = {
   user: "Nadia Rahman",
+  parent: "Nusrat (demo parent)",
   doctor: "Dr. Farhana Islam",
+  institution: "Green Valley School (demo)",
   org: "Dhaka City Waste Team (sample)",
   admin: "Platform admin (demo)",
 };
@@ -227,6 +289,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
           // Fields added to the profile later start empty, not missing
           health: parsed.health ? { ...emptyProfile(), ...parsed.health } : INITIAL_STATE.health,
           admin: { ...INITIAL_STATE.admin, ...parsed.admin },
+          community: { ...INITIAL_STATE.community, ...parsed.community },
         });
       }
     } catch {

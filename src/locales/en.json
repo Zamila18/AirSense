@@ -30,12 +30,23 @@
     "users": "Users & profiles",
     "verification": "Doctor verification",
     "content": "Reports & content",
+    "events": "Events near you",
+    "childToday": "Today",
+    "childSharing": "Profile & sharing",
+    "activities": "Today's activities",
+    "groupPeople": "Class or team",
+    "healthCare": "Health & safety",
+    "myDay": "My day",
+    "areas": "Areas",
+    "orgEvents": "Events",
     "signOut": "Sign out"
   },
   "roles": {
     "user": "General user",
+    "parent": "Parent",
     "doctor": "Doctor",
-    "org": "Organization",
+    "institution": "School or employer",
+    "org": "Social-service org",
     "admin": "Admin"
   },
   "health": {

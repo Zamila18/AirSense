@@ -2,20 +2,55 @@
 
 import { User, Stethoscope, Building2, Info } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { Segmented } from "@/components/kit";
 import { HeroPanel, DarkCard } from "@/components/site";
 import type { Role } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 
 export type PublicRole = Exclude<Role, "admin">;
+/** The three sign-in tabs (owner, 4 Dec 2026): a parent signs in under User, a school or employer under Organization. */
+export type RoleTab = "user" | "doctor" | "org";
 
-export const ROLE_OPTIONS: { id: PublicRole; label: string; sub: string; icon: React.ComponentType<{ className?: string }> }[] = [
+export const tabOf = (r: PublicRole): RoleTab => (r === "parent" ? "user" : r === "institution" ? "org" : r);
+
+export const ROLE_OPTIONS: { id: RoleTab; label: string; sub: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "user", label: "General user", sub: "For you or your family", icon: User },
   { id: "doctor", label: "Doctor", sub: "Guide patients' breathing plans", icon: Stethoscope },
-  { id: "org", label: "Organization", sub: "City teams and clean-up partners", icon: Building2 },
+  { id: "org", label: "Organization", sub: "Schools, employers, city teams and clean-up partners", icon: Building2 },
 ];
 
 export function parseRole(v: string | null): PublicRole {
-  return v === "doctor" || v === "org" ? v : "user";
+  return v === "doctor" || v === "org" || v === "parent" || v === "institution" ? v : "user";
+}
+
+/**
+ * Under the tabs: User asks "I'm a parent or guardian"; Organization asks "School or employer" or
+ * "Social-service org" (owner, 4 Dec 2026). Doctors have no sub-choice.
+ */
+export function RoleSubChoice({ value, onChange }: { value: PublicRole; onChange: (r: PublicRole) => void }) {
+  const tab = tabOf(value);
+  if (tab === "user") {
+    return (
+      <label className="flex items-start gap-3 rounded-xl bg-muted p-3 text-sm">
+        <input type="checkbox" className="mt-0.5 size-5 accent-[var(--primary)]" checked={value === "parent"} onChange={(e) => onChange(e.target.checked ? "parent" : "user")} />
+        <span><span className="font-medium">I&apos;m a parent or guardian</span><br /><span className="text-muted-foreground">See your child&apos;s school updates. Your own health tools stay under General user.</span></span>
+      </label>
+    );
+  }
+  if (tab === "org") {
+    return (
+      <Segmented
+        label="Kind of organization"
+        value={value as "institution" | "org"}
+        onChange={onChange}
+        options={[
+          { value: "institution", label: "School or employer" },
+          { value: "org", label: "Social-service org" },
+        ]}
+      />
+    );
+  }
+  return null;
 }
 
 /** Required on every sign-in form: CLAUDE.md 0.4 allows no auth logic in Round 1. */
@@ -28,7 +63,7 @@ export function DemoAuthNote() {
   );
 }
 
-export function RoleTabs({ value, onChange }: { value: PublicRole; onChange: (r: PublicRole) => void }) {
+export function RoleTabs({ value, onChange }: { value: RoleTab; onChange: (r: RoleTab) => void }) {
   return (
     <div role="tablist" className="grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1 sm:rounded-full">
       {ROLE_OPTIONS.map(({ id, label, icon: Icon }) => (

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { CloudSun, NotebookPen, Stethoscope, Megaphone } from "lucide-react";
 import { PageHeader, Stagger, StaggerItem, Pill } from "@/components/kit";
 import { BestTimeStrip, DoTodayCard, MissingInfoBanner, PlanTodayCard, TodayCard, TomorrowCard, type DayPart } from "@/components/health";
+import { NearbyEventCard } from "@/components/events";
 import { useDemo } from "@/lib/demo-store";
 import { useL, useNum } from "@/lib/i18n";
 import { evaluateMeter } from "@/lib/meter";
@@ -81,6 +82,13 @@ export default function UserDashboardPage() {
         <StaggerItem className="col-span-full">
           <TomorrowCard level={tomorrowLevel} low={tomorrow.low} high={tomorrow.high} why={tomorrow.why} window={forecast.bestTimes[1].window} />
         </StaggerItem>
+
+        {/* One community event near home (owner, 4 Dec 2026: last on Home, after Tomorrow). Hidden during urgent guidance. */}
+        {!meter.urgent && (
+          <StaggerItem className="col-span-full">
+            <NearbyEventCard />
+          </StaggerItem>
+        )}
 
         {/* Shortcuts */}
         <StaggerItem className="col-span-full grid grid-cols-2 gap-4 sm:grid-cols-4">

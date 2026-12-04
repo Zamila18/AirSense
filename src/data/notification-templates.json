@@ -1,0 +1,59 @@
+{
+  "_note": "Sample data. Message templates in English and Bangla with {placeholders}. A native speaker must check every Bangla template before real use. Class-wide messages use the same generic reliever line for every parent, so no message reveals who has a condition.",
+  "parent": {
+    "move_indoors": {
+      "en": "Dear parent, {group}'s {activity} {onDay} at {time} has been moved indoors because the air quality is {band} (AQI about {aqi}). Your child will be in the {place}. No action needed.{reliever} — {teacher}, {school}",
+      "bn": "প্রিয় অভিভাবক, বাতাসের মান {band} (একিউআই প্রায় {aqi}) হওয়ায় {day} {time} {group}-এর {activity} ঘরের ভেতরে নেওয়া হয়েছে। আপনার সন্তান {place}-এ থাকবে। আপনাকে কিছু করতে হবে না।{reliever} — {teacher}, {school}"
+    },
+    "reschedule": {
+      "en": "Dear parent, {group}'s {activity} {onDay} has been moved to {newSlot}, when the air is expected to be cleaner (AQI about {newAqi}). No action needed.{reliever} — {teacher}, {school}",
+      "bn": "প্রিয় অভিভাবক, {group}-এর {onDay} {activity} সরিয়ে {newSlot} করা হয়েছে, তখন বাতাস তুলনামূলক পরিষ্কার থাকার পূর্বাভাস (একিউআই প্রায় {newAqi})। আপনাকে কিছু করতে হবে না।{reliever} — {teacher}, {school}"
+    },
+    "cancel": {
+      "en": "Dear parent, {group}'s {activity} {onDay} at {time} is cancelled because the air quality is {band} (AQI about {aqi}). Your child stays indoors.{reliever} — {teacher}, {school}",
+      "bn": "প্রিয় অভিভাবক, বাতাসের মান {band} (একিউআই প্রায় {aqi}) হওয়ায় {day} {time} {group}-এর {activity} বাতিল করা হয়েছে। আপনার সন্তান ঘরের ভেতরেই থাকবে।{reliever} — {teacher}, {school}"
+    },
+    "modify": {
+      "en": "Dear parent, {group}'s {activity} {onDay} at {time} will go ahead with more breaks and lighter activity, because the air quality is {band} (AQI about {aqi}). No action needed.{reliever} — {teacher}, {school}",
+      "bn": "প্রিয় অভিভাবক, বাতাসের মান {band} (একিউআই প্রায় {aqi}) হওয়ায় {day} {time} {group}-এর {activity} বেশি বিরতি আর হালকা কার্যক্রমে চলবে। আপনাকে কিছু করতে হবে না।{reliever} — {teacher}, {school}"
+    },
+    "reliever": {
+      "en": " If your child has a prescribed reliever, please make sure it is in their bag.",
+      "bn": " আপনার সন্তানের যদি চিকিৎসকের দেওয়া রিলিভার ইনহেলার থাকে, অনুগ্রহ করে নিশ্চিত করুন সেটি তার ব্যাগে আছে।"
+    }
+  },
+  "worker": {
+    "reschedule": {
+      "en": "{Activity} at {time} {onDay} is moved to {newSlot} because the air is {band} (AQI {aqi}). Drink water every hour, rest in the shade area, and tell your supervisor if you feel dizzy or unwell. Masks are at the store room. — {school}",
+      "bn": "{time} বাতাস {band} (একিউআই {aqi}) থাকায় {onDay} {activity} সরিয়ে {newSlot} করা হয়েছে। প্রতি ঘণ্টায় পানি পান করুন, ছায়ায় বিশ্রাম নিন, মাথা ঘুরলে বা খারাপ লাগলে সুপারভাইজারকে জানান। মাস্ক স্টোর রুমে আছে। — {school}"
+    },
+    "modify": {
+      "en": "{Activity} {onDay} at {time} goes ahead with changes: the air is {band} (AQI {aqi}). {tip} Tell your supervisor if you feel unwell. — {school}",
+      "bn": "{day} {time} {activity} পরিবর্তনসহ চলবে: বাতাস {band} (একিউআই {aqi})। {tip} খারাপ লাগলে সুপারভাইজারকে জানান। — {school}"
+    },
+    "move_indoors": {
+      "en": "{Activity} {onDay} at {time} is moved indoors: the air is {band} (AQI {aqi}). — {school}",
+      "bn": "বাতাস {band} (একিউআই {aqi}) থাকায় {day} {time} {activity} ঘরের ভেতরে নেওয়া হয়েছে। — {school}"
+    },
+    "cancel": {
+      "en": "{Activity} {onDay} at {time} is cancelled: the air is {band} (AQI {aqi}). — {school}",
+      "bn": "বাতাস {band} (একিউআই {aqi}) থাকায় {day} {time} {activity} বাতিল। — {school}"
+    }
+  },
+  "unwellAlert": {
+    "en": "{name} ({group}) reported {symptoms} at {time}.",
+    "bn": "{name} ({group}) {time} জানিয়েছে: {symptoms}।"
+  },
+  "urgentParent": {
+    "en": "Urgent: the school is following emergency steps for {child} and has been advised to call 999. Please contact the school now: {phone}.",
+    "bn": "জরুরি: {child}-এর জন্য স্কুল জরুরি পদক্ষেপ নিচ্ছে এবং ৯৯৯-এ কল করতে বলা হয়েছে। এখনই স্কুলে যোগাযোগ করুন: {phone}।"
+  },
+  "eventInvite": {
+    "en": "There's a {type} at {place} on {day}, {time}, organised by {org}. Want to come along? Details on AirSense. #CleanAirDhaka",
+    "bn": "{day} {time} {place}-এ {type} হবে, আয়োজন করছে {org}। আপনিও আসবেন? বিস্তারিত AirSense-এ। #CleanAirDhaka"
+  },
+  "eventNearby": {
+    "en": "New near you: {title}, {day} {time}. Joining is up to you.",
+    "bn": "আপনার কাছে নতুন: {title}, {day} {time}। যোগ দেবেন কি না, আপনার ইচ্ছা।"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "_note": "Sample data. Fictional institutions, people, schedules, notices and observations for the Round 1 demo. No real school, employer or person.",
+  "activityTypes": {
+    "assembly": { "en": "Assembly", "bn": "সমাবেশ" },
+    "sportsPractice": { "en": "Sports practice", "bn": "খেলাধুলার অনুশীলন" },
+    "pe": { "en": "PE class", "bn": "শারীরিক শিক্ষা ক্লাস" },
+    "sportsDay": { "en": "Sports day", "bn": "ক্রীড়া দিবস" },
+    "loading": { "en": "Loading and unloading", "bn": "মাল ওঠানো-নামানো" },
+    "canteenWalk": { "en": "Walk to the canteen", "bn": "ক্যান্টিনে হেঁটে যাওয়া" }
+  },
+  "institutions": [
+    {
+      "id": "gv",
+      "kind": "school",
+      "name": { "en": "Green Valley School (demo)", "bn": "গ্রিন ভ্যালি স্কুল (ডেমো)" },
+      "site": "gv-campus",
+      "area": { "en": "Mohammadpur", "bn": "মোহাম্মদপুর" },
+      "indoorPlace": { "en": "school hall", "bn": "স্কুলের হল" },
+      "phone": "01700-000000 (sample)",
+      "open": ["07:30", "13:00"],
+      "workDays": [0, 1, 2, 3, 4],
+      "blackout": ["2026-12-09"],
+      "blackoutNote": { "en": "Half-yearly exams on Wednesday 9 December", "bn": "৯ ডিসেম্বর বুধবার অর্ধবার্ষিক পরীক্ষা" },
+      "groups": [
+        { "id": "gv-all", "name": { "en": "Whole school", "bn": "পুরো স্কুল" }, "ageMin": 6, "size": 640, "lead": "gv-alam" },
+        { "id": "gv-c3a", "name": { "en": "Class 3 – A", "bn": "তৃতীয় শ্রেণি – ক" }, "ageMin": 8, "size": 32, "lead": "gv-hasan" },
+        { "id": "gv-c9b", "name": { "en": "Class 9 – B", "bn": "নবম শ্রেণি – খ" }, "ageMin": 14, "size": 28, "lead": "gv-rumana" },
+        { "id": "gv-c12a", "name": { "en": "Class 12 – A", "bn": "দ্বাদশ শ্রেণি – ক" }, "ageMin": 17, "size": 30, "lead": "gv-rumana" },
+        { "id": "gv-club", "name": { "en": "Science club", "bn": "বিজ্ঞান ক্লাব" }, "ageMin": 13, "size": 6, "lead": "gv-hasan" }
+      ],
+      "staff": [
+        { "id": "gv-alam", "role": "inst_admin", "name": { "en": "Mr. Alam, Principal", "bn": "জনাব আলম, প্রধান শিক্ষক" }, "groups": [] },
+        { "id": "gv-hasan", "role": "teacher", "name": { "en": "Mr. Hasan, Class 3 teacher", "bn": "মো. হাসান, তৃতীয় শ্রেণির শিক্ষক" }, "groups": ["gv-c3a", "gv-club"] },
+        { "id": "gv-rumana", "role": "teacher", "name": { "en": "Ms. Rumana, Class 9 and 12 teacher", "bn": "রুমানা, নবম ও দ্বাদশ শ্রেণির শিক্ষক" }, "groups": ["gv-c9b", "gv-c12a"] },
+        { "id": "gv-shirin", "role": "health_focal", "name": { "en": "Ms. Shirin, school nurse", "bn": "শিরিন, স্কুলের নার্স" }, "groups": [] }
+      ],
+      "members": [
+        { "id": "ayaan", "name": { "en": "Ayaan", "bn": "আয়ান" }, "group": "gv-c3a", "managed": true, "guardian": "Nusrat", "share": "flag_and_plan_note", "reliever": true, "note": { "en": "Has an asthma action plan; may need to rest indoors.", "bn": "হাঁপানির অ্যাকশন প্ল্যান আছে; ঘরের ভেতরে বিশ্রাম লাগতে পারে।" } },
+        { "id": "tasnim", "name": { "en": "Tasnim", "bn": "তাসনিম" }, "group": "gv-c3a", "managed": true, "share": "extra_care_flag", "reliever": false },
+        { "id": "rayhan", "name": { "en": "Rayhan", "bn": "রায়হান" }, "group": "gv-c3a", "managed": true, "share": "none" },
+        { "id": "mim", "name": { "en": "Mim", "bn": "মীম" }, "group": "gv-c3a", "managed": true, "share": "none" },
+        { "id": "arif", "name": { "en": "Arif", "bn": "আরিফ" }, "group": "gv-c3a", "managed": true, "share": "none" },
+        { "id": "nabila", "name": { "en": "Nabila", "bn": "নাবিলা" }, "group": "gv-c3a", "managed": true, "share": "none" },
+        { "id": "sabbir", "name": { "en": "Sabbir", "bn": "সাব্বির" }, "group": "gv-c3a", "managed": true, "share": "none" },
+        { "id": "rafi", "name": { "en": "Rafi", "bn": "রাফি" }, "group": "gv-c12a", "managed": false, "age": 18, "share": "none" }
+      ],
+      "me": "rafi",
+      "activities": [
+        { "id": "gv-assembly", "group": "gv-all", "type": "assembly", "date": "2026-12-03", "start": "07:45", "end": "08:05", "intensity": "low", "indoorPossible": false },
+        { "id": "gv-c3-practice", "group": "gv-c3a", "type": "sportsPractice", "date": "2026-12-03", "start": "10:00", "end": "11:00", "intensity": "high", "indoorPossible": true },
+        { "id": "gv-c9-pe", "group": "gv-c9b", "type": "pe", "date": "2026-12-03", "start": "11:00", "end": "11:45", "intensity": "moderate", "indoorPossible": false },
+        { "id": "gv-c12-pe", "group": "gv-c12a", "type": "pe", "date": "2026-12-03", "start": "12:00", "end": "12:45", "intensity": "moderate", "indoorPossible": false },
+        { "id": "gv-c3-sportsday", "group": "gv-c3a", "type": "sportsDay", "date": "2026-12-06", "start": "09:00", "end": "12:00", "intensity": "high", "indoorPossible": false, "oneOff": true },
+        { "id": "gv-c3-practice-tue", "group": "gv-c3a", "type": "sportsPractice", "date": "2026-12-08", "start": "10:00", "end": "11:00", "intensity": "high", "indoorPossible": true }
+      ]
+    },
+    {
+      "id": "dg",
+      "kind": "factory",
+      "name": { "en": "Demo Garments Ltd", "bn": "ডেমো গার্মেন্টস লি." },
+      "site": "dg-factory",
+      "area": { "en": "Mirpur", "bn": "মিরপুর" },
+      "indoorPlace": null,
+      "phone": "01800-000000 (sample)",
+      "open": ["06:00", "18:00"],
+      "workDays": [6, 0, 1, 2, 3, 4],
+      "blackout": [],
+      "blackoutNote": null,
+      "groups": [
+        { "id": "dg-loading", "name": { "en": "Loading team – day shift", "bn": "লোডিং দল – দিনের শিফট" }, "ageMin": 18, "size": 14, "workload": "heavy", "lead": "dg-kamal" },
+        { "id": "dg-office", "name": { "en": "Office staff", "bn": "অফিস স্টাফ" }, "ageMin": 19, "size": 22, "workload": "light", "lead": "dg-farzana" }
+      ],
+      "staff": [
+        { "id": "dg-farzana", "role": "inst_admin", "name": { "en": "Ms. Farzana, HR and safety manager", "bn": "ফারজানা, এইচআর ও সেফটি ম্যানেজার" }, "groups": [] },
+        { "id": "dg-kamal", "role": "supervisor", "name": { "en": "Mr. Kamal, loading supervisor", "bn": "জনাব কামাল, লোডিং সুপারভাইজার" }, "groups": ["dg-loading"] },
+        { "id": "dg-rubel", "role": "health_focal", "name": { "en": "Dr. Rubel, factory medical officer", "bn": "ডা. রুবেল, কারখানার মেডিকেল অফিসার" }, "groups": [] }
+      ],
+      "members": [
+        { "id": "dg-jamal", "name": { "en": "Jamal", "bn": "জামাল" }, "group": "dg-loading", "managed": false, "share": "none", "smartphone": true },
+        { "id": "dg-shapla", "name": { "en": "Shapla", "bn": "শাপলা" }, "group": "dg-loading", "managed": false, "share": "none", "smartphone": false },
+        { "id": "dg-babul", "name": { "en": "Babul", "bn": "বাবুল" }, "group": "dg-loading", "managed": false, "share": "none", "smartphone": false, "newWorker": true },
+        { "id": "dg-mitu", "name": { "en": "Mitu", "bn": "মিতু" }, "group": "dg-office", "managed": false, "share": "none", "smartphone": true }
+      ],
+      "me": "dg-jamal",
+      "activities": [
+        { "id": "dg-loading-day", "group": "dg-loading", "type": "loading", "date": "2026-12-03", "start": "12:00", "end": "15:00", "intensity": "high", "indoorPossible": false, "essential": false },
+        { "id": "dg-walk", "group": "dg-office", "type": "canteenWalk", "date": "2026-12-03", "start": "13:00", "end": "13:15", "intensity": "low", "indoorPossible": false, "tip": { "en": "Use the covered walkway; masks are at reception.", "bn": "ঢাকা পথ দিয়ে যান; মাস্ক রিসেপশনে আছে।" } }
+      ]
+    }
+  ],
+  "childProfiles": {
+    "ayaan": { "age": 8, "conditions": ["asthma"], "actionPlan": "yes", "medicines": [{ "name": "Reliever inhaler", "type": "reliever", "instructions": "As written in the action plan" }] }
+  },
+  "wellbeing": [
+    { "id": "wb-ayaan", "subject": "ayaan", "kind": "observation", "by": "gv-hasan", "date": "2 Dec", "time": "10:20", "text": { "en": "Felt short of breath during indoor PE, rested in the classroom, felt better by 10:45.", "bn": "ঘরের ভেতরের পিটি-তে শ্বাসকষ্ট হচ্ছিল, ক্লাসরুমে বিশ্রাম নিল, ১০টা ৪৫-এর মধ্যে ভালো বোধ করল।" } },
+    { "id": "wb-jamal", "subject": "dg-jamal", "kind": "self", "date": "3 Dec", "time": "08:10", "chips": ["dizzy", "headache"], "text": { "en": "Jamal (Loading team) reported dizziness and a headache.", "bn": "জামাল (লোডিং দল) মাথা ঘোরা আর মাথাব্যথার কথা জানিয়েছেন।" } }
+  ],
+  "notices": [
+    { "id": "n-gv-prep", "inst": "gv", "group": "gv-c3a", "type": "prepare_tomorrow", "from": "gv-hasan", "date": "2 Dec", "time": "6:30 PM", "text": { "en": "Dear parent, tomorrow's air is forecast to be unhealthy in the morning. Please pack a mask for your child. If your child has a prescribed reliever, please make sure it is in their bag.", "bn": "প্রিয় অভিভাবক, আগামীকাল সকালে বাতাস অস্বাস্থ্যকর থাকার পূর্বাভাস আছে। অনুগ্রহ করে সন্তানের ব্যাগে একটি মাস্ক দিন। আপনার সন্তানের যদি চিকিৎসকের দেওয়া রিলিভার ইনহেলার থাকে, অনুগ্রহ করে নিশ্চিত করুন সেটি তার ব্যাগে আছে।" } },
+    { "id": "n-gv-all", "inst": "gv", "group": "gv-c12a", "type": "institution_notice", "from": "gv-alam", "date": "1 Dec", "time": "2:00 PM", "text": { "en": "Outdoor activities will follow the morning air check this month. Watch this space for changes.", "bn": "এ মাসে বাইরের কার্যক্রম সকালের বাতাস যাচাই অনুযায়ী চলবে। পরিবর্তন হলে এখানে জানানো হবে।" } },
+    { "id": "n-dg-water", "inst": "dg", "group": "dg-loading", "type": "institution_notice", "from": "dg-kamal", "date": "2 Dec", "time": "5:00 PM", "text": { "en": "Water stations are refilled every 2 hours. Masks are at the store room. Tell your supervisor if you feel dizzy or unwell.", "bn": "প্রতি ২ ঘণ্টায় পানির জায়গা ভরা হয়। মাস্ক স্টোর রুমে আছে। মাথা ঘুরলে বা খারাপ লাগলে সুপারভাইজারকে জানান।" } }
+  ],
+  "accessLog": [
+    { "subject": "ayaan", "who": { "en": "Mr. Hasan, Class 3 teacher", "bn": "মো. হাসান, তৃতীয় শ্রেণির শিক্ষক" }, "what": { "en": "Saw the extra-care flag", "bn": "বাড়তি যত্নের চিহ্ন দেখেছেন" }, "when": "2 Dec, 10:22 AM" },
+    { "subject": "ayaan", "who": { "en": "Ms. Shirin, school nurse", "bn": "শিরিন, স্কুলের নার্স" }, "what": { "en": "Read the plan note", "bn": "প্ল্যানের নোট পড়েছেন" }, "when": "2 Dec, 10:30 AM" },
+    { "subject": "dg-jamal", "who": { "en": "Dr. Rubel, factory medical officer", "bn": "ডা. রুবেল, কারখানার মেডিকেল অফিসার" }, "what": { "en": "Opened your 'I feel unwell' report", "bn": "আপনার 'খারাপ লাগছে' বার্তা খুলেছেন" }, "when": "3 Dec, 8:15 AM" }
+  ]
+}

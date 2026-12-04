@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LogIn } from "lucide-react";
 import { Field, inputClass, Btn } from "@/components/kit";
-import { AuthFrame, DemoAuthNote, RoleTabs, parseRole, type PublicRole } from "@/components/auth";
-import { useDemo, withDemoPatient, ROLE_HOME, DEMO_NAMES } from "@/lib/demo-store";
+import { AuthFrame, DemoAuthNote, RoleSubChoice, RoleTabs, parseRole, tabOf, type PublicRole } from "@/components/auth";
+import { useDemo, withDemoPatient, ROLE_HOME, DEMO_NAMES, ROLE_LABEL } from "@/lib/demo-store";
 
 const DEMO_CONTACT: Record<PublicRole, string> = {
   user: "nadia@example.com",
+  parent: "nusrat@example.com",
   doctor: "farhana@example.com",
+  institution: "principal@greenvalley.example",
   org: "waste-team@example.org",
 };
 
@@ -35,9 +37,10 @@ function LoginForm() {
 
   return (
     <AuthFrame title="Welcome back" sub="Log in to your AirSense dashboard.">
-      <RoleTabs value={role} onChange={setRole} />
+      <RoleTabs value={tabOf(role)} onChange={setRole} />
+      <RoleSubChoice value={role} onChange={setRole} />
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
-        <Field label={role === "org" ? "Official email" : "Phone or email"}>
+        <Field label={tabOf(role) === "org" ? "Official email" : "Phone or email"}>
           <input className={inputClass} value={contact} onChange={(e) => setContact(e.target.value)} placeholder={DEMO_CONTACT[role]} autoComplete="off" />
         </Field>
         {/* Password field is for show: its value is never read or stored. */}
@@ -46,7 +49,7 @@ function LoginForm() {
         </Field>
         <Btn type="submit" size="lg" className="glaze"><LogIn /> Log in</Btn>
         <Btn variant="outline" onClick={() => { setContact(DEMO_CONTACT[role]); signIn(true); }}>
-          Use the demo {role === "user" ? "user" : role === "doctor" ? "doctor" : "organization"} account
+          Use the demo {ROLE_LABEL[role].toLowerCase()} account
         </Btn>
       </form>
       <DemoAuthNote />

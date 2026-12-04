@@ -1,0 +1,532 @@
+{
+  "_note": "Sample data. Fictional community events posted by fictional organizations. Events only inform and encourage: joining is voluntary, the app does not run them and they earn no points. Area positions are approximate. Organizer updates, helper goals and organizer figures are fictional.",
+  "areas": {
+    "Mohammadpur": [
+      23.7662,
+      90.3589
+    ],
+    "Mirpur": [
+      23.8069,
+      90.3687
+    ],
+    "Dhanmondi": [
+      23.7461,
+      90.3742
+    ],
+    "Uttara": [
+      23.8759,
+      90.3795
+    ],
+    "Gulshan": [
+      23.7925,
+      90.4078
+    ],
+    "Motijheel": [
+      23.733,
+      90.4172
+    ],
+    "Farmgate": [
+      23.7577,
+      90.3897
+    ],
+    "Shyamoli": [
+      23.7743,
+      90.3653
+    ]
+  },
+  "types": {
+    "cleanup": {
+      "en": "Clean-up drive",
+      "bn": "পরিচ্ছন্নতা অভিযান",
+      "why": {
+        "en": "A cleared pile is one less thing to burn: less smoke on this street every evening.",
+        "bn": "স্তূপ সরালে পোড়ানোর মতো কিছু থাকে না: প্রতি সন্ধ্যায় এই রাস্তায় ধোঁয়া কমে।"
+      }
+    },
+    "trees": {
+      "en": "Tree planting",
+      "bn": "বৃক্ষরোপণ",
+      "why": {
+        "en": "A row of roadside trees catches dust from traffic before it reaches homes and schools.",
+        "bn": "রাস্তার ধারের গাছের সারি যানবাহনের ধুলা বাড়ি আর স্কুলে পৌঁছানোর আগেই আটকায়।"
+      }
+    },
+    "watering": {
+      "en": "Dust-control watering",
+      "bn": "ধুলা নিয়ন্ত্রণে পানি ছিটানো",
+      "why": {
+        "en": "Wet road edges keep dust on the ground during the morning rush, when most people are out.",
+        "bn": "সকালের ভিড়ে, যখন বেশিরভাগ মানুষ বাইরে, ভেজা রাস্তার ধার ধুলাকে মাটিতে ধরে রাখে।"
+      }
+    },
+    "awareness": {
+      "en": "Awareness walk",
+      "bn": "সচেতনতা কর্মসূচি",
+      "why": {
+        "en": "Most waste burning stops when neighbours talk about it. One walk reaches hundreds of homes.",
+        "bn": "প্রতিবেশীরা কথা বললে বেশিরভাগ ময়লা পোড়ানো থেমে যায়। একটি হাঁটা শত শত বাড়িতে পৌঁছায়।"
+      }
+    },
+    "masks": {
+      "en": "Mask distribution",
+      "bn": "মাস্ক বিতরণ",
+      "why": {
+        "en": "A well-fitted mask cuts what you breathe in on bad days. Learn the fit in two minutes.",
+        "bn": "খারাপ দিনে ভালোভাবে বসা মাস্ক শ্বাসে ঢোকা দূষণ কমায়। দুই মিনিটে ঠিকভাবে পরা শিখুন।"
+      }
+    }
+  },
+  "orgs": {
+    "o-waste": {
+      "en": "Dhaka City Waste Team (sample)",
+      "bn": "ঢাকা সিটি বর্জ্য দল (নমুনা)",
+      "kind": {
+        "en": "City corporation team",
+        "bn": "সিটি কর্পোরেশন দল"
+      },
+      "verified": true,
+      "contact": "01900-000001 (sample)",
+      "pastEvents": 24,
+      "helpers": 610,
+      "about": {
+        "en": "Clears waste points and stops burning in the west zone. Fictional team for the demo.",
+        "bn": "পশ্চিম অঞ্চলে ময়লার স্তূপ সরায় আর পোড়ানো বন্ধ করে। ডেমোর জন্য কাল্পনিক দল।"
+      }
+    },
+    "o-green": {
+      "en": "Green Dhaka Volunteers (sample)",
+      "bn": "গ্রিন ঢাকা স্বেচ্ছাসেবক (নমুনা)",
+      "kind": {
+        "en": "NGO",
+        "bn": "এনজিও"
+      },
+      "verified": true,
+      "contact": "01900-000002 (sample)",
+      "pastEvents": 41,
+      "helpers": 1280,
+      "about": {
+        "en": "Volunteers planting trees and running clean-air walks across Dhaka. Fictional NGO for the demo.",
+        "bn": "ঢাকাজুড়ে গাছ লাগান আর নির্মল বাতাসের হাঁটা আয়োজন করেন এমন স্বেচ্ছাসেবকেরা। ডেমোর জন্য কাল্পনিক এনজিও।"
+      }
+    }
+  },
+  "safetyTips": [
+    {
+      "en": "Wear gloves and closed shoes.",
+      "bn": "গ্লাভস আর বন্ধ জুতা পরুন।"
+    },
+    {
+      "en": "Never burn collected waste.",
+      "bn": "জমানো ময়লা কখনো পোড়াবেন না।"
+    },
+    {
+      "en": "Never touch medical, chemical or sharp waste. Report the spot in the app instead.",
+      "bn": "চিকিৎসা, রাসায়নিক বা ধারালো বর্জ্য কখনো ধরবেন না। বরং অ্যাপে জায়গাটির খবর দিন।"
+    },
+    {
+      "en": "Bring water.",
+      "bn": "পানি সঙ্গে আনুন।"
+    },
+    {
+      "en": "Children should come with an adult.",
+      "bn": "শিশুরা বড় কারো সাথে আসবে।"
+    }
+  ],
+  "events": [
+    {
+      "id": "ev1",
+      "type": "cleanup",
+      "org": "o-waste",
+      "title": {
+        "en": "Krishi Market back road clean-up",
+        "bn": "কৃষি মার্কেটের পেছনের রাস্তায় পরিচ্ছন্নতা অভিযান"
+      },
+      "area": "Mohammadpur",
+      "place": {
+        "en": "Krishi Market back road, by the waste point",
+        "bn": "কৃষি মার্কেটের পেছনের রাস্তা, ময়লার স্তূপের পাশে"
+      },
+      "position": [
+        23.7618,
+        90.3555
+      ],
+      "date": "2026-12-05",
+      "start": "07:00",
+      "end": "09:00",
+      "hotspot": "h4",
+      "report": "AS-2026-000123",
+      "description": {
+        "en": "Neighbours keep reporting waste burning here. Help clear the pile so there is nothing left to burn. The city team brings bags and a truck.",
+        "bn": "এখানে ময়লা পোড়ানোর খবর বারবার আসছে। স্তূপটা সরাতে হাত লাগান, যাতে পোড়ানোর মতো কিছু না থাকে। ব্যাগ আর ট্রাক আনবে সিটি দল।"
+      },
+      "bring": [
+        {
+          "en": "Gloves",
+          "bn": "গ্লাভস"
+        },
+        {
+          "en": "Water",
+          "bn": "পানি"
+        },
+        {
+          "en": "A cap or hat",
+          "bn": "টুপি"
+        }
+      ],
+      "forecast": {
+        "aqi": 120,
+        "temp": 18
+      },
+      "interested": 34,
+      "goal": 50,
+      "updates": [
+        {
+          "ago": {
+            "en": "2 h ago",
+            "bn": "২ ঘণ্টা আগে"
+          },
+          "text": {
+            "en": "Truck and 60 bags confirmed for Saturday. We start at the waste point at 7 sharp. Even 30 minutes helps.",
+            "bn": "শনিবারের জন্য ট্রাক আর ৬০টি ব্যাগ নিশ্চিত। ঠিক ৭টায় ময়লার স্তূপের পাশে শুরু। ৩০ মিনিট দিলেও কাজে লাগে।"
+          }
+        },
+        {
+          "ago": {
+            "en": "Yesterday",
+            "bn": "গতকাল"
+          },
+          "text": {
+            "en": "Thank you to the neighbours who reported burning here. This clean-up is happening because of you.",
+            "bn": "এখানে পোড়ানোর খবর যাঁরা দিয়েছেন, ধন্যবাদ। আপনাদের জন্যই এই অভিযান।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev2",
+      "type": "trees",
+      "org": "o-green",
+      "title": {
+        "en": "Mirpur 1 roadside tree planting",
+        "bn": "মিরপুর ১ রাস্তার ধারে বৃক্ষরোপণ"
+      },
+      "area": "Mirpur",
+      "place": {
+        "en": "Mirpur 1, beside the bus stop",
+        "bn": "মিরপুর ১, বাসস্ট্যান্ডের পাশে"
+      },
+      "position": [
+        23.7956,
+        90.3537
+      ],
+      "date": "2026-12-03",
+      "start": "07:00",
+      "end": "10:00",
+      "description": {
+        "en": "Plant a row of trees along the road to catch dust. Saplings and tools are provided.",
+        "bn": "ধুলা আটকাতে রাস্তার ধারে এক সারি গাছ লাগানো হবে। চারা আর যন্ত্রপাতি দেওয়া হবে।"
+      },
+      "bring": [
+        {
+          "en": "Water",
+          "bn": "পানি"
+        },
+        {
+          "en": "Old clothes",
+          "bn": "পুরনো জামা"
+        }
+      ],
+      "forecast": {
+        "aqi": 138,
+        "temp": 17
+      },
+      "interested": 21,
+      "goal": 40,
+      "updates": [
+        {
+          "ago": {
+            "en": "20 min ago",
+            "bn": "২০ মিনিট আগে"
+          },
+          "text": {
+            "en": "We're on site! 18 of 40 saplings are already in the ground. Find us by the bus stop.",
+            "bn": "আমরা পৌঁছে গেছি! ৪০টির মধ্যে ১৮টি চারা লাগানো হয়ে গেছে। বাসস্ট্যান্ডের পাশে আমাদের পাবেন।"
+          }
+        },
+        {
+          "ago": {
+            "en": "Yesterday",
+            "bn": "গতকাল"
+          },
+          "text": {
+            "en": "The saplings have arrived: neem, krishnachura and jarul.",
+            "bn": "চারা এসে গেছে: নিম, কৃষ্ণচূড়া আর জারুল।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev3",
+      "type": "watering",
+      "org": "o-waste",
+      "title": {
+        "en": "Farmgate dust-control watering",
+        "bn": "ফার্মগেটে ধুলা নিয়ন্ত্রণে পানি ছিটানো"
+      },
+      "area": "Farmgate",
+      "place": {
+        "en": "Farmgate junction, east side",
+        "bn": "ফার্মগেট মোড়, পূর্ব পাশ"
+      },
+      "position": [
+        23.7577,
+        90.3897
+      ],
+      "date": "2026-12-08",
+      "start": "06:00",
+      "end": "08:00",
+      "hotspot": "h3",
+      "description": {
+        "en": "Help the city team water the road edges before the morning rush to keep dust down.",
+        "bn": "সকালের ভিড়ের আগে রাস্তার ধারে পানি ছিটিয়ে ধুলা কমাতে সিটি দলকে সাহায্য করুন।"
+      },
+      "bring": [
+        {
+          "en": "Water",
+          "bn": "পানি"
+        },
+        {
+          "en": "Rubber boots if you have them",
+          "bn": "থাকলে রাবারের জুতা"
+        }
+      ],
+      "forecast": {
+        "aqi": 175,
+        "temp": 16
+      },
+      "interested": 9,
+      "goal": 20,
+      "updates": [
+        {
+          "ago": {
+            "en": "5 h ago",
+            "bn": "৫ ঘণ্টা আগে"
+          },
+          "text": {
+            "en": "The air may be unhealthy that morning (about AQI 175). If you have asthma or heart disease, please help by sharing the event instead.",
+            "bn": "সেদিন সকালে বাতাস অস্বাস্থ্যকর থাকতে পারে (একিউআই প্রায় ১৭৫)। হাঁপানি বা হৃদরোগ থাকলে বরং ইভেন্টটি শেয়ার করে সাহায্য করুন।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev4",
+      "type": "awareness",
+      "org": "o-green",
+      "title": {
+        "en": "Dhanmondi lake awareness walk",
+        "bn": "ধানমন্ডি লেকে সচেতনতা হাঁটা"
+      },
+      "area": "Dhanmondi",
+      "place": {
+        "en": "Dhanmondi lake, Rabindra Sarobar gate",
+        "bn": "ধানমন্ডি লেক, রবীন্দ্র সরোবরের গেট"
+      },
+      "position": [
+        23.7461,
+        90.3742
+      ],
+      "date": "2026-12-11",
+      "start": "16:00",
+      "end": "17:30",
+      "description": {
+        "en": "A short walk with posters about not burning waste.",
+        "bn": "ময়লা না পোড়ানো নিয়ে পোস্টার হাতে ছোট একটি হাঁটা।"
+      },
+      "bring": [
+        {
+          "en": "Water",
+          "bn": "পানি"
+        }
+      ],
+      "forecast": {
+        "aqi": 110,
+        "temp": 22
+      },
+      "interested": 12,
+      "status": "postponed",
+      "statusReason": {
+        "en": "The lake path is being repaired. A new date is coming.",
+        "bn": "লেকের পথ মেরামত চলছে। নতুন তারিখ জানানো হবে।"
+      },
+      "goal": 30,
+      "updates": [
+        {
+          "ago": {
+            "en": "1 day ago",
+            "bn": "১ দিন আগে"
+          },
+          "text": {
+            "en": "Postponed: the lake path is being repaired. We'll post the new date here first.",
+            "bn": "স্থগিত: লেকের পথ মেরামত চলছে। নতুন তারিখ সবার আগে এখানে জানাব।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev5",
+      "type": "masks",
+      "org": "o-green",
+      "title": {
+        "en": "Free mask-fitting stall at Town Hall bazaar",
+        "bn": "টাউন হল বাজারে বিনামূল্যে মাস্ক পরা শেখানোর স্টল"
+      },
+      "area": "Mohammadpur",
+      "place": {
+        "en": "Mohammadpur Town Hall bazaar, main gate",
+        "bn": "মোহাম্মদপুর টাউন হল বাজার, প্রধান গেট"
+      },
+      "position": [
+        23.7639,
+        90.3614
+      ],
+      "date": "2026-12-03",
+      "start": "15:00",
+      "end": "18:00",
+      "description": {
+        "en": "Pick up a free fitted mask and learn to wear it properly in two minutes. Volunteers needed to hand out masks and show the fit.",
+        "bn": "বিনামূল্যে একটি মাস্ক নিন আর দুই মিনিটে ঠিকভাবে পরা শিখুন। মাস্ক বিতরণ আর পরা দেখাতে স্বেচ্ছাসেবক দরকার।"
+      },
+      "bring": [
+        {
+          "en": "Nothing, just come",
+          "bn": "কিছু না, শুধু আসুন"
+        }
+      ],
+      "forecast": {
+        "aqi": 135,
+        "temp": 24
+      },
+      "interested": 58,
+      "goal": 25,
+      "updates": [
+        {
+          "ago": {
+            "en": "1 h ago",
+            "bn": "১ ঘণ্টা আগে"
+          },
+          "text": {
+            "en": "500 fitted masks are packed and ready. Volunteers: please come by 2:45 PM for a short briefing.",
+            "bn": "৫০০টি মাস্ক প্যাক করা আছে। স্বেচ্ছাসেবকেরা দয়া করে ২:৪৫-এর মধ্যে আসুন, ছোট একটা ব্রিফিং হবে।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev6",
+      "type": "cleanup",
+      "org": "o-waste",
+      "title": {
+        "en": "Motijheel footpath clean-up",
+        "bn": "মতিঝিল ফুটপাত পরিচ্ছন্নতা অভিযান"
+      },
+      "area": "Motijheel",
+      "place": {
+        "en": "Shapla Chattar, north footpath",
+        "bn": "শাপলা চত্বর, উত্তরের ফুটপাত"
+      },
+      "position": [
+        23.733,
+        90.4172
+      ],
+      "date": "2026-12-06",
+      "start": "07:00",
+      "end": "09:00",
+      "description": {
+        "en": "Clear the footpath before the offices open so nothing is left to burn at night. Bags and gloves provided.",
+        "bn": "অফিস খোলার আগে ফুটপাত পরিষ্কার করুন, যাতে রাতে পোড়ানোর মতো কিছু না থাকে। ব্যাগ আর গ্লাভস দেওয়া হবে।"
+      },
+      "bring": [
+        {
+          "en": "Water",
+          "bn": "পানি"
+        },
+        {
+          "en": "Closed shoes",
+          "bn": "বন্ধ জুতা"
+        }
+      ],
+      "forecast": {
+        "aqi": 160,
+        "temp": 17
+      },
+      "interested": 47,
+      "goal": 40,
+      "updates": [
+        {
+          "ago": {
+            "en": "3 h ago",
+            "bn": "৩ ঘণ্টা আগে"
+          },
+          "text": {
+            "en": "Office workers welcome before 9 AM. We finish in time for work.",
+            "bn": "৯টার আগে অফিসকর্মীরাও আসতে পারেন। অফিসের আগেই শেষ হবে।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev7",
+      "type": "trees",
+      "org": "o-green",
+      "title": {
+        "en": "Shyamoli school-gate tree planting",
+        "bn": "শ্যামলী স্কুলগেটে বৃক্ষরোপণ"
+      },
+      "area": "Shyamoli",
+      "place": {
+        "en": "Shyamoli, outside the school gates on Road 2",
+        "bn": "শ্যামলী, ২ নম্বর রোডে স্কুলগেটের বাইরে"
+      },
+      "position": [
+        23.7743,
+        90.3653
+      ],
+      "date": "2026-12-10",
+      "start": "08:00",
+      "end": "10:00",
+      "description": {
+        "en": "Plant a green wall of trees between the road and two school gates. Families welcome; children come with an adult.",
+        "bn": "রাস্তা আর দুটি স্কুলগেটের মাঝে গাছের সবুজ দেয়াল তৈরি হবে। পরিবারসহ আসুন; শিশুরা বড় কারো সাথে আসবে।"
+      },
+      "bring": [
+        {
+          "en": "Water",
+          "bn": "পানি"
+        },
+        {
+          "en": "A cap or hat",
+          "bn": "টুপি"
+        }
+      ],
+      "forecast": {
+        "aqi": 98,
+        "temp": 19
+      },
+      "interested": 26,
+      "goal": 30,
+      "updates": [
+        {
+          "ago": {
+            "en": "Yesterday",
+            "bn": "গতকাল"
+          },
+          "text": {
+            "en": "Students from two schools are joining. Parents are welcome too.",
+            "bn": "দুটি স্কুলের শিক্ষার্থীরা যোগ দিচ্ছে। অভিভাবকেরাও আসতে পারেন।"
+          }
+        }
+      ]
+    }
+  ]
+}

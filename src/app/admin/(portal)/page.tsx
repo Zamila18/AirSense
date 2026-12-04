@@ -9,7 +9,7 @@ import { useDemo, ROLE_LABEL } from "@/lib/demo-store";
 import { allAccounts, doctorStatus } from "@/lib/accounts";
 import data from "@/data/accounts.json";
 
-const ROLE_TONE = { user: "primary", doctor: "sky", org: "amber", admin: "violet" } as const;
+const ROLE_TONE = { user: "primary", parent: "primary", doctor: "sky", institution: "amber", org: "amber", admin: "violet" } as const;
 
 export default function AdminOverviewPage() {
   const { state } = useDemo();

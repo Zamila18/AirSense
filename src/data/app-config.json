@@ -1,5 +1,5 @@
 {
-  "_note": "Front-end settings for the Round 1 mockup. onboarding.mode is \"required\" (every step answered; sensitive questions still offer Prefer not to say / I don't know) or \"guided-skippable\" (only step 1 required). Owner, 3 Dec 2026: required. Onboarding answers are saved in this browser only (owner, 3 Dec 2026). Reminders are in-app banners only in Round 1.",
+  "_note": "Front-end settings for the Round 1 mockup. onboarding.mode is \"required\" (every step answered; sensitive questions still offer Prefer not to say / I don't know) or \"guided-skippable\" (only step 1 required). Owner, 3 Dec 2026: required. Onboarding answers are saved in this browser only (owner, 3 Dec 2026). Reminders are in-app banners only in Round 1. Organizations, parents and events (owner, 4 Dec 2026: the recommended settings): under privacy.childAgeLimit a member is a managed child (guardian consents, no own login, no event notices); internal health counts need minGroupInternal members, public numbers minGroupPublic; event notices are on for adults, at most events.maxPromosPerWeek a week; an activity change within notices.bypassQuietWithinMinutes of its start may skip quiet hours. demoNow is the clock the demo uses for events and the morning check.",
   "today": "2026-12-03",
   "onboarding": {
     "mode": "required",
@@ -11,5 +11,26 @@
     "maxPerDay": 1,
     "profileReviewMonths": 6,
     "reportStaleMonths": 12
+  },
+  "demoNow": "2026-12-03T08:30",
+  "privacy": {
+    "childAgeLimit": 18,
+    "minGroupInternal": 10,
+    "minGroupPublic": 20
+  },
+  "rules": {
+    "morningCheckTime": "06:30",
+    "remindBeforeMinutes": 30
+  },
+  "notices": {
+    "dailyCap": 3,
+    "bypassQuietWithinMinutes": 120,
+    "guardiansPerChild": 2
+  },
+  "events": {
+    "defaultRadiusKm": 5,
+    "radiiKm": [1, 3, 5, 10],
+    "maxPromosPerWeek": 2,
+    "defaultOnForAdults": true
   }
 }

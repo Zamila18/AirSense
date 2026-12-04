@@ -1,0 +1,73 @@
+{
+  "_note": "Sample data. Fictional area-wise figures for the social-service dashboard. Area names only; ward boundaries are approximate and not real city-corporation wards. hotspotOpened is when each sample hotspot was first reported (Dhaka time).",
+  "wards": [
+    {
+      "id": "w-mohammadpur",
+      "area": "Mohammadpur",
+      "org": "o-waste",
+      "aqi": 152,
+      "openReports": 4,
+      "resolved30": 6,
+      "medianHours": 58
+    },
+    {
+      "id": "w-farmgate",
+      "area": "Farmgate",
+      "org": "o-waste",
+      "aqi": 168,
+      "openReports": 9,
+      "resolved30": 3,
+      "medianHours": 81
+    },
+    {
+      "id": "w-motijheel",
+      "area": "Motijheel",
+      "org": "o-waste",
+      "aqi": 171,
+      "openReports": 11,
+      "resolved30": 2,
+      "medianHours": 96
+    },
+    {
+      "id": "w-mirpur",
+      "area": "Mirpur",
+      "org": "o-green",
+      "aqi": 160,
+      "openReports": 14,
+      "resolved30": 5,
+      "medianHours": 64
+    },
+    {
+      "id": "w-uttara",
+      "area": "Uttara",
+      "org": "o-green",
+      "aqi": 128,
+      "openReports": 2,
+      "resolved30": 4,
+      "medianHours": 40
+    }
+  ],
+  "slaHours": 72,
+  "inspections": [
+    {
+      "id": "in-h4",
+      "hotspot": "h4",
+      "report": "AS-2026-000123",
+      "by": "Field officer Sumon (demo)",
+      "when": "2 Dec, 3:40 PM",
+      "source": "Confirmed: a waste pile, burnt at night",
+      "severity": 3,
+      "areaM2": 40,
+      "sensitive": "No school or hospital within 300 m",
+      "action": "Clean-up task and an awareness event",
+      "notes": "Local shops dump here after closing. Talk to the market committee about a covered bin."
+    }
+  ],
+  "hotspotOpened": {
+    "h1": "2026-11-28T09:00",
+    "h2": "2026-11-30T10:00",
+    "h3": "2026-12-01T16:00",
+    "h4": "2026-12-01T07:40",
+    "h5": "2026-12-02T12:00"
+  }
+}

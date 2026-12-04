@@ -11,6 +11,7 @@ export const DATA_BN: Record<string, string> = {
   Uttara: "উত্তরা",
   Gulshan: "গুলশান",
   Motijheel: "মতিঝিল",
+  Shyamoli: "শ্যামলী",
   Farmgate: "ফার্মগেট",
   Dhaka: "ঢাকা",
   "US Embassy Dhaka (sample)": "মার্কিন দূতাবাস, ঢাকা (নমুনা)",

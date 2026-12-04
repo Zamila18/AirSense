@@ -1,0 +1,16 @@
+{
+  "_note": "Sample data. The super prompt's worked examples O1–O8 (fictional), used by the tests. Window values are the highest hourly AQI and temperature in the activity's time window.",
+  "examples": [
+    { "id": "O1", "about": "Green Valley School, Class 3 sports practice, 10:00–11:00, indoor hall free", "activity": { "minutes": 60, "intensity": "high", "ageMin": 8, "indoorPossible": true }, "forecast": { "aqi": 165, "temp": 31 }, "expect": "move_indoors" },
+    { "id": "O2", "about": "Same school, Class 9 PE, 11:00–11:45", "activity": { "minutes": 45, "intensity": "moderate", "ageMin": 14, "indoorPossible": false }, "forecast": { "aqi": 130, "temp": 32 }, "expect": "modify" },
+    { "id": "O3", "about": "Class 3 sports day, 9:00–12:00, no indoor option", "activity": { "minutes": 180, "intensity": "high", "ageMin": 8, "indoorPossible": false, "oneOff": true }, "forecast": { "aqi": 210, "temp": 30 }, "expect": "reschedule", "cancelToday": true },
+    { "id": "O4", "about": "Assembly, 7:45–8:05", "activity": { "minutes": 20, "intensity": "low", "ageMin": 6, "indoorPossible": false }, "forecast": { "aqi": 85, "temp": 29 }, "expect": "continue" },
+    { "id": "O5", "about": "Demo Garments Ltd, loading team, 12:00–15:00, heavy and essential", "activity": { "minutes": 180, "intensity": "high", "ageMin": 18, "workload": "heavy", "essential": true, "indoorPossible": false }, "forecast": { "aqi": 120, "temp": 39 }, "expect": "reschedule" },
+    { "id": "O6", "about": "Office staff walk to the canteen", "activity": { "minutes": 15, "intensity": "low", "ageMin": 18, "workload": "light", "indoorPossible": false }, "forecast": { "aqi": 160, "temp": 24 }, "expect": "modify" },
+    { "id": "O7", "about": "Any activity, clean air, thunderstorm warning", "activity": { "minutes": 60, "intensity": "moderate", "ageMin": 14, "indoorPossible": true }, "forecast": { "aqi": 45, "temp": 28, "storm": true }, "expect": "move_indoors" }
+  ],
+  "unwell": [
+    { "id": "O8", "about": "Student Rafi (own account) taps 'I feel unwell → cannot speak a full sentence'", "chips": ["cannotSpeak"], "expect": "urgent" },
+    { "id": "O8b", "about": "A worker reports dizziness", "chips": ["dizzy"], "expect": "notify" }
+  ]
+}

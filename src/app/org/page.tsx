@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Flame, School, Camera, BadgeCheck, MapPin, X, Users, Megaphone, ShieldAlert, Play } from "lucide-react";
-import { PageHeader, Pill, Btn, Notice, Stagger, StaggerItem } from "@/components/kit";
+import { Flame, School, Camera, BadgeCheck, MapPin, X, Users, Megaphone, ShieldAlert, Play, ClipboardCheck, CalendarPlus } from "lucide-react";
+import { PageHeader, Pill, Btn, BtnLink, Notice, Stagger, StaggerItem } from "@/components/kit";
+import { INSPECTIONS } from "@/components/social";
 import { ReportTimeline, SitePhotoMock } from "@/components/reports";
 import { Panel, PanelTitle, StatCard, Board, BoardCard, BarRow, ShareBar, TipsCard, useToast, NEUTRAL_STEPS, type BoardColumn } from "@/components/dash";
 import { useDemo } from "@/lib/demo-store";
@@ -25,6 +26,7 @@ export default function OrgDashboardPage() {
   const hotspot = reports.hotspots.find((h) => h.id === selected)!;
   const resolved = state.resolvedHotspots.includes(selected);
   const linked = reports.reports.find((r) => r.location === hotspot.name);
+  const inspection = INSPECTIONS.find((i) => i.hotspot === selected);
 
   const isResolved = (h: Hotspot) => state.resolvedHotspots.includes(h.id);
   const columns: BoardColumn<Hotspot>[] = [
@@ -152,6 +154,23 @@ export default function OrgDashboardPage() {
                 )}
               </div>
             </div>
+            {inspection && (
+              <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-muted/60 p-4 ring-1 ring-inset ring-foreground/[0.07]">
+                <span className="flex items-center gap-2 text-sm font-medium"><ClipboardCheck className="size-4" /> Inspection · {inspection.by} · {inspection.when}</span>
+                <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                  <div><dt className="text-xs text-muted-foreground">Source</dt><dd>{inspection.source}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Severity</dt><dd>{inspection.severity} of 5 · about {inspection.areaM2} m²</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Sensitive sites</dt><dd>{inspection.sensitive}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Recommended action</dt><dd>{inspection.action}</dd></div>
+                </dl>
+                <p className="text-sm text-muted-foreground">{inspection.notes}</p>
+              </div>
+            )}
+            {!resolved && (
+              <BtnLink variant="outline" size="sm" className="mt-4" href={`/org/events?hotspot=${hotspot.id}`}>
+                <CalendarPlus /> Post an event about this hotspot
+              </BtnLink>
+            )}
           </Panel>
         </StaggerItem>
 

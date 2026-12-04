@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { Pause, Play, MapPin, Pill, Check, Flag } from "lucide-react";
-import { Section, SectionHeading, GlowCard, type GlowTone } from "@/components/site";
+import { Section, SectionHeading, TintCard, type GlowTone } from "@/components/site";
 import { DangerMeter } from "@/components/DangerMeter";
 import { TaskProgressBar, PointsBar } from "@/components/ProgressBars";
 import { computeEffectiveAqi } from "@/lib/risk";
@@ -214,7 +214,7 @@ export function HowItWorks() {
                     type="button"
                     onClick={() => pick(i)}
                     aria-current={on ? "step" : undefined}
-                    className={cn("flex w-full items-start gap-4 rounded-[1.5rem] p-5 text-left transition-colors", on ? "bg-card shadow-card" : "hover:bg-card/60")}
+                    className={cn("flex w-full items-start gap-4 rounded-[1.5rem] p-5 text-left transition-colors", on ? "bg-pale" : "hover:bg-pale/60")}
                   >
                     <span className={cn("mt-0.5", on ? "text-foreground" : "text-muted-foreground")}>
                       <Ring progress={progress} state={on ? "active" : i < active ? "done" : "idle"} />
@@ -243,7 +243,7 @@ export function HowItWorks() {
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
-            className="mt-6 ml-5 grid size-10.5 place-items-center rounded-full bg-card text-foreground shadow-card transition-transform hover:scale-105"
+            className="mt-6 ml-5 grid size-10.5 place-items-center rounded-full bg-pale text-foreground transition-transform hover:scale-105"
             aria-label={playing ? l("Pause the steps", "ধাপগুলো থামান") : l("Play the steps", "ধাপগুলো চালু করুন")}
           >
             {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
@@ -261,7 +261,7 @@ export function HowItWorks() {
               animate={{ opacity: i === active ? 1 : 0 }}
               transition={{ duration: 0.6, ease: "easeInOut" }}
             >
-              <GlowCard tone={s.tone} className="size-full rounded-[2.25rem]">{null}</GlowCard>
+              <TintCard tone={s.tone} className="size-full rounded-[2.25rem]">{null}</TintCard>
             </motion.div>
           ))}
           <div className="relative flex min-h-[34rem] items-center justify-center p-6 sm:p-10">

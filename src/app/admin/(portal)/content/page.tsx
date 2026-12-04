@@ -34,7 +34,7 @@ function AnswerEditor({ id, question, original }: { id: string; question: string
             <RotateCcw /> Restore original
           </Btn>
         )}
-        {saved && <span className="flex items-center gap-1 text-xs text-leaf"><CheckCircle2 className="size-3.5" /> The floating assistant now uses this answer.</span>}
+        {saved && <span className="flex items-center gap-1 text-xs text-foreground"><CheckCircle2 className="size-3.5" /> The floating assistant now uses this answer.</span>}
       </div>
     </div>
   );
@@ -72,7 +72,7 @@ function RulesEditor() {
               const changed = id in overrides[g.id];
               return (
                 <li key={id} className="flex items-center justify-between gap-3 px-3 py-1.5">
-                  <span className={changed ? "font-medium text-amber-700" : ""}>{item.label}</span>
+                  <span className={changed ? "font-semibold underline decoration-dotted underline-offset-2" : ""}>{item.label}</span>
                   <input
                     type="number"
                     step="0.05"

@@ -58,14 +58,20 @@ export function PageHeader({ title, subtitle, children, eyebrow }: {
   );
 }
 
+/** A hairline edge for light fills (owner, 4 Dec 2026, DESIGN.md #31) */
+export const HAIRLINE = "ring-1 ring-inset ring-foreground/[0.07]";
+
+// DESIGN.md #30: pills are grey; good, warning and danger show only as a small coloured dot.
+// #31: every filled pill has a hairline edge.
 const PILL_TONES = {
   default: "bg-muted text-foreground",
-  primary: "bg-secondary text-secondary-foreground",
-  leaf: "bg-leaf/15 text-leaf",
-  warn: "bg-amber-500/15 text-amber-700",
-  danger: "bg-red-500/15 text-red-700",
+  primary: "bg-muted text-foreground",
+  leaf: "bg-muted text-foreground",
+  warn: "bg-muted text-foreground",
+  danger: "bg-muted text-foreground",
   outline: "border border-dashed border-muted-foreground/40 text-muted-foreground",
 } as const;
+const PILL_DOT: Partial<Record<keyof typeof PILL_TONES, string>> = { leaf: "bg-leaf", warn: "bg-amber-500", danger: "bg-red-600" };
 
 export function Pill({ tone = "default", className, children }: {
   tone?: keyof typeof PILL_TONES;
@@ -73,7 +79,8 @@ export function Pill({ tone = "default", className, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium", PILL_TONES[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium", PILL_TONES[tone], tone !== "outline" && HAIRLINE, PILL_DOT[tone] && "gap-1.5", className)}>
+      {PILL_DOT[tone] && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", PILL_DOT[tone])} />}
       {children}
     </span>
   );
@@ -90,7 +97,7 @@ const BTN = {
   outline: "border border-foreground/20 bg-transparent hover:border-black hover:bg-black hover:text-[#ebf0f8]",
   ghost: "hover:bg-muted",
   danger: "bg-red-600 text-white hover:bg-red-700",
-  leaf: "bg-leaf text-white hover:bg-leaf/90",
+  leaf: "bg-ink text-ink-foreground hover:bg-black",
 } as const;
 
 export type BtnVariant = keyof typeof BTN;
@@ -173,13 +180,14 @@ export function Notice({ tone = "info", icon: Icon, children, className }: {
   className?: string;
 }) {
   const tones = {
-    info: "bg-secondary text-secondary-foreground",
-    warn: "bg-amber-500/10 text-amber-800",
-    danger: "bg-red-500/10 text-red-800",
-    leaf: "bg-leaf/10 text-foreground",
+    // DESIGN.md #30: neutral, except warnings and danger, which keep a very soft tint
+    info: "bg-muted text-foreground",
+    warn: "bg-amber-50 text-foreground [&>svg]:text-amber-600",
+    danger: "bg-red-50 text-foreground [&>svg]:text-red-600",
+    leaf: "bg-muted text-foreground",
   };
   return (
-    <div className={cn("flex items-start gap-3 rounded-xl p-3.5 text-sm", tones[tone], className)}>
+    <div className={cn("flex items-start gap-3 rounded-xl p-3.5 text-sm", tones[tone], HAIRLINE, className)}>
       {Icon && <Icon className="mt-0.5 size-4 shrink-0" />}
       <div>{children}</div>
     </div>

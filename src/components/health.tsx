@@ -79,9 +79,9 @@ export function ProfileAvatar({ name, className }: { name: string; className?: s
   return (
     <Link href="/dashboard/profile" title={title} aria-label={title} className={cn("relative rounded-full", className)}>
       <Ring value={c.percent} size={40} stroke={2.5}>
-        <span className="grid size-8 place-items-center rounded-full bg-linear-to-br from-primary to-teal-400 text-sm font-medium text-primary-foreground">{name[0]}</span>
+        <span className="grid size-8 place-items-center rounded-full bg-ink text-sm font-medium text-ink-foreground">{name[0]}</span>
       </Ring>
-      {c.importantMissing && <span aria-hidden className="absolute top-0 right-0 size-3 rounded-full bg-amber-500 ring-2 ring-background" />}
+      {c.importantMissing && <span aria-hidden className="absolute top-0 right-0 size-3 rounded-full bg-foreground ring-2 ring-background" />}
     </Link>
   );
 }
@@ -103,7 +103,7 @@ export function MissingInfoBanner({ className }: { className?: string }) {
           <span className="font-medium">{(B.fields as Record<string, string>)[next]}</span> <span className="text-muted-foreground">{B.minute}</span>
         </p>
       </div>
-      <button type="button" onClick={() => update((s) => askQuestion(s, next))} className="btn-ink h-10 shrink-0 self-start px-4 text-sm sm:self-auto">
+      <button type="button" onClick={() => update((s) => askQuestion(s, next))} className="btn-ink glaze h-10 shrink-0 self-start px-4 text-sm sm:self-auto">
         {B.add} <ArrowRight className="size-3.5" />
       </button>
     </div>
@@ -132,7 +132,7 @@ export function HealthProfileCard({ className }: { className?: string }) {
           const first = s.missing.find((id) => id !== "language");
           return (
             <li key={s.id} className="flex items-center gap-3 py-3">
-              <span aria-hidden className={cn("size-2 shrink-0 rounded-full", first ? "bg-amber-500" : "bg-transparent")} />
+              <span aria-hidden className={cn("size-2 shrink-0 rounded-full", first ? "bg-foreground" : "bg-transparent")} />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-medium">{(t.health.sections as Record<string, string>)[s.id]}</div>
                 <div className="text-xs text-muted-foreground">{fill(C.answered, { x: s.answered, y: s.total })}</div>
@@ -157,9 +157,10 @@ export function HealthProfileCard({ className }: { className?: string }) {
 // ---------- Step 4: health status, personal meter, suggestions, check-in ----------
 
 const STATUS_TONE: Record<Exclude<HealthStatusId, "urgent">, { pill: "leaf" | "warn" | "danger" | "default"; dot: string }> = {
-  stable: { pill: "leaf", dot: "bg-leaf" },
-  watch: { pill: "warn", dot: "bg-amber-500" },
-  flare: { pill: "danger", dot: "bg-red-500" },
+  // DESIGN.md #30: grey pills, the colour is only in the dot
+  stable: { pill: "default", dot: "bg-leaf" },
+  watch: { pill: "default", dot: "bg-amber-500" },
+  flare: { pill: "default", dot: "bg-red-600" },
   unknown: { pill: "default", dot: "bg-muted-foreground/60" },
 };
 
@@ -181,7 +182,7 @@ function UrgentCard({ className }: { className?: string }) {
   const { t } = useI18n();
   const M = t.health.home;
   return (
-    <Card className={cn("flex flex-col items-start gap-3 bg-red-50", className)}>
+    <Card className={cn("flex flex-col items-start gap-3", className)}>
       <CardTitle icon={Siren}>{M.urgentTitle}</CardTitle>
       <p className="text-sm">{M.urgentBody}</p>
       <Link href="/dashboard/emergency" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-700">
@@ -203,10 +204,8 @@ export interface MeterControls {
 
 type LevelId = MeterResult["level"]["id"];
 
-/** A soft wash of a level's colour over the white card (owner, 4 Dec 2026: DESIGN.md #29). Text stays dark. */
-const wash = (id: LevelId): React.CSSProperties => ({
-  backgroundImage: `linear-gradient(135deg, ${LEVEL_STYLE[id].hex}2e 0%, ${LEVEL_STYLE[id].hex}12 45%, transparent 75%)`,
-});
+/** A level's colour as a soft tint on white, for the best-time strip (DESIGN.md #30). Text on it stays black. */
+const tint = (id: LevelId) => `color-mix(in oklab, ${LEVEL_STYLE[id].hex} 24%, white)`;
 
 // ---------- "Today first" Home (owner, 4 Dec 2026: DESIGN.md #29) ----------
 
@@ -248,7 +247,7 @@ export function TodayCard({ aqi, meter, controls, className }: { aqi: number; me
   const confidence = fill(H.status.confidence, { level: H.status.levels[meter.confidence] });
 
   return (
-    <Card className={cn("overflow-hidden", className)} style={wash(meter.level.id)}>
+    <Card className={cn("overflow-hidden", className)}>
       <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
           <span className="eyebrow text-muted-foreground">{T.eyebrow}</span>
@@ -356,7 +355,6 @@ export function BestTimeStrip({ parts, window, className }: { parts: DayPart[]; 
       <p className="-mt-2 mb-4 text-xs text-muted-foreground">{B.sub}</p>
       <div role="group" aria-label={B.group} className="grid grid-cols-5 gap-1.5 sm:gap-2">
         {parts.map((p) => {
-          const s = LEVEL_STYLE[p.level];
           const isBest = p.id === best.id;
           const on = p.id === picked;
           return (
@@ -368,11 +366,11 @@ export function BestTimeStrip({ parts, window, className }: { parts: DayPart[]; 
               className="group flex min-w-0 flex-col items-stretch gap-1.5 rounded-2xl text-left outline-none"
             >
               <span
+                style={{ background: tint(p.level) }}
                 className={cn(
-                  "relative grid h-16 place-items-center rounded-xl px-1 text-center text-[11px] leading-tight font-semibold transition-all sm:h-20 sm:text-sm",
-                  s.bg,
-                  s.text,
-                  on ? "ring-2 ring-foreground ring-offset-2 ring-offset-card" : "group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-foreground",
+                  "relative grid h-16 place-items-center rounded-xl px-1 text-center text-[11px] leading-tight font-semibold text-foreground transition-all sm:h-20 sm:text-sm",
+                  isBest && "ring-2 ring-foreground",
+                  on ? "-translate-y-1 shadow-card-hover" : "group-hover:-translate-y-0.5 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-foreground",
                 )}
               >
                 {words[p.level]}
@@ -416,7 +414,7 @@ export function DoTodayCard({ suggestions, level, className }: { suggestions: Su
       <CardTitle icon={ShieldCheck} action={<span aria-hidden className={cn("size-3 rounded-full", LEVEL_STYLE[level].bg)} />}>{t.health.today.doToday}</CardTitle>
       <ul className="flex flex-col gap-2">
         {list.map((s) => (
-          <motion.li key={s.id} layout className="flex items-start gap-3 rounded-2xl bg-muted/60 p-3 text-sm">
+          <motion.li key={s.id} layout className="flex items-start gap-3 rounded-2xl bg-muted p-3 text-sm ring-1 ring-inset ring-foreground/[0.07]">
             <CheckCircle2 className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden />
             <span className="min-w-0 flex-1">
               {s.text[lang]} <span className="text-xs whitespace-nowrap text-muted-foreground">· {s.source.label[lang]}</span>
@@ -478,7 +476,7 @@ export function PlanTodayCard({ day, total, relieverDays, points, className }: {
       </div>
       <ul className="mt-4 flex flex-col gap-2 text-xs">
         <li className="flex items-start gap-2">
-          <Gift className="mt-0.5 size-3.5 shrink-0 text-leaf" aria-hidden /> {fill(P.points, { points })}
+          <Gift className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {fill(P.points, { points })}
         </li>
         <li className="flex items-start gap-2 text-muted-foreground">
           <NotebookPen className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {fill(P.reliever, { n: relieverDays })}
@@ -498,9 +496,9 @@ export function TomorrowCard({ level, low, high, why, window, className }: { lev
   const fill = useFill();
   const W = t.health.today.tomorrow;
   return (
-    <Card className={cn("flex flex-col gap-4 sm:flex-row sm:items-center", className)} style={wash(level)}>
-      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-card shadow-card">
-        <CloudSun className="size-5 text-primary" aria-hidden />
+    <Card className={cn("flex flex-col gap-4 sm:flex-row sm:items-center", className)}>
+      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-muted">
+        <CloudSun className="size-5 text-foreground" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-xs text-muted-foreground">{W.title}</p>
@@ -577,12 +575,12 @@ function CheckInBody() {
       ) : (
         <div className="grid grid-cols-3 gap-2">
           {[
-            // Solid tints (the same colours as on white), so the level wash behind them doesn't muddy them
-            { id: "usual" as const, icon: Smile, cls: "bg-[color-mix(in_oklab,var(--color-leaf)_10%,white)] text-leaf hover:ring-leaf" },
-            { id: "uncomfortable" as const, icon: Frown, cls: "bg-[color-mix(in_oklab,var(--color-amber-500)_10%,white)] text-amber-600 hover:ring-amber-500" },
-            { id: "severe" as const, icon: Siren, cls: "bg-[color-mix(in_oklab,var(--color-red-500)_10%,white)] text-red-600 hover:ring-red-600" },
+            // Grey with black icons (DESIGN.md #30); "Very hard" opens urgent help, so its icon is red
+            { id: "usual" as const, icon: Smile, cls: "bg-muted text-foreground hover:ring-foreground" },
+            { id: "uncomfortable" as const, icon: Frown, cls: "bg-muted text-foreground hover:ring-foreground" },
+            { id: "severe" as const, icon: Siren, cls: "bg-muted text-red-600 hover:ring-red-600" },
           ].map(({ id, icon: Icon, cls }) => (
-            <button key={id} type="button" onClick={() => quick(id)} className={cn("flex flex-col items-center gap-1.5 rounded-2xl p-3 text-xs font-medium ring-1 ring-transparent transition-all hover:-translate-y-0.5 sm:flex-row sm:justify-center sm:gap-2 sm:text-sm", cls)}>
+            <button key={id} type="button" onClick={() => quick(id)} className={cn("flex flex-col items-center gap-1.5 rounded-2xl p-3 text-xs font-medium ring-1 ring-foreground/[0.07] transition-all hover:-translate-y-0.5 sm:flex-row sm:justify-center sm:gap-2 sm:text-sm", cls)}>
               <Icon className="size-6" /> <span className="text-foreground">{K.choices[id]}</span>
             </button>
           ))}

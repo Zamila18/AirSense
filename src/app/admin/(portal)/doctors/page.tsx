@@ -75,7 +75,7 @@ export default function AdminDoctorsPage() {
                       type="button"
                       onClick={() => setParticipating(d.id, !on)}
                       aria-pressed={on}
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${on ? "border-leaf bg-leaf/10 text-leaf" : "text-muted-foreground"}`}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${on ? "border-foreground bg-ink text-ink-foreground" : "text-muted-foreground"}`}
                     >
                       <Gift className="size-3.5" /> {on ? "Participating" : "Not participating"}
                     </button>

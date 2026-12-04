@@ -142,8 +142,10 @@ function MiniBar({ d, index, reduce }: { d: Day; index: number; reduce: boolean 
   );
 }
 
-function DayCard({ d, index, selected, onSelect, reduce, controls }: {
+function DayCard({ d, index, selected, onSelect, reduce, controls, flat }: {
   d: Day;
+  /** On the white public site: no shadow at rest, like bevel.health's cards */
+  flat: boolean;
   index: number;
   selected: boolean;
   onSelect: () => void;
@@ -184,18 +186,23 @@ function DayCard({ d, index, selected, onSelect, reduce, controls }: {
       >
         <span
           className={cn(
-            "@container relative flex h-full flex-col overflow-hidden rounded-[1.25rem] p-4 shadow-card transition-shadow duration-300",
+            "@container relative flex h-full flex-col overflow-hidden rounded-[1.25rem] p-4 transition-shadow duration-300",
+            !flat && "shadow-card",
             today
               ? "theme-dark group-hover:shadow-[0_0_0_1px_rgb(255_255_255/0.14),0_22px_40px_-18px_rgb(31_32_37/0.6)]"
-              : "bg-card group-hover:shadow-card-hover",
+              : "group-hover:shadow-card-hover",
           )}
+          // Other days: one very light solid tint of the day's peak level (owner, 4 Dec 2026, DESIGN.md #22)
+          style={today ? undefined : { backgroundColor: `color-mix(in oklab, ${hex} 13%, white)` }}
         >
-          {/* A soft glow in the colour of the day's peak level, brighter on hover */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-75 transition-opacity duration-300 group-hover:opacity-100"
-            style={{ background: `radial-gradient(120% 70% at 50% 115%, ${hex}${today ? "4d" : "47"}, transparent 70%)` }}
-          />
+          {/* Today's dark card keeps a soft glow in the colour of its peak level, brighter on hover */}
+          {today && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-75 transition-opacity duration-300 group-hover:opacity-100"
+              style={{ background: `radial-gradient(120% 70% at 50% 115%, ${hex}4d, transparent 70%)` }}
+            />
+          )}
           <span className="relative flex items-start justify-between gap-2">
             <span>
               <span className="block font-medium">{today ? l("Today", "আজ") : dates.day(d.day)}</span>
@@ -281,7 +288,8 @@ function useScrollEdges(ref: React.RefObject<HTMLElement | null>) {
   return edges;
 }
 
-export function ForecastCards({ className }: { className?: string }) {
+/** `flat`: on the white public site, the cards, arrows and detail panel are flat (bg-pale, no shadow). */
+export function ForecastCards({ className, flat = false }: { className?: string; flat?: boolean }) {
   const l = useL();
   const n = useNum();
   const tx = useTx();
@@ -317,7 +325,7 @@ export function ForecastCards({ className }: { className?: string }) {
                     onClick={() => page(dir)}
                     disabled={dir < 0 ? edges.start : edges.end}
                     aria-label={dir < 0 ? l("Earlier days", "আগের দিনগুলো") : l("Later days", "পরের দিনগুলো")}
-                    className="grid size-8 place-items-center rounded-full bg-card text-foreground shadow-card transition-[opacity,box-shadow] hover:shadow-card-hover disabled:opacity-40 disabled:shadow-none"
+                    className={cn("grid size-8 place-items-center rounded-full text-foreground transition-[opacity,box-shadow] hover:shadow-card-hover disabled:opacity-40 disabled:shadow-none", flat ? "bg-pale" : "bg-card shadow-card")}
                   >
                     <Icon className="size-4" />
                   </button>
@@ -335,12 +343,12 @@ export function ForecastCards({ className }: { className?: string }) {
         className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-3 pb-4 scrollbar-none @min-[56rem]:mx-0 @min-[56rem]:grid @min-[56rem]:grid-cols-7 @min-[56rem]:overflow-visible @min-[56rem]:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {DAYS.map((day, i) => (
-          <DayCard key={day.id} d={day} index={i} reduce={reduce} controls={detailId} selected={day.id === selected} onSelect={() => setSelected(day.id)} />
+          <DayCard key={day.id} d={day} index={i} flat={flat} reduce={reduce} controls={detailId} selected={day.id === selected} onSelect={() => setSelected(day.id)} />
         ))}
       </ol>
 
       {/* The chosen day: why, and when to go out */}
-      <div id={detailId} aria-live="polite" className="rounded-[1.5rem] bg-card p-5 shadow-card sm:p-6">
+      <div id={detailId} aria-live="polite" className={cn("rounded-[1.5rem] p-5 sm:p-6", flat ? "bg-pale" : "bg-card shadow-card")}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={d.id}

@@ -40,7 +40,7 @@ function TaskRow({ task, paused }: { task: (typeof today.tasks)[number]; paused:
           {entry?.status === "done" ? (
             <CheckCircle2 className="size-6 shrink-0 text-primary" />
           ) : entry?.status === "missed" ? (
-            <XCircle className="size-6 shrink-0 text-amber-600" />
+            <XCircle className="size-6 shrink-0 text-muted-foreground" />
           ) : entry?.status === "question" ? (
             <HelpCircle className="size-6 shrink-0 text-primary" />
           ) : (
@@ -172,16 +172,16 @@ export default function PlanTodayPage() {
 
         <StaggerItem className="flex flex-col gap-5">
           <Card>
-            <CardTitle icon={Sparkles} action={<Pill tone="leaf"><Sparkles className="size-3" /> Suggested by AI</Pill>}>
+            <CardTitle icon={Sparkles} action={<Pill><Sparkles className="size-3" /> Suggested by AI</Pill>}>
               Optional activity
             </CardTitle>
             <div className="font-medium">{today.aiSuggestion.title}</div>
             <p className="mt-1 text-sm text-muted-foreground">{today.aiSuggestion.detail}</p>
             <div className="mt-3 flex flex-col gap-2 text-sm">
-              <span className="flex items-center gap-2"><Sun className="size-4 text-leaf" /> Outdoor: {today.aiSuggestion.outdoorWindow}</span>
-              <span className="flex items-center gap-2"><HomeIcon className="size-4 text-leaf" /> Indoor: {today.aiSuggestion.indoorAlternative}</span>
+              <span className="flex items-center gap-2"><Sun className="size-4 text-muted-foreground" /> Outdoor: {today.aiSuggestion.outdoorWindow}</span>
+              <span className="flex items-center gap-2"><HomeIcon className="size-4 text-muted-foreground" /> Indoor: {today.aiSuggestion.indoorAlternative}</span>
             </div>
-            <div className="mt-3"><Pill tone="leaf">+{today.aiSuggestion.points} points either way</Pill></div>
+            <div className="mt-3"><Pill>+{today.aiSuggestion.points} points either way</Pill></div>
             <p className="mt-3 text-xs text-muted-foreground">Pre-written sample suggestion. Outdoor activities only appear on cleaner-air slots.</p>
           </Card>
 

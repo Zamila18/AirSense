@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Flame, School, Camera, BadgeCheck, MapPin, X, Users, Megaphone, ShieldAlert, Play } from "lucide-react";
 import { PageHeader, Pill, Btn, Notice, Stagger, StaggerItem } from "@/components/kit";
 import { ReportTimeline, SitePhotoMock } from "@/components/reports";
-import { Panel, PanelTitle, StatCard, Board, BoardCard, BarRow, ShareBar, TipsCard, useToast, type BoardColumn } from "@/components/dash";
+import { Panel, PanelTitle, StatCard, Board, BoardCard, BarRow, ShareBar, TipsCard, useToast, NEUTRAL_STEPS, type BoardColumn } from "@/components/dash";
 import { useDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 import reports from "@/data/reports.json";
@@ -12,12 +12,9 @@ import accounts from "@/data/accounts.json";
 
 type Hotspot = (typeof reports.hotspots)[number];
 
-const PRIORITY = {
-  High: "bg-rose-500/12 text-rose-600",
-  Medium: "bg-amber-500/14 text-amber-700",
-  Low: "bg-muted text-muted-foreground",
-} as const;
-const CATEGORY_COLOR: Record<string, string> = { "Construction dust": "#f59e0b", "Vehicle smoke": "#3b82f6", "Waste burning": "#f43f5e" };
+// DESIGN.md #30: grey pills; the priority (a risk) shows as a small dot. Categories are grey steps.
+const PRIORITY_DOT = { High: "bg-red-600", Medium: "bg-amber-500", Low: "bg-muted-foreground/50" } as const;
+const CATEGORY_COLOR: Record<string, string> = { "Construction dust": NEUTRAL_STEPS[1], "Vehicle smoke": NEUTRAL_STEPS[0], "Waste burning": NEUTRAL_STEPS[2] };
 
 export default function OrgDashboardPage() {
   const { state, update } = useDemo();
@@ -31,9 +28,9 @@ export default function OrgDashboardPage() {
 
   const isResolved = (h: Hotspot) => state.resolvedHotspots.includes(h.id);
   const columns: BoardColumn<Hotspot>[] = [
-    { id: "new", label: "New", dot: "#f43f5e", items: reports.hotspots.filter((h) => !isResolved(h) && !started.includes(h.id)) },
-    { id: "started", label: "Clean-up started", dot: "#f59e0b", items: reports.hotspots.filter((h) => !isResolved(h) && started.includes(h.id)) },
-    { id: "resolved", label: "Resolved", dot: "var(--leaf)", items: reports.hotspots.filter(isResolved) },
+    { id: "new", label: "New", dot: NEUTRAL_STEPS[0], items: reports.hotspots.filter((h) => !isResolved(h) && !started.includes(h.id)) },
+    { id: "started", label: "Clean-up started", dot: NEUTRAL_STEPS[1], items: reports.hotspots.filter((h) => !isResolved(h) && started.includes(h.id)) },
+    { id: "resolved", label: "Resolved", dot: NEUTRAL_STEPS[2], items: reports.hotspots.filter(isResolved) },
   ];
 
   const totalReports = reports.hotspots.reduce((s, h) => s + h.reports, 0);
@@ -76,7 +73,8 @@ export default function OrgDashboardPage() {
                 <button type="button" onClick={() => { setSelected(h.id); setAfterPhoto(null); }} className="flex flex-col gap-2 text-left">
                   <span className="flex items-start justify-between gap-2">
                     <span className="text-sm leading-snug font-medium">{h.name}</span>
-                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium", col === "resolved" ? "bg-leaf/12 text-leaf" : PRIORITY[h.priority as keyof typeof PRIORITY])}>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">
+                      {col !== "resolved" && <span aria-hidden className={cn("size-1.5 rounded-full", PRIORITY_DOT[h.priority as keyof typeof PRIORITY_DOT])} />}
                       {col === "resolved" ? "Resolved" : h.priority}
                     </span>
                   </span>

@@ -12,7 +12,6 @@ import {
   Activity, ArrowRight, Backpack, ChevronLeft, Ellipsis, Footprints, GraduationCap, HandHeart, Landmark, Lock,
   MapPin, Megaphone, Newspaper, Smartphone, Sparkles, Stethoscope, Sun, Users, Wind, type LucideIcon,
 } from "lucide-react";
-import { GLOW } from "@/components/site";
 import { BreathingOrb, DoneTick, EASE, LanguagePicker, OptionButton, type ChoiceLayout } from "@/components/popup";
 import { useI18n, useL, useNum, type Lang } from "@/lib/i18n";
 import { DATA_BN } from "@/locales/data-bn";
@@ -269,13 +268,6 @@ export function Welcome({ open, onClose }: { open: boolean; onClose: () => void 
             exit={reduce ? { opacity: 0 } : { y: 32, opacity: 0, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 300, damping: 32 }}
           >
-            {/* A soft colour wash in the corner, like the homepage cards */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{ background: `radial-gradient(70% 45% at 100% 0%, rgb(${GLOW.blue} / 0.14), transparent 70%), radial-gradient(60% 40% at 0% 100%, rgb(${GLOW.green} / 0.12), transparent 70%)` }}
-            />
-
             {/* Top bar on the question screens: back, progress, skip */}
             {q && (
               <div className="relative flex items-center gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
@@ -475,7 +467,7 @@ function WelcomeScreen({ titleId, focusRef, lang, setLanguage, onStart, onSkip, 
       <LanguagePicker lang={lang} onChange={setLanguage} label={l("Language", "ভাষা")} layoutId="welcome-lang" className="mt-7" />
 
       <div className="mt-auto flex w-full max-w-sm flex-col items-center gap-3 pt-8 sm:mt-10 sm:pt-0">
-        <button type="button" onClick={onStart} className="btn-ink h-13 w-full text-base">
+        <button type="button" onClick={onStart} className="btn-ink glaze h-13 w-full text-base">
           {l("Get started", "শুরু করি")} <ArrowRight className="size-4" />
         </button>
         <button type="button" onClick={onSkip} className="rounded-full px-4 py-2 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground">
@@ -527,7 +519,7 @@ function DoneScreen({ titleId, focusRef, reduce, onFinish, area, areaLabel, chip
       )}
 
       <div className="mt-auto flex w-full max-w-sm flex-col items-center gap-3 pt-8 sm:mt-10 sm:pt-0">
-        <button type="button" onClick={onFinish} className="btn-ink h-13 w-full text-base">
+        <button type="button" onClick={onFinish} className="btn-ink glaze h-13 w-full text-base">
           {l("Go to the homepage", "হোমপেজে যান")} <ArrowRight className="size-4" />
         </button>
         {/* How long until it moves on by itself */}

@@ -102,7 +102,7 @@ export function BreathingOrb({ reduce }: { reduce: boolean }) {
         />
       ))}
       <motion.span
-        className="relative grid size-20 place-items-center rounded-full bg-linear-to-br from-teal-400 to-primary text-primary-foreground shadow-[0_18px_40px_-14px_rgb(13_148_136/0.7)]"
+        className="relative grid size-20 place-items-center rounded-full bg-ink text-ink-foreground shadow-[0_18px_40px_-14px_rgb(31_32_37/0.45)]"
         initial={reduce ? false : { scale: 0.6, opacity: 0 }}
         animate={reduce ? { scale: 1, opacity: 1 } : { scale: [1, 1.07, 1], opacity: 1 }}
         transition={reduce ? { duration: 0 } : { scale: { duration: 4, repeat: Infinity, ease: "easeInOut" }, opacity: { duration: 0.4 } }}
@@ -119,7 +119,7 @@ export function DoneTick({ reduce, className }: { reduce: boolean; className?: s
     <motion.div
       aria-hidden
       className={cn(
-        "grid size-24 place-items-center rounded-full bg-linear-to-br from-teal-400 to-primary text-primary-foreground shadow-[0_22px_50px_-16px_rgb(13_148_136/0.75)] [&>svg]:size-12",
+        "grid size-24 place-items-center rounded-full bg-ink text-ink-foreground shadow-[0_22px_50px_-16px_rgb(31_32_37/0.5)] [&>svg]:size-12",
         className,
       )}
       initial={reduce ? false : { scale: 0.4, opacity: 0 }}

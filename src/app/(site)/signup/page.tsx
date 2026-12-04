@@ -142,7 +142,7 @@ function SignupForm() {
 
           {/* Password field is for show: its value is never read or stored. */}
           <Field label="Password"><input type="password" className={inputClass} placeholder="••••••••" autoComplete="off" /></Field>
-          <Btn type="submit" size="lg"><UserPlus /> Create account</Btn>
+          <Btn type="submit" size="lg" className="glaze"><UserPlus /> Create account</Btn>
           <DemoAuthNote />
         </motion.form>
       </AnimatePresence>

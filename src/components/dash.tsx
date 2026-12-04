@@ -41,22 +41,26 @@ export function IconBadge({ icon: Icon, tone = "primary", className }: { icon: R
   );
 }
 
+// Owner, 4 Dec 2026 (DESIGN.md #30): icons and categories are black and grey; colour means risk only.
+// The tone names stay so pages don't change, but every tone is neutral.
 export type Tone = "primary" | "leaf" | "sky" | "violet" | "amber" | "rose";
 const TONE_BG: Record<Tone, string> = {
-  primary: "bg-primary/12 text-primary",
-  leaf: "bg-leaf/12 text-leaf",
-  sky: "bg-sky-500/12 text-sky-600",
-  violet: "bg-violet-500/12 text-violet-600",
-  amber: "bg-amber-500/14 text-amber-600",
-  rose: "bg-rose-500/12 text-rose-600",
+  primary: "bg-muted text-foreground",
+  leaf: "bg-muted text-foreground",
+  sky: "bg-muted text-foreground",
+  violet: "bg-muted text-foreground",
+  amber: "bg-muted text-foreground",
+  rose: "bg-muted text-foreground",
 };
+/** Four grey steps, darkest first, for categories in charts and boards. */
+export const NEUTRAL_STEPS = ["#1f2025", "#6b6d71", "#a4a7ad", "#d3d6db"] as const;
 export const TONE_HEX: Record<Tone, string> = {
-  primary: "var(--primary)",
-  leaf: "var(--leaf)",
-  sky: "#3b82f6",
-  violet: "#8b5cf6",
-  amber: "#f59e0b",
-  rose: "#f43f5e",
+  primary: NEUTRAL_STEPS[0],
+  leaf: NEUTRAL_STEPS[1],
+  sky: NEUTRAL_STEPS[1],
+  violet: NEUTRAL_STEPS[2],
+  amber: NEUTRAL_STEPS[2],
+  rose: NEUTRAL_STEPS[0],
 };
 
 /* ---------- Numbers ---------- */
@@ -118,15 +122,9 @@ export function StatCard({ label, icon, tone = "primary", value, decimals, prefi
           <CountUp value={value} decimals={decimals} prefix={prefix} suffix={suffix} />
         </div>
         {foot && (
-          <div
-            className={cn(
-              "text-xs",
-              footTone === "muted" && "text-muted-foreground",
-              footTone === "good" && "text-leaf",
-              footTone === "warn" && "text-amber-600",
-              footTone === "bad" && "text-rose-600",
-            )}
-          >
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {/* Warnings show as a small dot beside grey text (DESIGN.md #30) */}
+            {(footTone === "warn" || footTone === "bad") && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", footTone === "warn" ? "bg-amber-500" : "bg-red-600")} />}
             {foot}
           </div>
         )}
@@ -195,8 +193,9 @@ export function DeltaChip({ children, tone = "good" }: { children: React.ReactNo
     <span
       className={cn(
         "rounded-full px-1.5 py-0.5 text-[10px] font-medium",
-        tone === "good" && "bg-leaf/12 text-leaf",
-        tone === "bad" && "bg-rose-500/12 text-rose-600",
+        // The arrow carries good or bad; the chip itself stays grey (DESIGN.md #30)
+        tone === "good" && "bg-muted text-foreground",
+        tone === "bad" && "bg-muted text-foreground",
         tone === "muted" && "bg-muted text-muted-foreground",
       )}
     >
@@ -409,7 +408,7 @@ export function TipsCard({ title, tips, action }: { title?: string; tips: React.
   const { lang } = useI18n();
   const bn = lang === "bn";
   return (
-    <Panel className="bg-linear-to-br from-secondary/70 via-card to-card">
+    <Panel>
       <PanelTitle sub={bn ? "এই পাতার নমুনা তথ্য থেকে লেখা। AI নয়।" : "Written from the sample data on this page. Not AI."}>{title ?? (bn ? "নমুনা তথ্য থেকে টিপস" : "Sample insights")}</PanelTitle>
       <ol className="flex flex-col gap-2">
         {tips.map((t, i) => (
@@ -455,7 +454,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               transition={{ type: "spring", stiffness: 420, damping: 32 }}
               className="frost-dark flex items-center gap-3 rounded-2xl px-4 py-3 text-sm"
             >
-              <CheckCircle2 className="size-5 text-emerald-400" />
+              <CheckCircle2 className="size-5 text-white" />
               <span className="font-medium">{toast.msg}</span>
               {toast.detail && <span className="text-white/60">{toast.detail}</span>}
             </motion.div>

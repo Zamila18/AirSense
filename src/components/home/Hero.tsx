@@ -3,7 +3,8 @@
 // Homepage hero, with bevel.health's hero animation (owner, 3 Dec 2026): an 18.5-second loop
 // in three chapters. In each one, three cards fly in from the left and disappear into the
 // phone, three results fly out to the right, and the phone's screen slides to the next view.
-// Timings and paths follow Bevel's own timeline; a CSS "tunnel" of light runs behind it all.
+// Timings and paths follow Bevel's own timeline. Behind it all runs the air-flow tunnel and the
+// clouds (AirTunnel.tsx, redrawn after Bevel's hero on 4 Dec 2026).
 // Every number is sample data, computed with the same rules as the app.
 import { useRef } from "react";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import {
   NotebookPen, Radio, Send, ShieldCheck, Stethoscope, Users,
 } from "lucide-react";
 import { HeroPanel, PhoneMockup } from "@/components/site";
+import { AirTunnel, Clouds } from "@/components/home/AirTunnel";
 import { LevelPill } from "@/components/DangerMeter";
 import { computeEffectiveAqi, type LevelId } from "@/lib/risk";
 import { LEVEL_BN } from "@/lib/levels";
@@ -137,45 +139,6 @@ function Lane({ lane, t }: { lane: "in" | "out"; t: MotionValue<number> }) {
   return (
     <div className="relative h-full w-[45%] overflow-hidden" style={{ maskImage: mask, WebkitMaskImage: mask }}>
       {FLIGHTS.filter((f) => f.lane === lane).map((f) => <Flying key={`${f.at}-${f.label}`} flight={f} t={t} />)}
-    </div>
-  );
-}
-
-/** Bevel's tunnel video, redrawn in CSS: a pastel horizon with light streaks rushing outward. */
-const STREAKS = [
-  { dir: -1, y: "-9vh", dur: 2.8, delay: 0, c: "rgb(255 255 255 / 0.95)" },
-  { dir: 1, y: "-7vh", dur: 3.2, delay: 0.4, c: "rgb(255 255 255 / 0.95)" },
-  { dir: -1, y: "5vh", dur: 3.6, delay: 0.9, c: "rgb(120 214 226 / 0.9)" },
-  { dir: 1, y: "8vh", dur: 2.9, delay: 1.3, c: "rgb(120 214 226 / 0.9)" },
-  { dir: -1, y: "-3vh", dur: 3.1, delay: 1.7, c: "rgb(255 180 205 / 0.9)" },
-  { dir: 1, y: "2vh", dur: 3.4, delay: 2.1, c: "rgb(255 180 205 / 0.9)" },
-  { dir: -1, y: "11vh", dur: 3.9, delay: 0.6, c: "rgb(150 232 196 / 0.9)" },
-  { dir: 1, y: "-12vh", dur: 3.7, delay: 1.1, c: "rgb(255 255 255 / 0.9)" },
-  { dir: -1, y: "-14vh", dur: 4.1, delay: 2.4, c: "rgb(255 255 255 / 0.85)" },
-  { dir: 1, y: "13vh", dur: 4, delay: 2.8, c: "rgb(150 232 196 / 0.9)" },
-  { dir: -1, y: "1vh", dur: 2.6, delay: 3.1, c: "rgb(255 255 255 / 0.95)" },
-  { dir: 1, y: "-2vh", dur: 2.7, delay: 3.4, c: "rgb(120 214 226 / 0.9)" },
-];
-const BAND =
-  "linear-gradient(180deg, transparent 0%, rgb(255 190 210 / 0.55) 30%, rgb(140 212 236 / 0.62) 50%, rgb(160 236 206 / 0.55) 66%, rgb(255 236 200 / 0.3) 80%, transparent 100%)";
-const EDGE_FADE = "linear-gradient(90deg, transparent, #000 10% 90%, transparent)";
-
-function Tunnel() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[34%] h-[70%] -translate-y-1/2" style={{ maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE }}>
-      {/* Bow-tie glow: narrow at the centre, flaring out to both edges (blurred after clipping) */}
-      <div className="absolute inset-0" style={{ filter: "blur(26px)" }}>
-        <div className="absolute inset-0" style={{ background: BAND, clipPath: "polygon(0 4%, 50% 40%, 100% 4%, 100% 96%, 50% 60%, 0 96%)" }} />
-      </div>
-      {/* The bright horizon line */}
-      <div className="absolute inset-x-[6%] top-1/2 h-px -translate-y-1/2 bg-white/90 blur-[1px]" />
-      {STREAKS.map((s, i) => (
-        <span
-          key={i}
-          className="tunnel-streak"
-          style={{ "--dir": s.dir, "--y": s.y, "--dur": `${s.dur}s`, "--delay": `${s.delay}s`, "--c": s.c } as React.CSSProperties}
-        />
-      ))}
     </div>
   );
 }
@@ -328,6 +291,7 @@ export function Hero() {
   return (
     // -mt-20 slides the panel up under the floating navbar, leaving Bevel's 0.5rem gap at the top.
     <HeroPanel className="-mt-20 flex min-h-[calc(100svh-1rem)] flex-col items-center pt-32 text-center sm:pt-36">
+      <Clouds />
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -335,7 +299,7 @@ export function Hero() {
         className="container-wide relative z-10 flex flex-col items-center gap-6"
       >
         <span className="frost inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium shadow-card">
-          <span className="size-2 rounded-full bg-leaf" /> {l("Personal air-health for Dhaka", "ঢাকার বাতাস, আপনার শরীরের মাপে")}
+          <span className="size-2 rounded-full bg-foreground" /> {l("Personal air-health for Dhaka", "ঢাকার বাতাস, আপনার শরীরের মাপে")}
         </span>
         <h1 className="text-display max-w-4xl text-balance">
           {l("Same air. Different risk.", "বাতাস একই, ঝুঁকি আলাদা।")} <span className="text-primary">{l("Know yours.", "জেনে নিন আপনারটা।")}</span>
@@ -347,33 +311,32 @@ export function Hero() {
           )}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link href="#live" className="btn-ink">{l("See today's air", "আজকের বাতাস দেখুন")} <ArrowRight className="size-4" /></Link>
+          <Link href="#live" className="btn-ink glaze">{l("See today's air", "আজকের বাতাস দেখুন")} <ArrowRight className="size-4" /></Link>
           <Link href="/signup" className="btn-outline">{l("Create free account", "ফ্রি অ্যাকাউন্ট খুলুন")}</Link>
         </div>
         <p className="text-sm text-muted-foreground">{l("Health information, not a diagnosis.", "এটা স্বাস্থ্যবিষয়ক তথ্য, রোগ নির্ণয় নয়।")}</p>
       </motion.div>
 
-      {/* Stage: tunnel behind, card lanes on both sides, the phone in front; fades into the panel */}
-      <div
-        ref={stage}
-        className="relative mt-6 w-full overflow-hidden"
-        style={{ height: "clamp(34rem, 52vw, 46rem)", maskImage: STAGE_FADE, WebkitMaskImage: STAGE_FADE }}
-      >
-        <Tunnel />
-        <div aria-hidden className="absolute inset-x-0 top-[11%] mx-auto hidden h-[46%] max-w-6xl justify-between px-4 md:flex">
-          <Lane lane="in" t={t} />
-          <Lane lane="out" t={t} />
+      {/* Stage: the air-flow tunnel behind (taller than the stage, like Bevel's, so it may flare up
+          beside the buttons), then card lanes on both sides and the phone in front, which fade into the panel */}
+      <div ref={stage} className="relative mt-6 w-full" style={{ height: "clamp(34rem, 52vw, 46rem)" }}>
+        <AirTunnel className="absolute inset-x-0 top-[34%] h-[110%] -translate-y-1/2" />
+        <div className="absolute inset-0 overflow-hidden" style={{ maskImage: STAGE_FADE, WebkitMaskImage: STAGE_FADE }}>
+          <div aria-hidden className="absolute inset-x-0 top-[11%] mx-auto hidden h-[46%] max-w-6xl justify-between px-4 md:flex">
+            <Lane lane="in" t={t} />
+            <Lane lane="out" t={t} />
+          </div>
+          <motion.div
+            className="relative z-10 pt-14"
+            initial={{ opacity: 0, y: "10%" }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.2, ease: EASE }}
+          >
+            <PhoneMockup className="w-[min(23rem,78vw)]">
+              <PhoneScreens t={t} />
+            </PhoneMockup>
+          </motion.div>
         </div>
-        <motion.div
-          className="relative z-10 pt-14"
-          initial={{ opacity: 0, y: "10%" }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.2, ease: EASE }}
-        >
-          <PhoneMockup className="w-[min(23rem,78vw)]">
-            <PhoneScreens t={t} />
-          </PhoneMockup>
-        </motion.div>
       </div>
     </HeroPanel>
   );

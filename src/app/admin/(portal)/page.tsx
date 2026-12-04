@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Users, Stethoscope, Building2, Megaphone, ArrowRight, ShieldAlert, Activity, Gift } from "lucide-react";
 import { PageHeader, Stagger, StaggerItem } from "@/components/kit";
-import { Panel, PanelTitle, StatCard, Legend, BarRow, ShareBar, Ring, TipsCard, Initials } from "@/components/dash";
+import { Panel, PanelTitle, StatCard, Legend, BarRow, ShareBar, Ring, TipsCard, Initials, NEUTRAL_STEPS } from "@/components/dash";
 import { TrendChart } from "@/components/charts";
 import { useDemo, ROLE_LABEL } from "@/lib/demo-store";
 import { allAccounts, doctorStatus } from "@/lib/accounts";
@@ -40,9 +40,9 @@ export default function AdminOverviewPage() {
 
         {pending > 0 && (
           <StaggerItem className="col-span-full">
-            <Link href="/admin/doctors" className="group flex items-center justify-between gap-3 rounded-[1.4rem] bg-amber-50 p-4 text-sm text-amber-900 shadow-card">
+            <Link href="/admin/doctors" className="group flex items-center justify-between gap-3 rounded-[1.4rem] bg-card p-4 text-sm text-foreground shadow-card">
               <span className="flex items-center gap-2.5 font-medium">
-                <span className="grid size-8 place-items-center rounded-full bg-amber-500/20"><ShieldAlert className="size-4" /></span>
+                <span className="grid size-8 place-items-center rounded-full bg-muted"><ShieldAlert className="size-4" /></span>
                 {pending} doctor{pending > 1 ? "s are" : " is"} waiting for BMDC verification
               </span>
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -66,23 +66,23 @@ export default function AdminOverviewPage() {
             <ShareBar
               parts={[
                 { label: "Users", value: users, color: "var(--primary)" },
-                { label: "Doctors", value: doctors.length, color: "#3b82f6" },
-                { label: "Organizations", value: orgs, color: "#f59e0b" },
+                { label: "Doctors", value: doctors.length, color: NEUTRAL_STEPS[1] },
+                { label: "Organizations", value: orgs, color: NEUTRAL_STEPS[2] },
               ]}
             />
           </Panel>
           <Panel className="flex-1">
             <PanelTitle action={<Link href="/admin/doctors" className="text-xs font-medium text-primary">Review</Link>}>Doctor verification</PanelTitle>
             <div className="flex items-center gap-5">
-              <Ring value={verified} max={Math.max(1, doctors.length)} size={104} stroke={9} color="#3b82f6">
+              <Ring value={verified} max={Math.max(1, doctors.length)} size={104} stroke={9}>
                 <div>
                   <div className="text-xl tracking-tight tabular-nums">{verified}/{doctors.length}</div>
                   <div className="text-[10px] text-muted-foreground">verified</div>
                 </div>
               </Ring>
               <div className="flex flex-col gap-2 text-xs">
-                <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-[#3b82f6]" /> Verified <b className="tabular-nums">{verified}</b></span>
-                <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-amber-500" /> Pending <b className="tabular-nums">{pending}</b></span>
+                <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-foreground" /> Verified <b className="tabular-nums">{verified}</b></span>
+                <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-muted-foreground" /> Pending <b className="tabular-nums">{pending}</b></span>
                 <span className="flex items-center gap-2"><span className="size-2 rounded-full bg-muted-foreground/40" /> Rejected <b className="tabular-nums">{doctors.length - verified - pending}</b></span>
               </div>
             </div>
@@ -94,7 +94,7 @@ export default function AdminOverviewPage() {
             <PanelTitle sub="Citizen reports this month">Reports by area</PanelTitle>
             <div className="flex flex-col gap-3.5">
               {areas.map((a, i) => (
-                <BarRow key={a.area} label={a.area} value={a.reports} max={maxArea} color={i === 0 ? "#f43f5e" : "color-mix(in oklch, #f43f5e 45%, transparent)"} delay={i * 0.06} />
+                <BarRow key={a.area} label={a.area} value={a.reports} max={maxArea} color={i === 0 ? NEUTRAL_STEPS[0] : NEUTRAL_STEPS[2]} delay={i * 0.06} />
               ))}
             </div>
           </Panel>

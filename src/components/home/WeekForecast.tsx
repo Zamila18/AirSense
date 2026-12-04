@@ -12,7 +12,7 @@ export function WeekForecast() {
   return (
     <Section id="forecast" flush>
       <SectionHeading eyebrow={l("Forecast", "পূর্বাভাস")} title={l("The week ahead", "এ সপ্তাহের বাতাস")} sub={summary} />
-      <ForecastCards />
+      <ForecastCards flat />
     </Section>
   );
 }

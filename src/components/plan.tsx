@@ -37,9 +37,10 @@ export function PlanHeader({ subtitle }: { subtitle?: string }) {
   );
 }
 
+// DESIGN.md #30: black and grey days; "uncomfortable" adds a small amber dot
 const STATUS_STYLE: Record<DayStatus, string> = {
-  usual: "bg-leaf/80 text-white",
-  uncomfortable: "bg-amber-400 text-amber-950",
+  usual: "bg-foreground text-background",
+  uncomfortable: "bg-[#d3d6db] text-foreground",
   unknown: "border-2 border-dashed border-muted-foreground/50 bg-transparent text-muted-foreground",
 };
 
@@ -75,6 +76,7 @@ export function DayGrid({ checkpoints = [10, 20], doctorDay = 30, today }: { che
             >
               {day}
               {status === "unknown" && <span className="text-[9px] font-medium">unknown</span>}
+              {status === "uncomfortable" && <span aria-hidden className="absolute bottom-1.5 size-1.5 rounded-full bg-amber-500" />}
               {(cp || dr) && (
                 <span className="absolute -top-2 -right-1.5 inline-flex items-center gap-0.5 rounded-full bg-primary px-1.5 py-0.5 text-[9px] font-bold text-primary-foreground">
                   {dr ? <Stethoscope className="size-2.5" /> : <Flag className="size-2.5" />}
@@ -88,7 +90,10 @@ export function DayGrid({ checkpoints = [10, 20], doctorDay = 30, today }: { che
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
         {(Object.keys(STATUS_LABEL) as DayStatus[]).map((s) => (
           <span key={s} className="flex items-center gap-1.5">
-            <span className={cn("size-3.5 rounded", STATUS_STYLE[s])} /> {STATUS_LABEL[s]}
+            <span className={cn("relative grid size-3.5 place-items-center rounded", STATUS_STYLE[s])}>
+              {s === "uncomfortable" && <span aria-hidden className="size-1 rounded-full bg-amber-500" />}
+            </span>{" "}
+            {STATUS_LABEL[s]}
           </span>
         ))}
         <span className="flex items-center gap-1.5"><Flag className="size-3.5 text-primary" /> CP = checkpoint</span>

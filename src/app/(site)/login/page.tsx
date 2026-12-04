@@ -44,7 +44,7 @@ function LoginForm() {
         <Field label="Password">
           <input className={inputClass} type="password" placeholder="••••••••" autoComplete="off" />
         </Field>
-        <Btn type="submit" size="lg"><LogIn /> Log in</Btn>
+        <Btn type="submit" size="lg" className="glaze"><LogIn /> Log in</Btn>
         <Btn variant="outline" onClick={() => { setContact(DEMO_CONTACT[role]); signIn(true); }}>
           Use the demo {role === "user" ? "user" : role === "doctor" ? "doctor" : "organization"} account
         </Btn>

@@ -71,7 +71,7 @@ function ReviewCard({ r }: { r: Review }) {
   // Avatar initials stay in Latin letters in both languages (a decorative mark, hidden from screen readers)
   const initials = r.name.replace("Dr. ", "").split(" ").map((p) => p[0]).join("");
   return (
-    <li className="flex w-[min(24rem,80vw)] shrink-0 flex-col gap-5 rounded-[2rem] bg-card p-8 shadow-card">
+    <li className="flex w-[min(24rem,80vw)] shrink-0 flex-col gap-5 rounded-[2rem] bg-pale p-8">
       <div className="flex items-center gap-0.5 text-[#f5a524]" aria-label={l("5 out of 5", `${n(5)}-এ ${n(5)}`)}>
         {Array.from({ length: 5 }, (_, i) => <Star key={i} className="size-4 fill-current" aria-hidden />)}
       </div>
@@ -88,7 +88,7 @@ function ReviewCard({ r }: { r: Review }) {
           <span className="block font-semibold">{l(r.name, r.bn.name)}</span>
           <span className="block text-sm text-muted-foreground">{l(r.role, r.bn.role)}</span>
         </span>
-        <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">{l("Fictional", "কাল্পনিক")}</span>
+        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-muted-foreground">{l("Fictional", "কাল্পনিক")}</span>
       </div>
     </li>
   );

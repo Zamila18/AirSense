@@ -217,7 +217,7 @@ function RafiqDetail() {
       </StaggerItem>
       <StaggerItem>
         <Card className="flex h-full flex-col items-center justify-center gap-2 text-center">
-          <Hourglass className="size-8 text-amber-600" />
+          <Hourglass className="size-8 text-muted-foreground" />
           <div className="text-lg font-semibold">Review pending</div>
           <p className="text-sm text-muted-foreground">Missing: {rafiq.dayThirty.missing.join(", ").toLowerCase()}. No new meter level is shown to Rafiq.</p>
         </Card>

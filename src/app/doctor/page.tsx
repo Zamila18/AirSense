@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Users, Flag, MessageCircleQuestion, AlertTriangle, Hourglass, FilePlus2, Video, BadgeCheck, ChevronRight, CalendarClock } from "lucide-react";
 import { PageHeader, Pill, Stagger, StaggerItem } from "@/components/kit";
-import { Panel, PanelTitle, StatCard, Legend, DeltaChip, TipsCard, Board, BoardCard, Initials, type BoardColumn } from "@/components/dash";
+import { Panel, PanelTitle, StatCard, Legend, DeltaChip, TipsCard, Board, BoardCard, Initials, NEUTRAL_STEPS, type BoardColumn } from "@/components/dash";
 import { AqiFlowCharts, AQI_SERIES, FLOW_SERIES } from "@/components/charts";
 import { useDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
@@ -17,10 +17,11 @@ const TODAY = aqiData.today.planDay;
 type Flag = { icon: React.ComponentType<{ className?: string }>; label: string; tone: "primary" | "leaf" | "warn" };
 type PatientCard = { id: string; name: string; sub: string; plan: string; href?: string; flags: Flag[] };
 
+// Grey flags (DESIGN.md #30)
 const FLAG_TONE = {
-  primary: "bg-primary/10 text-primary",
-  leaf: "bg-leaf/12 text-leaf",
-  warn: "bg-amber-500/14 text-amber-700",
+  primary: "bg-muted text-foreground",
+  leaf: "bg-muted text-foreground",
+  warn: "bg-muted text-foreground",
 };
 
 export default function DoctorDashboardPage() {
@@ -55,10 +56,11 @@ export default function DoctorDashboardPage() {
     : null;
 
   const columns: BoardColumn<PatientCard>[] = [
-    { id: "new", label: "New plan", dot: "var(--leaf)", items: started ? [started] : [] },
-    { id: "checkpoint", label: "Checkpoint due", dot: "var(--primary)", items: state.checkpoint ? [] : [nadiaCard] },
-    { id: "onplan", label: "On plan", dot: "#3b82f6", items: state.checkpoint ? [nadiaCard] : [] },
-    { id: "review", label: "Day-30 review", dot: "#f59e0b", items: [rafiqCard] },
+    // Grey steps, not colours (DESIGN.md #30); each column is named beside its dot
+    { id: "new", label: "New plan", dot: NEUTRAL_STEPS[2], items: started ? [started] : [] },
+    { id: "checkpoint", label: "Checkpoint due", dot: NEUTRAL_STEPS[0], items: state.checkpoint ? [] : [nadiaCard] },
+    { id: "onplan", label: "On plan", dot: NEUTRAL_STEPS[1], items: state.checkpoint ? [nadiaCard] : [] },
+    { id: "review", label: "Day-30 review", dot: NEUTRAL_STEPS[3], items: [rafiqCard] },
   ];
 
   const soFar = daily.days.filter((d) => d.day <= TODAY);
@@ -72,7 +74,7 @@ export default function DoctorDashboardPage() {
     <>
       <PageHeader eyebrow="Thursday 3 December" title="Good morning, Dr. Farhana" subtitle="Decisions you make here update the patient's app.">
         <Pill tone="outline">Demo doctor · all patients fictional</Pill>
-        <Link href="/doctor/new" className="inline-flex h-9 items-center gap-2 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90">
+        <Link href="/doctor/new" className="glaze inline-flex h-9 items-center gap-2 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90">
           <FilePlus2 className="size-3.5" /> New plan
         </Link>
       </PageHeader>

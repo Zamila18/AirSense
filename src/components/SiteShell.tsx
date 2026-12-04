@@ -146,7 +146,7 @@ function WhoItsFor({ active, go }: { active: string | null; go: Go }) {
                 </Link>
               ))}
               <Link href="/signup?as=user" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl p-3 transition-colors hover:bg-muted">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-leaf/15 text-leaf"><User className="size-5" /></span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-foreground"><User className="size-5" /></span>
                 <span className="leading-tight">
                   <span className="block text-sm font-semibold">{l("People & families", "ব্যক্তি ও পরিবার")}</span>
                   <span className="text-xs text-muted-foreground">{l("Your personal Danger Meter and plan", "আপনার নিজের ঝুঁকি মিটার আর প্ল্যান")}</span>
@@ -166,7 +166,7 @@ function CtaPill({ onNavigate, className }: { onNavigate?: () => void; className
   const href = state.session ? ROLE_HOME[state.session.role] : "/signup";
   const label = state.session ? t.site.dashboard : t.site.signup;
   return (
-    <Link href={href} onClick={onNavigate} className={cn("btn-ink h-11 px-5 text-[15px]", className)}>
+    <Link href={href} onClick={onNavigate} className={cn("btn-ink glaze h-11 px-5 text-[15px]", className)}>
       {label}
     </Link>
   );
@@ -205,7 +205,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       {/* While the welcome is open, the page behind it can't be reached by keyboard or screen reader */}
-      <div className="flex min-h-dvh flex-col" inert={welcome}>
+      <div className="theme-site flex min-h-dvh flex-col" inert={welcome}>
         <header className="fixed inset-x-0 top-0 z-1000 px-3 pt-3 sm:px-5 sm:pt-4">
           <div className="mx-auto flex max-w-[90rem] items-center justify-between gap-3">
             {/* Left: logo (gains a frosted backing once the page scrolls under it).

@@ -50,7 +50,7 @@ export default function PlanActivitiesPage() {
 
         <StaggerItem className="lg:col-span-2">
           <Card>
-            <CardTitle icon={Sparkles} action={<Pill tone="leaf"><Sparkles className="size-3" /> Suggested by AI</Pill>}>
+            <CardTitle icon={Sparkles} action={<Pill><Sparkles className="size-3" /> Suggested by AI</Pill>}>
               Your activities this month
             </CardTitle>
             <ul className="flex flex-col gap-3">
@@ -59,7 +59,7 @@ export default function PlanActivitiesPage() {
                 const days = "days" in a && a.days ? a.days.join(", ") : String(a.day);
                 return (
                   <li key={a.id} className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-start">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-leaf/15 text-leaf">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-foreground">
                       <Icon className="size-5" />
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -79,7 +79,7 @@ export default function PlanActivitiesPage() {
                         <span className="text-sm text-muted-foreground">Indoor alternative (same points): {a.indoorAlternative}</span>
                       )}
                     </div>
-                    <span className="shrink-0 text-lg font-semibold text-leaf tabular-nums">+{a.count * a.pointsEach}</span>
+                    <span className="shrink-0 text-lg font-semibold text-foreground tabular-nums">+{a.count * a.pointsEach}</span>
                   </li>
                 );
               })}

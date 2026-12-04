@@ -33,9 +33,10 @@ export default function DiaryPage() {
   };
 
   const options = [
-    { id: "usual" as const, label: "Breathing as usual", icon: Smile, cls: "bg-leaf/10 text-leaf border-leaf" },
-    { id: "uncomfortable" as const, label: "Uncomfortable", icon: Frown, cls: "bg-amber-500/10 text-amber-600 border-amber-500" },
-    { id: "severe" as const, label: "Very hard to breathe", icon: Siren, cls: "bg-red-500/10 text-red-600 border-red-600" },
+    // Grey with black icons, as on Home (DESIGN.md #30); "Very hard" opens urgent help, so its icon is red
+    { id: "usual" as const, label: "Breathing as usual", icon: Smile, cls: "bg-muted text-foreground border-foreground" },
+    { id: "uncomfortable" as const, label: "Uncomfortable", icon: Frown, cls: "bg-muted text-foreground border-foreground" },
+    { id: "severe" as const, label: "Very hard to breathe", icon: Siren, cls: "bg-muted text-red-600 border-red-600" },
   ];
 
   return (
@@ -59,7 +60,7 @@ export default function DiaryPage() {
                       type="button"
                       aria-pressed={choice === id}
                       onClick={() => pick(id)}
-                      className={`flex flex-col items-center gap-2 rounded-2xl border-2 p-4 text-sm font-medium transition-colors ${choice === id ? cls : "border-transparent bg-muted"}`}
+                      className={`flex flex-col items-center gap-2 rounded-2xl border-2 p-4 text-sm font-medium transition-colors ${choice === id ? cls : "border-transparent bg-muted ring-1 ring-foreground/[0.07]"}`}
                     >
                       <Icon className="size-7" /> <span className="text-foreground">{label}</span>
                     </button>
@@ -83,7 +84,7 @@ export default function DiaryPage() {
                 <Field label="Note (optional)">
                   <textarea className={inputClass} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
                 </Field>
-                <Btn size="lg" disabled={!choice} onClick={() => { update((s) => ({ ...s, checkInToday: choice as "usual" | "uncomfortable" })); setSaved(true); }}>
+                <Btn size="lg" className="glaze" disabled={!choice} onClick={() => { update((s) => ({ ...s, checkInToday: choice as "usual" | "uncomfortable" })); setSaved(true); }}>
                   Save check-in
                 </Btn>
               </div>

@@ -23,7 +23,7 @@ export function ClosingCta() {
           <span className="frost rounded-full px-3 py-1.5 shadow-card">{l("SDG 11.6 · City air quality", "এসডিজি ১১.৬ · শহরের বাতাসের মান")}</span>
         </div>
         <div className="mt-2 flex flex-wrap justify-center gap-3">
-          <Link href="/signup" className="btn-ink">{l("Create free account", "ফ্রি অ্যাকাউন্ট খুলুন")} <ArrowRight className="size-4" /></Link>
+          <Link href="/signup" className="btn-ink glaze">{l("Create free account", "ফ্রি অ্যাকাউন্ট খুলুন")} <ArrowRight className="size-4" /></Link>
           <Link href="/emergency" className="btn-ink border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700 hover:text-white">
             <Siren className="size-4" /> {l("Need urgent help?", "জরুরি সাহায্য লাগবে?")}
           </Link>

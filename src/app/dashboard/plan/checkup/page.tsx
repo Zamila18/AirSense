@@ -45,7 +45,7 @@ function RafiqView() {
       </StaggerItem>
       <StaggerItem>
         <Card className="flex flex-col items-center gap-3 py-10 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-amber-500/15 text-amber-600">
+          <span className="grid size-14 place-items-center rounded-2xl bg-muted text-foreground">
             <Hourglass className="size-7" />
           </span>
           <div className="text-xl font-semibold">Review pending</div>
@@ -112,7 +112,7 @@ function NadiaView() {
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2 py-8 text-center">
-              <Hourglass className="size-8 text-amber-600" />
+              <Hourglass className="size-8 text-muted-foreground" />
               <div className="text-lg font-semibold">Review pending</div>
               <p className="text-sm text-muted-foreground">Missing: Dr. Farhana&apos;s approval of the updated health factor. No new level is shown yet.</p>
             </div>

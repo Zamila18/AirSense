@@ -38,11 +38,11 @@ export default function MapView({ layers }: { layers: Layers }) {
         ))}
       {layers.reports &&
         reports.map((r) => (
-          <CircleMarker key={r.id} center={r.position as LatLngTuple} radius={7} pathOptions={{ color: "#fff", weight: 2, fillColor: "#0f766e", fillOpacity: 1 }}>
+          <CircleMarker key={r.id} center={r.position as LatLngTuple} radius={7} pathOptions={{ color: "#fff", weight: 2, fillColor: "#6b6d71", fillOpacity: 1 }}>
             <Popup><b>{r.category}</b><br />{r.id}<br />Status: {r.status}</Popup>
           </CircleMarker>
         ))}
-      <CircleMarker center={mapData.user.position as LatLngTuple} radius={9} pathOptions={{ color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 }}>
+      <CircleMarker center={mapData.user.position as LatLngTuple} radius={9} pathOptions={{ color: "#fff", weight: 3, fillColor: "#1f2025", fillOpacity: 1 }}>
         <Popup>{mapData.user.label}</Popup>
       </CircleMarker>
     </MapContainer>

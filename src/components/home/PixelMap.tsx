@@ -155,7 +155,7 @@ const ITEMS: Record<Kind, Item[]> = {
     bn: { tag: "স্টেশন", title: B(s.area), desc: B(s.name), metric: "একিউআই", value: bnDigits(s.aqi) },
   })),
   reports: mapData.reports.map((r) => ({
-    tag: "Report", title: r.category, desc: r.id, pos: r.position as LatLon, metric: "Status", value: r.status, share: STATUS_SHARE[r.status] ?? 0.2, bar: "#2dd4bf",
+    tag: "Report", title: r.category, desc: r.id, pos: r.position as LatLon, metric: "Status", value: r.status, share: STATUS_SHARE[r.status] ?? 0.2, bar: "#ffffff",
     bn: { tag: "রিপোর্ট", title: B(r.category), desc: r.id, metric: "অবস্থা", value: B(r.status) },
   })),
   hotspots: mapData.hotspots.map((h) => ({

@@ -35,7 +35,7 @@ export function SectionHeading({ eyebrow, title, sub, center, className }: {
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className={cn("mb-12 flex max-w-3xl flex-col gap-5 lg:mb-16", center && "mx-auto items-center text-center", className)}
     >
-      {eyebrow && <span className="eyebrow text-primary">{eyebrow}</span>}
+      {eyebrow && <span className="eyebrow text-muted-foreground">{eyebrow}</span>}
       <h2 className="text-title text-balance">{title}</h2>
       {sub && <p className="text-lead max-w-2xl text-muted-foreground">{sub}</p>}
     </motion.div>
@@ -52,7 +52,7 @@ export function DarkCard({ className, children }: { className?: string; children
   return <div className={cn("theme-dark bg-dark-glow relative overflow-hidden rounded-[1.5rem]", className)}>{children}</div>;
 }
 
-/** Bevel's accent palette, used only for soft glows. */
+/** Bevel's accent palette (owner, 4 Dec 2026, DESIGN.md #22, #30): the base for the card tints below and the review avatars. */
 export const GLOW = {
   blue: "65 94 238",
   orange: "255 171 148",
@@ -64,14 +64,24 @@ export const GLOW = {
 } as const;
 export type GlowTone = keyof typeof GLOW;
 
-/** Bevel's feature card: pale #ebf0f8 card with a colour glow rising from the bottom. */
-export function GlowCard({ tone = "teal", className, children }: { tone?: GlowTone; className?: string; children: React.ReactNode }) {
-  const c = GLOW[tone];
+/**
+ * Very light solid tints of Bevel's accent palette, about as light as its #ebf0f8 card.
+ * Owner, 4 Dec 2026 (DESIGN.md #22): cards are one solid colour, never white blended into another colour.
+ */
+export const TINT: Record<GlowTone, string> = {
+  blue: "#e8edfd",
+  orange: "#fdebe5",
+  green: "#e8f6e2",
+  teal: "#e3f6f4",
+  lilac: "#f0ecfe",
+  pink: "#fde9f1",
+  red: "#fde8e1",
+};
+
+/** Bevel's feature card as one very light solid colour (its colour glow was dropped on 4 Dec 2026, DESIGN.md #22). */
+export function TintCard({ tone = "teal", className, children }: { tone?: GlowTone; className?: string; children: React.ReactNode }) {
   return (
-    <div
-      className={cn("relative overflow-hidden rounded-[1.5rem] bg-muted", className)}
-      style={{ backgroundImage: `linear-gradient(rgb(${c} / 0) 40%, rgb(${c} / 0.2) 90%, rgb(${c} / 0.4))` }}
-    >
+    <div className={cn("relative overflow-hidden rounded-[1.5rem]", className)} style={{ backgroundColor: TINT[tone] }}>
       {children}
     </div>
   );
@@ -151,7 +161,7 @@ export function PhoneMockup({ className, children }: { className?: string; child
             className="size-full rounded-[3.15rem] bg-[#0b0b0d] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1),0_0_0_1px_rgb(0_0_0/0.45)]"
             style={{ padding: BEZEL }}
           >
-            <div className="relative size-full overflow-hidden rounded-[2.85rem] bg-background">
+            <div className="phone-ui relative size-full overflow-hidden rounded-[2.85rem] bg-background">
               {/* Dynamic Island with the front camera */}
               <div aria-hidden className="absolute top-3 left-1/2 z-10 flex h-7.5 w-27 -translate-x-1/2 items-center justify-end rounded-full bg-black pr-2.5">
                 <span

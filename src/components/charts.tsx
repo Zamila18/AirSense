@@ -31,6 +31,7 @@ import {
   type MouseHandlerDataParam,
 } from "recharts";
 import { cn } from "@/lib/utils";
+import { LEVEL_STYLE } from "@/lib/levels";
 
 export type ChartSeries = {
   key: string;
@@ -482,9 +483,11 @@ export function BarTrend({
 
 /* ---------- The AQI + peak-flow pair used on the dashboards ---------- */
 
-export const AQI_SERIES: ChartSeries = { key: "aqi", label: "AQI", color: "#f97316" };
-export const FLOW_SERIES: ChartSeries = { key: "flow", label: "Peak flow", color: "var(--primary)", line: true, format: (v) => `${v}%` };
-const AQI_THRESHOLD = { value: 150, label: "Unhealthy above 150" };
+// Owner, 4 Dec 2026 (DESIGN.md #30): the lines are black and grey; only the "Unhealthy" line,
+// which marks risk, takes a level colour.
+export const AQI_SERIES: ChartSeries = { key: "aqi", label: "AQI", color: "#1f2025" };
+export const FLOW_SERIES: ChartSeries = { key: "flow", label: "Peak flow", color: "#8a8c91", line: true, format: (v) => `${v}%` };
+const AQI_THRESHOLD = { value: 150, label: "Unhealthy above 150", color: LEVEL_STYLE.high.hex };
 
 /** Local AQI above, morning peak flow below: two charts that share one hover. */
 export function AqiFlowCharts({ data, xKey = "day", aqiHeight = 200, flowHeight = 130, className }: {

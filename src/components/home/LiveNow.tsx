@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, MapPin } from "lucide-react";
-import { Section, SectionHeading, Reveal, GlowCard } from "@/components/site";
+import { Section, SectionHeading, Reveal, TintCard } from "@/components/site";
 import { CountUp } from "@/components/dash";
 import { aqiCategory, aqiHex, LEVEL_BAND, AQI_BN } from "@/lib/levels";
 import { useL, useNum, useTx } from "@/lib/i18n";
@@ -36,13 +36,13 @@ export function LiveNow() {
         </div>
 
         <Reveal>
-          <GlowCard tone="orange" className="p-8 sm:p-12">
+          <TintCard tone="orange" className="p-8 sm:p-12">
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" /> {tx(NOW.station)}</span>
               <span className="inline-flex items-center gap-2">
                 <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-leaf opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-leaf" />
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-foreground opacity-40" />
+                  <span className="relative inline-flex size-2 rounded-full bg-foreground" />
                 </span>
                 {l(`Updated ${NOW.updatedMinutesAgo} min ago`, `${n(NOW.updatedMinutesAgo)} মিনিট আগে আপডেট`)}
               </span>
@@ -77,7 +77,7 @@ export function LiveNow() {
                 <span>{n(0)}</span><span>{n(100)}</span><span>{n(200)}</span><span>{n("300+")}</span>
               </div>
             </div>
-          </GlowCard>
+          </TintCard>
         </Reveal>
       </div>
     </Section>

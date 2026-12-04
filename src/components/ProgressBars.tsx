@@ -63,17 +63,17 @@ export function ActivityProgressBar({ label, done, total, className }: {
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="flex items-center gap-2 font-medium">
-          <span className="grid size-7 place-items-center rounded-lg bg-leaf/15 text-leaf">
+          <span className="grid size-7 place-items-center rounded-lg bg-muted text-foreground">
             <Leaf className="size-4" aria-hidden />
           </span>
           {label}
         </span>
-        <span className="font-semibold tabular-nums text-leaf">{p}%</span>
+        <span className="font-semibold tabular-nums text-foreground">{p}%</span>
       </div>
-      {/* One segment per activity, in leaf green */}
+      {/* One segment per activity, in grey (DESIGN.md #14, #30) */}
       <div className="flex gap-1.5">
         {Array.from({ length: total }, (_, i) => (
-          <Track key={i} value={i < done ? 100 : 0} color="bg-leaf" className="h-3 flex-1" />
+          <Track key={i} value={i < done ? 100 : 0} color="bg-muted-foreground" className="h-3 flex-1" />
         ))}
       </div>
       <span className="text-xs text-muted-foreground">
@@ -91,7 +91,7 @@ export function PointsBar({ earned, needed, paused }: { earned: number; needed: 
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="flex items-center gap-2 font-medium">
-          <span className="grid size-7 place-items-center rounded-lg bg-leaf/15 text-leaf">
+          <span className="grid size-7 place-items-center rounded-lg bg-muted text-foreground">
             <Gift className="size-4" aria-hidden />
           </span>
           {l("Green points", "গ্রিন পয়েন্ট")}
@@ -100,7 +100,7 @@ export function PointsBar({ earned, needed, paused }: { earned: number; needed: 
           {n(earned)} / {n(needed)}
         </span>
       </div>
-      <Track value={percent(earned, needed)} color={paused ? "bg-muted-foreground" : "bg-leaf"} />
+      <Track value={percent(earned, needed)} color={paused ? "bg-muted-foreground/35" : "bg-muted-foreground"} />
       <span className="text-xs text-muted-foreground">
         {paused
           ? l("Points are paused while urgent guidance is shown.", "জরুরি পরামর্শ দেখানোর সময় পয়েন্ট জমা বন্ধ থাকে।")

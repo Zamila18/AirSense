@@ -61,7 +61,7 @@ export function MoreFeatures() {
           const [title, text] = l(en, bn);
           return (
             <Reveal key={en[0]} delay={(i % 4) * 0.05} className="h-full">
-              <div className="flex h-full flex-col gap-3 rounded-[1.5rem] bg-card p-6 shadow-card transition-transform duration-300 hover:-translate-y-1">
+              <div className="flex h-full flex-col gap-3 rounded-[1.5rem] bg-pale p-6 transition-transform duration-300 hover:-translate-y-1">
                 <Icon className="size-6 text-primary" aria-hidden />
                 <h3 className="mt-3 text-lg font-semibold tracking-tight">{title}</h3>
                 <p className="text-muted-foreground">{text}</p>

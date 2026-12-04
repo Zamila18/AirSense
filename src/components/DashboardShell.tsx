@@ -140,7 +140,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
 
   const userCard = (
     <div className="flex items-center gap-3 rounded-2xl bg-muted/60 p-2.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-primary to-teal-400 text-sm font-medium text-primary-foreground">{state.session.name[0]}</span>
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-medium text-ink-foreground">{state.session.name[0]}</span>
       <div className="min-w-0 flex-1 leading-tight">
         <div className="truncate text-sm font-medium">{state.session.name}</div>
         <div className="text-[11px] text-muted-foreground">{t.roles[role]} · demo</div>
@@ -203,7 +203,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
               {role === "user" ? (
                 <ProfileAvatar name={state.session.name} className="hidden sm:block" />
               ) : (
-                <span className="hidden size-10 place-items-center rounded-full bg-linear-to-br from-primary to-teal-400 text-sm font-medium text-primary-foreground shadow-card sm:grid" title={state.session.name}>
+                <span className="hidden size-10 place-items-center rounded-full bg-ink text-sm font-medium text-ink-foreground shadow-card sm:grid" title={state.session.name}>
                   {state.session.name[0]}
                 </span>
               )}
@@ -280,17 +280,29 @@ function PageSearch({ items }: { items: { href: string; label: string; icon: Rea
 
 function EmergencyBanner() {
   const { state, update } = useDemo();
+  const l = useL();
   const pathname = usePathname();
   return (
     <AnimatePresence>
       {state.emergency && pathname !== "/dashboard/emergency" && (
         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-2 pb-2">
           {/* A floating rounded bar, like the other header pills (a full-width band looked broken over the content) */}
-          <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-[1.25rem] bg-red-600 px-4 py-2.5 text-sm text-white shadow-[0_12px_28px_-12px_rgb(220_38_38/0.65)]">
-            <span className="flex items-center gap-2 font-medium"><Siren className="size-4" /> Urgent guidance is on. Tasks and points are paused.</span>
+          {/* Owner, 4 Dec 2026 (DESIGN.md #30): a white card with a red dot; red stays on the action only */}
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-[1.25rem] bg-card px-4 py-2.5 text-sm text-foreground shadow-card">
+            <span className="flex items-center gap-2.5 font-medium">
+              <span aria-hidden className="relative flex size-2.5">
+                <span className="absolute inset-0 rounded-full bg-red-600 opacity-60 motion-safe:animate-ping" />
+                <span className="relative size-2.5 rounded-full bg-red-600" />
+              </span>
+              {l("Urgent guidance is on. Tasks and points are paused.", "জরুরি পরামর্শ চালু আছে। কাজ আর পয়েন্ট আপাতত বন্ধ।")}
+            </span>
             <span className="flex gap-2">
-              <Link href="/dashboard/emergency" className="rounded-full bg-white/20 px-3 py-1 font-semibold hover:bg-white/30">Open urgent help</Link>
-              <button type="button" onClick={() => update((s) => ({ ...s, emergency: false }))} className="rounded-full bg-white px-3 py-1 font-semibold text-red-700">I&apos;m safe now</button>
+              <Link href="/dashboard/emergency" className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3.5 py-1.5 font-semibold text-white hover:bg-red-700">
+                <Siren className="size-3.5" aria-hidden /> {l("Open urgent help", "জরুরি সাহায্য খুলুন")}
+              </Link>
+              <button type="button" onClick={() => update((s) => ({ ...s, emergency: false }))} className="rounded-full bg-ink px-3.5 py-1.5 font-semibold text-ink-foreground hover:bg-black">
+                {l("I'm safe now", "আমি এখন নিরাপদ")}
+              </button>
             </span>
           </div>
         </motion.div>

@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Camera, Flag, School, ShieldCheck } from "lucide-react";
-import { Section, SectionHeading, Reveal, GLOW, type GlowTone } from "@/components/site";
+import { Section, SectionHeading, Reveal, TINT, type GlowTone } from "@/components/site";
 import { LevelPill } from "@/components/DangerMeter";
 import { useL, useNum, useTx } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -42,8 +42,9 @@ function Card({ id, tone, label, title, text, stage, children, delay }: {
     <Reveal delay={delay} className="h-full">
       <article
         id={id}
-        className="flex h-full flex-col overflow-hidden rounded-[2rem] bg-card shadow-card"
-        style={{ backgroundImage: `radial-gradient(circle at 75% 100%, rgb(${GLOW[tone]} / 0.5), rgb(${GLOW[tone]} / 0) 62%)` }}
+        className="flex h-full flex-col overflow-hidden rounded-[2rem]"
+        // One very light solid colour, no glow (owner, 4 Dec 2026, DESIGN.md #22)
+        style={{ backgroundColor: TINT[tone] }}
       >
         <div className="relative h-60 shrink-0">{stage}</div>
         <div className="flex flex-1 flex-col gap-3 p-7 pt-2 sm:p-8 sm:pt-2">

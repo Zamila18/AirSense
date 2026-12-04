@@ -18,7 +18,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ChevronLeft, Lock, Plus, Siren, Trash2, X } from "lucide-react";
-import { GLOW } from "@/components/site";
 import { BreathingOrb, DoneTick, EASE, LanguagePicker, OptionButton, Segmented, type ChoiceLayout } from "@/components/popup";
 import { DangerMeter } from "@/components/DangerMeter";
 import { useI18n, useNum, useTx, type Lang } from "@/lib/i18n";
@@ -540,13 +539,6 @@ export function Onboarding({ open }: { open: boolean }) {
             exit={reduce ? { opacity: 0 } : { y: 32, opacity: 0, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 300, damping: 32 }}
           >
-            {/* The same soft colour wash as the Welcome popup */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{ background: `radial-gradient(70% 45% at 100% 0%, rgb(${GLOW.blue} / 0.14), transparent 70%), radial-gradient(60% 40% at 0% 100%, rgb(${GLOW.green} / 0.12), transparent 70%)` }}
-            />
-
             {/* Top bar on every screen: back, the five steps, and urgent help */}
             <div className="relative flex items-center gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
               {/* Back, or close on a one-question popup */}
@@ -606,7 +598,7 @@ export function Onboarding({ open }: { open: boolean }) {
                       {/* Language first: the rest of the questions follow it */}
                       <LanguagePicker lang={lang} onChange={chooseLanguage} label={intro.language} layoutId="onboarding-lang" className="mt-7" />
                       <div className="mt-auto flex w-full max-w-sm flex-col items-center gap-3 pt-8 sm:mt-10 sm:pt-0">
-                        <button type="button" onClick={start} className="btn-ink h-13 w-full text-base">
+                        <button type="button" onClick={start} className="btn-ink glaze h-13 w-full text-base">
                           {intro.start} <ArrowRight className="size-4" />
                         </button>
                         <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -676,7 +668,7 @@ export function Onboarding({ open }: { open: boolean }) {
                       </div>
                       {meter.mayUnderestimate && <p className="mt-3 max-w-xs text-sm leading-snug text-amber-800">{F.underestimate}</p>}
                       <div className="mt-auto flex w-full max-w-sm flex-col items-center gap-3 pt-6 sm:mt-7 sm:pt-0">
-                        <button type="button" onClick={done} className="btn-ink h-13 w-full text-base">
+                        <button type="button" onClick={done} className="btn-ink glaze h-13 w-full text-base">
                           {F.go} <ArrowRight className="size-4" />
                         </button>
                         <span className="text-xs text-muted-foreground">{intro.note}</span>
@@ -966,7 +958,7 @@ function MedicineRows({ rows, copy: M, focusNewest, onChange, onAdd }: {
             <span className="text-sm font-medium">{M.instructions}</span>
             <input value={m.instructions} onChange={(e) => patch(i, { instructions: e.target.value })} maxLength={160} autoComplete="off" className={INPUT} />
           </label>
-          {!m.instructions.trim() && <p className="mt-1.5 text-xs text-amber-700">{M.confirm}</p>}
+          {!m.instructions.trim() && <p className="mt-1.5 text-xs text-muted-foreground">{M.confirm}</p>}
         </div>
       ))}
       {rows.length < MAX_MEDICINES && (

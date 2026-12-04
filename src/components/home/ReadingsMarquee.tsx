@@ -12,7 +12,7 @@ function Row({ hidden }: { hidden?: boolean }) {
   return (
     <ul className="flex shrink-0 gap-4 pr-4" aria-hidden={hidden || undefined}>
       {mapData.stations.map((s) => (
-        <li key={s.name} className="flex items-center gap-3 rounded-[1rem] bg-card px-4 py-3 shadow-card">
+        <li key={s.name} className="flex items-center gap-3 rounded-[1rem] bg-pale px-4 py-3">
           <span className="size-2.5 rounded-full" style={{ backgroundColor: aqiHex(s.aqi) }} />
           <span className="font-medium">{tx(s.area)}</span>
           <span className="text-lg font-semibold tracking-tight tabular-nums">{n(s.aqi)}</span>

@@ -16,7 +16,7 @@ function VideoPlaceholder({ name, onClose }: { name: string; onClose: () => void
   return (
     <motion.div className="fixed inset-0 z-[2000] grid place-items-center bg-black/70 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} className="relative w-full max-w-3xl overflow-hidden rounded-3xl bg-slate-900 text-white">
-        <div className="grid aspect-video place-items-center bg-linear-to-br from-slate-800 to-teal-900">
+        <div className="grid aspect-video place-items-center bg-linear-to-br from-slate-800 to-[#1f2025]">
           <div className="flex flex-col items-center gap-3 text-center">
             <span className="grid size-24 place-items-center rounded-full bg-white/10"><Stethoscope className="size-10" /></span>
             <span className="text-lg font-semibold">{name}</span>
@@ -100,7 +100,7 @@ export function ConsultView({ id }: { id: string }) {
               </span>
             </label>
             {doctor.participating && (
-              <label className={`flex items-start gap-3 rounded-xl p-3 text-sm ${canUsePoints ? "bg-leaf/10" : "bg-muted opacity-70"}`}>
+              <label className={`flex items-start gap-3 rounded-xl p-3 text-sm ${canUsePoints ? "bg-muted" : "bg-muted opacity-70"}`}>
                 <input type="checkbox" className="mt-0.5 size-5 accent-[var(--leaf)]" disabled={!canUsePoints} checked={usePoints && canUsePoints} onChange={(e) => setUsePoints(e.target.checked)} />
                 <span>
                   <span className="flex items-center gap-1.5 font-medium"><Gift className="size-4" /> Use my points ({points} / {needed})</span>

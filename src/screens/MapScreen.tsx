@@ -60,8 +60,8 @@ export default function MapPage() {
                 <span className={`size-2.5 rounded-full ${LEVEL_STYLE[l.id].bg}`} /> {AQI_BANDS[i]}
               </span>
             ))}
-            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-blue-600" /> You</span>
-            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-teal-700" /> Report</span>
+            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-foreground" /> You</span>
+            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-muted-foreground" /> Report</span>
             <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full border border-dashed border-orange-500 bg-orange-500/20" /> Hotspot</span>
           </div>
         </div>

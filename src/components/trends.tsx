@@ -6,7 +6,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Panel, PanelTitle, PeriodSwitch, Legend, DeltaChip } from "@/components/dash";
-import { AqiFlowCharts, TrendChart, AQI_SERIES, AQI_THRESHOLD } from "@/components/charts";
+import { AqiFlowCharts, TrendChart, AQI_SERIES, AQI_THRESHOLD, FLOW_SERIES } from "@/components/charts";
 import { useL, useNum, useTx } from "@/lib/i18n";
 import aqiData from "@/data/aqi.json";
 import daily from "@/data/daily.json";
@@ -40,7 +40,7 @@ export function AirBreathingCard({ className }: { className?: string }) {
             { label: tx("AQI"), color: AQI_SERIES.color, value: num(aqiData.today.aqi), note: <DeltaChip tone="muted">{l("today", "আজ")}</DeltaChip> },
             {
               label: tx("Peak flow"),
-              color: "var(--primary)",
+              color: FLOW_SERIES.color,
               value: num(`${lastFlow}%`),
               note: (
                 <DeltaChip tone={lastFlow >= firstFlow ? "good" : "bad"}>

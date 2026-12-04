@@ -100,7 +100,7 @@ export function DailyEntries() {
               AQI {d.aqi}
             </span>
           </div>
-          <span className={cn(d.status === "unknown" && "text-muted-foreground italic", d.status === "uncomfortable" && "text-amber-700")}>
+          <span className={cn(d.status === "unknown" && "text-muted-foreground italic", d.status === "uncomfortable" && "font-medium")}>
             {STATUS_TEXT[d.status]}
           </span>
           <span className="text-muted-foreground">

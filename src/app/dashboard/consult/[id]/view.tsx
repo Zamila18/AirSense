@@ -52,7 +52,7 @@ export function ConsultView({ id }: { id: string }) {
     <>
       <Link href="/dashboard/doctors" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-primary"><ArrowLeft className="size-4" /> Doctors</Link>
       <PageHeader title={doctor.name} subtitle={`${doctor.specialty} · ${doctor.languages.join(", ")}`}>
-        {doctor.participating && <Pill tone="leaf">Participating doctor</Pill>}
+        {doctor.participating && <Pill tone="leaf">Free follow-up with green points</Pill>}
       </PageHeader>
 
       {confirmed ? (

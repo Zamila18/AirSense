@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { BreathingOrb, DoneTick, EASE, LanguagePicker, OptionButton, type ChoiceLayout } from "@/components/popup";
 import { useI18n, useL, useNum, type Lang } from "@/lib/i18n";
-import { DATA_BN } from "@/locales/data-bn";
+import { LocationPicker } from "@/components/LocationPicker";
+import { placeName } from "@/lib/locations";
 import { cn } from "@/lib/utils";
 
 export const WELCOME_KEY = "airsense-welcome-v1";
@@ -31,9 +32,10 @@ type Question = {
   sub: Pair;
   options: Option[];
   otherPlaceholder?: Pair;
+  /** Any district or city area in Bangladesh, searched (owner, 4 Dec 2026), instead of options */
+  place?: boolean;
 };
 
-const AREAS = ["Mohammadpur", "Mirpur", "Dhanmondi", "Uttara", "Gulshan", "Motijheel", "Farmgate", "Baridhara"];
 
 const QUESTIONS: Question[] = [
   {
@@ -72,12 +74,8 @@ const QUESTIONS: Question[] = [
     layout: "chips",
     title: ["Which area do you live in?", "আপনি কোন এলাকায় থাকেন?"],
     sub: ["We'll show the air near you first.", "আপনার এলাকার বাতাসের খবর আগে দেখাব।"],
-    otherPlaceholder: ["Your area, e.g. Old Dhaka", "আপনার এলাকা, যেমন পুরান ঢাকা"],
-    // No icons here: the same pin nine times adds nothing, and the names need the room
-    options: [
-      ...AREAS.map((a) => ({ id: a.toLowerCase(), label: [a, DATA_BN[a] ?? a] as const })),
-      { id: "other", label: ["Other area", "অন্য এলাকা"], other: true },
-    ],
+    place: true,
+    options: [],
   },
   {
     id: "health",
@@ -238,6 +236,7 @@ export function Welcome({ open, onClose }: { open: boolean; onClose: () => void 
   };
 
   const label = (qid: QuestionId, id: string) => {
+    if (qid === "area") return placeName(id, lang);
     const o = QUESTIONS.find((x) => x.id === qid)?.options.find((x) => x.id === id);
     if (!o) return "";
     const typed = other[qid]?.trim();
@@ -335,6 +334,18 @@ export function Welcome({ open, onClose }: { open: boolean; onClose: () => void 
                       </h2>
                       <p className="mt-2.5 text-muted-foreground">{l(q.sub[0], q.sub[1])}</p>
 
+                      {q.place ? (
+                        <LocationPicker
+                          value={picked[0] ?? null}
+                          onChange={(name) => {
+                            setAnswers((a) => ({ ...a, [q.id]: [name] }));
+                            window.clearTimeout(timer.current);
+                            timer.current = window.setTimeout(() => go(1), reduce ? 120 : 360);
+                          }}
+                          label={l(q.title[0], q.title[1])}
+                          className="mt-6"
+                        />
+                      ) : (
                       <div
                         role="group"
                         aria-labelledby={titleId}
@@ -362,6 +373,7 @@ export function Welcome({ open, onClose }: { open: boolean; onClose: () => void 
                           />
                         ))}
                       </div>
+                      )}
 
                       <AnimatePresence initial={false}>
                         {otherOn && q.otherPlaceholder && (

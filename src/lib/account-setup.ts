@@ -23,6 +23,8 @@ export interface SetupQuestion {
   sub: Localized;
   options?: Record<string, Localized>;
   unit?: string;
+  /** After a number: " years" / " বছর" */
+  suffix?: Localized;
   min?: number;
   max?: number;
   placeholder?: Localized;

@@ -188,7 +188,6 @@ export function HealthProfileCard({ className }: { className?: string }) {
         <CompletionRing percent={c.percent} size={96} stroke={8} label={fill(C.ring, { pct: c.percent })} />
         <div className="min-w-0">
           <p className="text-xl font-semibold tracking-tight">{fill(C.complete, { pct: c.percent })}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{C.sub}</p>
         </div>
       </div>
       <ul className="mt-5 flex flex-col divide-y">
@@ -501,7 +500,7 @@ export function TodayCard({ aqi, area, meter, controls, className }: { aqi: numb
       </Dialog>
 
       <Dialog open={dialog === "why"} onClose={() => setDialog(null)} title={M.why} sub={confidence} closeLabel={T.close}>
-        <div className="flex items-center justify-between gap-4 rounded-2xl p-4 ring-2 ring-foreground">
+        <div className="flex items-center justify-between gap-4 rounded-2xl border-2 border-foreground p-4">
           <span className="text-sm font-medium">{T.equation.risk}</span>
           <span className="flex items-center gap-2.5">
             <span className="text-3xl leading-none font-semibold tabular-nums">{n(meter.score)}<span className="text-base font-medium text-muted-foreground">/{n(100)}</span></span>

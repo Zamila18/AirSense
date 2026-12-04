@@ -2,8 +2,8 @@
 
 // Community events for citizens and parents (owner, 3 Dec 2026: encouragement only), laid out like
 // a social events feed (owner, 4 Dec 2026): drawn covers with a date tile, who else is interested,
-// the organizer's updates, and one-tap "I'm going", invite and share. Joining is the person's own
-// choice: "I'm going" is a private bookmark, organizers see only a count, and events earn no points.
+// the organizer's updates, and one-tap "Interested", invite and share. Joining is the person's own
+// choice: "Interested" is a private bookmark, organizers see only a count, and events earn no points.
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -28,6 +28,7 @@ import { bnDigits } from "@/lib/bn";
 import type { Localized } from "@/lib/profile";
 import config from "@/data/app-config.json";
 import reports from "@/data/reports.json";
+import { accountPhoto, socialOrgAnswers } from "@/lib/account-setup";
 import { cn } from "@/lib/utils";
 
 export const TYPE_ICON: Record<EventType, React.ComponentType<{ className?: string }>> = {
@@ -102,6 +103,13 @@ function shortWhen(ev: OrgEvent): Localized {
   return { en: `${day.en} · ${t.en}`, bn: `${day.bn} · ${t.bn}` };
 }
 
+/** "Sat 5 Dec at 7:00 AM" / "Today at 7:00 AM" on the lean cards (owner, 5 Dec 2026: like Facebook's event cards) */
+export function cardWhen(ev: OrgEvent): Localized {
+  const day = ev.date === TODAY ? { en: "Today", bn: "আজ" } : dateLabel(ev.date, true);
+  const t = localTime(ev.start);
+  return { en: `${day.en} at ${t.en}`, bn: `${day.bn}, ${t.bn}` };
+}
+
 /** "Saturday 5 December · 7:00 AM–9:00 AM" for the event page */
 function fullWhen(ev: OrgEvent): Localized {
   const day = dateLabel(ev.date);
@@ -169,9 +177,18 @@ const orgInitials = (id: string) =>
     .map((w) => w[0])
     .join("") ?? "?";
 
+/** The organization's logo from its Profile (owner, 4 Dec 2026), or its initials */
 export function OrgAvatar({ id, size = "sm" }: { id: string; size?: "xs" | "sm" | "lg" }) {
+  const { state } = useDemo();
+  const logo = accountPhoto(socialOrgAnswers(state, id));
+  const sizing = cn(size === "xs" && "size-5 text-[8px]", size === "sm" && "size-9 text-xs", size === "lg" && "size-14 text-base");
+  if (logo) {
+    // A data URL from the organization's own device: next/image can't optimize it
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={logo} alt="" aria-hidden className={cn("shrink-0 rounded-full object-cover", sizing)} />;
+  }
   return (
-    <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-ink font-semibold text-white", size === "xs" && "size-5 text-[8px]", size === "sm" && "size-9 text-xs", size === "lg" && "size-14 text-base")}>
+    <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-ink font-semibold text-white", sizing)}>
       {orgInitials(id)}
     </span>
   );
@@ -213,9 +230,14 @@ function useInterested(ev: OrgEvent) {
   const who = others === 1 ? "neighbour" : "neighbours";
   const text =
     others === 0
-      ? going ? l("You're the first to go", "আপনিই প্রথম যাচ্ছেন") : l("Be the first to go", "প্রথম আপনিই যান")
+      ? going ? l("You're the first one interested", "আপনিই প্রথম আগ্রহী") : l("No one yet. Be the first", "এখনো কেউ নেই। প্রথম আপনিই হোন")
       : going ? l(`You and ${others} ${who}`, `আপনি আর আরও ${num(others)} জন`) : l(`${others} ${who} interested`, `${num(others)} জন প্রতিবেশী আগ্রহী`);
-  return { going, count: others + (going ? 1 : 0), text };
+  // The cards' shorter line: "34 interested", "You and 34 others"
+  const short =
+    others === 0
+      ? going ? l("You're interested", "আপনি আগ্রহী") : l("Be the first", "প্রথম আপনিই হোন")
+      : going ? l(`You and ${others} ${others === 1 ? "other" : "others"}`, `আপনি আর আরও ${num(others)} জন`) : l(`${others} interested`, `${num(others)} জন আগ্রহী`);
+  return { going, count: others + (going ? 1 : 0), text, short };
 }
 
 function useGoing(ev: OrgEvent) {
@@ -269,8 +291,8 @@ function GoingButton({ ev, closed, strong, className }: { ev: OrgEvent; closed?:
       aria-pressed={going}
       className={cn(btnClass(variant, "md"), strong && !going && "glaze", className)}
     >
-      {going ? <Check /> : <Star />}
-      {going ? l("Going", "যাচ্ছি") : l("I'm going", "আমি যাচ্ছি")}
+      <Star className={cn(going && "fill-current")} />
+      {l("Interested", "আগ্রহী")}
     </motion.button>
   );
 }
@@ -297,7 +319,7 @@ function LiveChip({ label }: { label: string }) {
   );
 }
 
-/** The drawn cover with its date tile and status: "card" (2:1), "hero" (the page banner) or "thumb" (square) */
+/** The drawn cover (or photo) and its status: "card" (2:1), "hero" (the page banner) or "thumb" (square) */
 export function EventCover({ ev, status, variant = "card", className }: { ev: OrgEvent; status: EventStatus; variant?: "card" | "hero" | "thumb"; className?: string }) {
   const l = useL();
   const t = useTx();
@@ -340,11 +362,7 @@ export function EventCover({ ev, status, variant = "card", className }: { ev: Or
     <div className={cn("relative aspect-[2/1] overflow-hidden", className)} style={{ background: COVER_PALETTE[ev.type].sky }}>
       {ev.cover ? <CoverPhoto src={ev.cover} className={art} /> : <CoverArt type={ev.type} className={cn("absolute inset-0 size-full", art)} />}
       {off && <span aria-hidden className="absolute inset-0 bg-white/45" />}
-      <DateTile date={ev.date} className="absolute top-3 left-3" />
       <span className="absolute top-3 right-3">{statusChip}</span>
-      <span className="frost absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
-        <Icon className="size-3.5" /> {tx(l, EVENT_TYPES[ev.type])}
-      </span>
     </div>
   );
 }
@@ -376,29 +394,38 @@ function AirDot({ aqi }: { aqi: number }) {
   );
 }
 
-export function EventCard({ item, base, personal }: { item: ListedEvent; base: string; personal: boolean }) {
+/** The four lines of a lean event card: when, title, place, and how many are interested */
+function CardLines({ ev, short }: { ev: OrgEvent; short: React.ReactNode }) {
   const l = useL();
   const t = useTx();
-  const num = useNum();
-  const { ev, status, km } = item;
+  return (
+    <>
+      <span className="text-sm font-semibold">{tx(l, cardWhen(ev))}</span>
+      <span className="line-clamp-2 text-lg leading-snug font-semibold tracking-tight">{tx(l, ev.title)}</span>
+      <span className="truncate text-sm text-muted-foreground">{tx(l, ev.place)}, {t(ev.area)}</span>
+      {short}
+    </>
+  );
+}
+
+/** Owner, 5 Dec 2026: "show less info", like a Facebook event card. Everything else is on the event page. */
+export function EventCard({ item, base }: { item: ListedEvent; base: string }) {
+  const { ev, status } = item;
   const who = useInterested(ev);
   const closed = status === "cancelled";
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">
       <Link href={eventHref(base, ev)} className="flex flex-1 flex-col outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset">
         <EventCover ev={ev} status={status} />
-        <span className="flex flex-1 flex-col gap-1.5 p-4 pb-3">
-          <span className="text-xs font-semibold text-muted-foreground">{tx(l, shortWhen(ev))}</span>
-          <span className="line-clamp-2 text-base leading-snug font-semibold tracking-tight">{tx(l, ev.title)}</span>
-          <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <OrgAvatar id={ev.org} size="xs" /> <OrgName id={ev.org} />
-          </span>
-          <span className="text-xs text-muted-foreground">{l(`${t(ev.area)} · ${km.toFixed(1)} km away`, `${t(ev.area)} · ${num(km.toFixed(1))} কিমি দূরে`)}</span>
-          {ev.statusReason && <span className="text-xs">{tx(l, ev.statusReason)}</span>}
-          <span className="mt-auto flex items-center gap-2 pt-2 text-xs">
-            <Crowd going={who.going} /> <span className="font-medium">{who.text}</span>
-          </span>
-          <ForYouLine ev={ev} personal={personal} />
+        <span className="flex min-w-0 flex-1 flex-col gap-1 p-4 pb-3">
+          <CardLines
+            ev={ev}
+            short={
+              <span className="mt-auto flex items-center gap-2 pt-2 text-sm text-muted-foreground">
+                <Crowd going={who.going} /> <span>{who.short}</span>
+              </span>
+            }
+          />
         </span>
       </Link>
       <span className="flex gap-2 px-4 pb-4">
@@ -429,34 +456,22 @@ function GoalBar({ ev, count }: { ev: OrgEvent; count: number }) {
 }
 
 /** A happening-now event, wide, with the organizer's latest post */
-function FeaturedCard({ item, base, personal }: { item: ListedEvent; base: string; personal: boolean }) {
+function FeaturedCard({ item, base }: { item: ListedEvent; base: string }) {
   const l = useL();
   const t = useTx();
-  const num = useNum();
-  const { ev, status, km } = item;
+  const { ev, status } = item;
   const who = useInterested(ev);
-  const latest = ev.updates?.[0];
   return (
-    <article className="group grid overflow-hidden rounded-[1.75rem] bg-card shadow-card transition-shadow hover:shadow-card-hover md:grid-cols-[1.1fr_1fr]">
+    <article className="group grid overflow-hidden rounded-[1.75rem] bg-card shadow-card transition-shadow hover:shadow-card-hover grid-cols-1 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <Link href={eventHref(base, ev)} className="relative block outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset" aria-label={tx(l, ev.title)}>
         <EventCover ev={ev} status={status} className="h-full md:aspect-auto md:min-h-72" />
       </Link>
-      <div className="flex flex-col gap-3 p-5 sm:p-6">
-        <span className="text-xs font-semibold text-muted-foreground">{tx(l, countdown(ev, status))}</span>
+      <div className="flex min-w-0 flex-col gap-1.5 p-5 sm:p-6">
+        <span className="text-sm font-semibold">{tx(l, countdown(ev, status))}</span>
         <Link href={eventHref(base, ev)} className="text-xl leading-tight font-semibold tracking-tight hover:underline hover:underline-offset-4">{tx(l, ev.title)}</Link>
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          <OrgAvatar id={ev.org} size="xs" /> <OrgName id={ev.org} /> · {l(`${t(ev.area)}, ${km.toFixed(1)} km`, `${t(ev.area)}, ${num(km.toFixed(1))} কিমি`)}
-        </span>
-        {latest && (
-          <blockquote className={cn("rounded-2xl bg-muted/60 p-3.5 text-sm", HAIRLINE)}>
-            <span className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Megaphone className="size-3.5" /> {l("Organizer", "আয়োজক")} · {tx(l, latest.ago)}</span>
-            “{tx(l, latest.text)}”
-          </blockquote>
-        )}
-        <span className="flex items-center gap-2 text-xs"><Crowd going={who.going} /> <span className="font-medium">{who.text}</span></span>
-        <GoalBar ev={ev} count={who.count} />
-        <ForYouLine ev={ev} personal={personal} />
-        <span className="mt-auto flex gap-2 pt-1">
+        <span className="truncate text-sm text-muted-foreground">{tx(l, ev.place)}, {t(ev.area)}</span>
+        <span className="flex items-center gap-2 pt-1 text-sm text-muted-foreground"><Crowd going={who.going} /> <span>{who.short}</span></span>
+        <span className="mt-auto flex gap-2 pt-3">
           <GoingButton ev={ev} className="flex-1" />
           <ShareIconButton ev={ev} base={base} />
         </span>
@@ -518,7 +533,7 @@ function SectionTitle({ title, count, live, sub }: { title: string; count?: numb
   );
 }
 
-export function EventsScreen({ base, personal }: { base: string; personal: boolean }) {
+export function EventsScreen({ base }: { base: string }) {
   const { state } = useDemo();
   const l = useL();
   const num = useNum();
@@ -574,7 +589,7 @@ export function EventsScreen({ base, personal }: { base: string; personal: boole
                 <span className="min-w-0">
                   <span className="block text-xs font-semibold text-muted-foreground">{tx(l, countdown(ev, status))}</span>
                   <span className="block truncate text-sm font-semibold">{tx(l, ev.title)}</span>
-                  <span className="inline-flex items-center gap-1 text-xs"><Check className="size-3" /> {l("Going", "যাচ্ছি")}</span>
+                  <span className="inline-flex items-center gap-1 text-xs"><Star className="size-3 fill-current" /> {l("Interested", "আগ্রহী")}</span>
                 </span>
               </Link>
             ))}
@@ -586,7 +601,7 @@ export function EventsScreen({ base, personal }: { base: string; personal: boole
         <section>
           <SectionTitle live title={l("Happening now", "এখন চলছে")} count={happening.length} sub={l("You can still join", "এখনো যোগ দিতে পারেন")} />
           <div className="flex flex-col gap-4">
-            {happening.map((x) => <FeaturedCard key={x.ev.id} item={x} base={base} personal={personal} />)}
+            {happening.map((x) => <FeaturedCard key={x.ev.id} item={x} base={base} />)}
           </div>
         </section>
       )}
@@ -596,10 +611,10 @@ export function EventsScreen({ base, personal }: { base: string; personal: boole
         {upcoming.length === 0 ? (
           <Panel className="text-sm text-muted-foreground">{l("No upcoming events with these filters. Try a wider distance or any date.", "এই বাছাইয়ে আসন্ন কোনো ইভেন্ট নেই। দূরত্ব বাড়িয়ে বা যেকোনো দিন বেছে দেখুন।")}</Panel>
         ) : (
-          <Stagger key={`${radius}-${when}-${type}`} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <Stagger key={`${radius}-${when}-${type}`} className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {upcoming.map((x) => (
               <StaggerItem key={x.ev.id} className="h-full">
-                <EventCard item={x} base={base} personal={personal} />
+                <EventCard item={x} base={base} />
               </StaggerItem>
             ))}
           </Stagger>
@@ -696,6 +711,10 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
   const who = useInterested(ev);
   const status = eventStatus(ev);
   const org = EVENT_ORGS[ev.org];
+  // What the organization wrote on its Profile replaces the sample text once it is changed
+  const hostAnswers = socialOrgAnswers(state, ev.org);
+  const hostAbout = typeof hostAnswers.about === "string" && hostAnswers.about.trim() && hostAnswers.about !== org.en && hostAnswers.about !== org.about.en ? hostAnswers.about : undefined;
+  const hostPhone = (hostAnswers.contact as { phone?: string } | undefined)?.phone?.trim() || undefined;
   const reminder = !reminderOff.includes(ev.id);
   const km = distanceKm(home, ev.position);
   const highForYou = level && ["high", "severe", "emergency"].includes(level.id);
@@ -853,10 +872,10 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
                     <p className="text-xs text-muted-foreground">{tx(l, org.kind)} · {l(`${org.pastEvents} past events · ${org.helpers.toLocaleString("en-US")} helpers`, `${num(org.pastEvents)}টি আগের ইভেন্ট · ${num(org.helpers.toLocaleString("en-US"))} জন সাহায্যকারী`)}</p>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground">{tx(l, org.about)}</p>
+                <p className="text-sm text-muted-foreground">{hostAbout ?? tx(l, org.about)}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   {!hosting && <Btn variant="secondary" onClick={() => setTab("updates")}><Send /> {l("Ask a question", "প্রশ্ন করুন")}</Btn>}
-                  <span className="text-xs text-muted-foreground">{l("Contact", "যোগাযোগ")}: {org.contact}</span>
+                  <span className="text-xs text-muted-foreground">{l("Contact", "যোগাযোগ")}: {hostPhone ?? org.contact}</span>
                 </div>
               </Panel>
             </>
@@ -921,7 +940,7 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
           </Panel>
 
           <Panel className="flex flex-col gap-4">
-            <PanelTitle className="mb-0" sub={l("Organizers see only the number, never names", "আয়োজকরা শুধু সংখ্যা দেখেন, কখনো নাম নয়")}>{l("Who's coming", "কারা আসছেন")}</PanelTitle>
+            <PanelTitle className="mb-0">{l("Who's coming", "কারা আসছেন")}</PanelTitle>
             <div className="grid grid-cols-2 gap-3 text-center">
               <div className={cn("rounded-2xl bg-muted/60 py-3", HAIRLINE)}>
                 <p className="text-2xl font-semibold tracking-tight">{num(who.count)}</p>
@@ -1023,20 +1042,17 @@ export function NearbyEventCard({ className }: { className?: string }) {
 function NearbyEvent({ item, className }: { item: ListedEvent; className?: string }) {
   const l = useL();
   const t = useTx();
-  const num = useNum();
-  const { ev, status, km } = item;
+  const { ev, status } = item;
   const who = useInterested(ev);
-  const latest = ev.updates?.[0];
   return (
-    <Link href={eventHref("/dashboard", ev)} className={cn("group grid overflow-hidden rounded-[1.5rem] bg-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover sm:grid-cols-[minmax(0,15rem)_1fr]", className)}>
+    <Link href={eventHref("/dashboard", ev)} className={cn("group grid overflow-hidden rounded-[1.5rem] bg-card shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover grid-cols-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]", className)}>
       <EventCover ev={ev} status={status} className="sm:aspect-auto sm:h-full sm:min-h-48" />
       <span className="flex min-w-0 flex-col gap-1.5 p-5">
-        <span className="text-xs font-semibold text-muted-foreground">{l("Near you", "আপনার কাছে")} · {tx(l, countdown(ev, status))}</span>
-        <span className="text-lg leading-snug font-semibold tracking-tight">{tx(l, ev.title)}</span>
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"><OrgAvatar id={ev.org} size="xs" /> <OrgName id={ev.org} /> · {l(`${t(ev.area)}, ${km.toFixed(1)} km away`, `${t(ev.area)}, ${num(km.toFixed(1))} কিমি দূরে`)}</span>
-        {latest && <span className="line-clamp-1 text-sm text-muted-foreground">“{tx(l, latest.text)}”</span>}
+        <span className="text-sm font-semibold">{l("Near you", "আপনার কাছে")} · {tx(l, cardWhen(ev))}</span>
+        <span className="line-clamp-2 text-lg leading-snug font-semibold tracking-tight">{tx(l, ev.title)}</span>
+        <span className="truncate text-sm text-muted-foreground">{tx(l, ev.place)}, {t(ev.area)}</span>
         <span className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-          <span className="flex items-center gap-2 text-xs"><Crowd going={who.going} /> <span className="font-medium">{who.text}</span></span>
+          <span className="flex items-center gap-2 text-sm text-muted-foreground"><Crowd going={who.going} /> <span>{who.short}</span></span>
           <span className="inline-flex items-center gap-1 text-sm font-semibold">{l("See event", "ইভেন্ট দেখুন")} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" /></span>
         </span>
       </span>
@@ -1060,12 +1076,12 @@ function EventPageInner({ id, base, personal, host }: { id: string; base: string
 }
 
 /** The list page */
-export function EventsPage({ base, personal }: { base: string; personal: boolean }) {
+export function EventsPage({ base }: { base: string }) {
   const l = useL();
   return (
     <>
       <PageHeader eyebrow={l("Thursday 3 December", "বৃহস্পতিবার, ৩ ডিসেম্বর")} title={l("Discover events", "ইভেন্ট খুঁজুন")} subtitle={l("Clean-ups, tree planting and clean-air walks near you.", "আপনার কাছে পরিচ্ছন্নতা, বৃক্ষরোপণ আর নির্মল বাতাসের হাঁটা।")} />
-      <EventsScreen base={base} personal={personal} />
+      <EventsScreen base={base} />
     </>
   );
 }

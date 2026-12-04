@@ -91,7 +91,7 @@ export function AuthFrame({ title, sub, children, aside }: { title: string; sub:
             )}
             <div className="flex flex-wrap gap-2 pt-2">
               <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium ring-1 ring-white/15">AQI 140 · Mohammadpur</span>
-              <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium ring-1 ring-white/15">Asthma: Severe (210)</span>
+              <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium ring-1 ring-white/15">Asthma · Risk 68/100</span>
             </div>
           </div>
         </DarkCard>

@@ -9,6 +9,7 @@ import { emptyProfile } from "@/lib/profile";
 import { HealthProfileCard } from "@/components/health";
 import { MedicalReportsCard } from "@/components/report-scan";
 import { LocationPicker } from "@/components/LocationPicker";
+import { PhotoField } from "@/components/avatar";
 import misc from "@/data/misc.json";
 
 const NOTIFICATIONS: { id: string; label: string; sub: string }[] = [
@@ -61,6 +62,8 @@ export default function ProfilePage() {
           <Card className="h-full">
             <CardTitle icon={User}>About you</CardTitle>
             <div className="flex flex-col gap-4">
+              {/* Profile picture (owner, 4 Dec 2026): every account can upload one */}
+              <PhotoField src={p.photo} name={p.name} onChange={(photo) => setProfile({ photo })} />
               {/* Any district or city area in Bangladesh (owner, 4 Dec 2026). It is the home area the meter uses. Age and conditions are changed with the health answers above. */}
               <div className="flex flex-col gap-2">
                 <span className="text-sm font-medium">Home area</span>

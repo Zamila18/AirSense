@@ -28,7 +28,7 @@ export default function UserDashboardPage() {
   const l = useL();
   const num = useNum();
   // The patient's own meter, health status and suggestions from their profile and today's
-  // check-in (build step 4, owner, 3 Dec 2026). Today's sample AQI keeps Nadia at 140 → 210 Severe.
+  // check-in (build step 4, owner, 3 Dec 2026). Today's sample AQI keeps Nadia at 140 → 68/100, Severe.
   const [activity, setActivity] = useState<ActivityId>("rest");
   const [protection, setProtection] = useState<ProtectionId>("none");
   const profile = state.health;

@@ -83,9 +83,9 @@ export function WhoItsFor() {
           stage={
             <>
               <Float className="top-10 left-7 w-48">
-                <div className="text-xs text-muted-foreground">{l("Your level today", "আজ আপনার মাত্রা")}</div>
+                <div className="text-xs text-muted-foreground">{l("Your risk score today", "আজ আপনার ঝুঁকির স্কোর")}</div>
                 <div className="mt-1 flex items-center justify-between gap-2">
-                  <span className="text-3xl font-semibold tracking-tight tabular-nums">{n(210)}</span>
+                  <span className="text-3xl font-semibold tracking-tight tabular-nums">{n(68)}<span className="text-base font-medium text-muted-foreground">/{n(100)}</span></span>
                   <LevelPill level="severe" className="px-2 py-0.5 text-xs" />
                 </div>
               </Float>

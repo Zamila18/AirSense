@@ -6,12 +6,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, CalendarPlus, Camera, MapPin, Save, Star, Trash2, Wind } from "lucide-react";
+import { ArrowLeft, CalendarPlus, Camera, Forward, Save, Star, Trash2, Wind } from "lucide-react";
 import { PageHeader, Btn, Notice, Field, inputClass, Chip, btnClass } from "@/components/kit";
 import { Panel, PanelTitle, useToast } from "@/components/dash";
 import { AqiChip, tx } from "@/components/org";
 import { useSocialOrg, WARDS, coverage } from "@/components/social";
-import { EventCover, OrgAvatar, OrgName, whenOf } from "@/components/events";
+import { EventCover, cardWhen } from "@/components/events";
 import { usePhotoInput } from "@/components/event-host";
 import { useDemo } from "@/lib/demo-store";
 import { useL, useNum, useTx } from "@/lib/i18n";
@@ -24,20 +24,21 @@ import { cn } from "@/lib/utils";
 /** An unchanged text keeps both languages; a changed one is shown as typed in both */
 const keep = (orig: Localized | undefined, shown: string, typed: string): Localized => (orig && typed.trim() === shown.trim() ? orig : { en: typed.trim(), bn: typed.trim() });
 
+/** The same lean card people see in their events list */
 function PreviewCard({ ev }: { ev: OrgEvent }) {
   const l = useL();
   const t = useTx();
-  const num = useNum();
   return (
     <article aria-label={l("Preview", "প্রিভিউ")} className="overflow-hidden rounded-[1.5rem] bg-card shadow-card">
       <EventCover ev={ev} status={eventStatus(ev)} />
-      <div className="flex flex-col gap-1.5 p-4">
-        <span className="text-xs font-semibold text-muted-foreground">{tx(l, whenOf(ev))}</span>
-        <span className="text-base leading-snug font-semibold tracking-tight">{tx(l, ev.title)}</span>
-        <span className="flex items-center gap-1.5 text-sm text-muted-foreground"><OrgAvatar id={ev.org} size="xs" /> <OrgName id={ev.org} /></span>
-        <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" /> {tx(l, ev.place)}, {t(ev.area)}</span>
-        {ev.goal ? <span className="text-xs text-muted-foreground">{l(`${ev.goal} helpers wanted`, `${num(ev.goal)} জন সাহায্যকারী দরকার`)}</span> : null}
-        <span aria-hidden className={cn(btnClass("primary", "md"), "glaze pointer-events-none mt-2")}><Star /> {l("I'm going", "আমি যাচ্ছি")}</span>
+      <div className="flex min-w-0 flex-col gap-1 p-4">
+        <span className="text-sm font-semibold">{tx(l, cardWhen(ev))}</span>
+        <span className="line-clamp-2 text-lg leading-snug font-semibold tracking-tight">{tx(l, ev.title)}</span>
+        <span className="truncate text-sm text-muted-foreground">{tx(l, ev.place)}, {t(ev.area)}</span>
+        <span aria-hidden className="mt-3 flex gap-2">
+          <span className={cn(btnClass("secondary", "md"), "pointer-events-none flex-1")}><Star /> {l("Interested", "আগ্রহী")}</span>
+          <span className={cn(btnClass("secondary", "md"), "pointer-events-none w-11 px-0")}><Forward /></span>
+        </span>
       </div>
     </article>
   );
@@ -143,7 +144,7 @@ export function EventForm({ ev }: { ev?: OrgEvent }) {
         subtitle={ev ? l("Changes show on the event page straight away.", "পরিবর্তন সঙ্গে সঙ্গে ইভেন্ট পাতায় দেখা যাবে।") : l("You can edit it and post updates any time.", "যেকোনো সময় সম্পাদনা আর আপডেট দিতে পারবেন।")}
       />
 
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-7">
           <Panel className="flex flex-col gap-4">
             {photo.input}

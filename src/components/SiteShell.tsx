@@ -243,7 +243,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 {state.session ? (
                   <button
                     type="button"
-                    onClick={() => update((s) => ({ ...s, session: null }))}
+                    onClick={() => update((s) => ({ ...s, session: null, setup: null }))}
                     className="btn-outline h-11 px-5 text-[15px]"
                   >
                     {t.dash.signOut}

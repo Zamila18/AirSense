@@ -82,7 +82,7 @@ function DemoGate({ role }: { role: Role }) {
   const { state, update } = useDemo();
   const router = useRouter();
   const signIn = () => {
-    update((s) => (role === "user" ? withDemoPatient(s) : { ...s, session: { role, name: DEMO_NAMES[role] } }));
+    update((s) => (role === "user" ? withDemoPatient(s) : { ...s, setup: null, session: { role, name: DEMO_NAMES[role] } }));
   };
   return (
     <HeroPanel className="grid place-items-center p-4">
@@ -124,7 +124,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
   if (state.session?.role !== role) return <DemoGate role={role} />;
 
   const signOut = () => {
-    update((s) => ({ ...s, session: null }));
+    update((s) => ({ ...s, session: null, setup: null }));
     router.push(role === "admin" ? "/admin/login" : "/");
   };
 

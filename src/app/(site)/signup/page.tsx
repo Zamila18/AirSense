@@ -5,19 +5,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, UserPlus, CheckCircle2 } from "lucide-react";
-import { Field, inputClass, Btn, Chip } from "@/components/kit";
+import { Field, inputClass, Btn } from "@/components/kit";
 import { AuthFrame, ROLE_OPTIONS, RoleSubChoice, parseRole, tabOf, type PublicRole } from "@/components/auth";
 import { useDemo, ROLE_HOME, ROLE_LABEL, newPatient } from "@/lib/demo-store";
-import misc from "@/data/misc.json";
-
-const ORG_TYPES = ["City corporation", "Department of Environment", "NGO", "Clean-up partner"];
-const INSTITUTION_TYPES = ["School", "College", "University", "Office", "Factory", "Construction firm"];
-/** Employers open the demo factory's sample data; schools, colleges and universities the demo school's */
-const EMPLOYER_TYPES = ["Office", "Factory", "Construction firm"];
-const SPECIALTIES = ["Pulmonologist", "Child lung specialist", "Allergy specialist", "General physician", "Internal medicine"];
-const LANGS = ["Bangla", "English"];
-
-const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+import { accountKey, isSetupRole } from "@/lib/account-setup";
 
 function SignupForm() {
   const router = useRouter();
@@ -31,21 +22,11 @@ function SignupForm() {
   const [contact, setContact] = useState("");
   // Doctor
   const [bmdc, setBmdc] = useState("");
-  const [specialty, setSpecialty] = useState(SPECIALTIES[0]);
-  const [chamber, setChamber] = useState("");
-  const [languages, setLanguages] = useState<string[]>(["Bangla", "English"]);
-  const [fee, setFee] = useState("");
-  const [participating, setParticipating] = useState(true);
-  // Organization
-  const [orgType, setOrgType] = useState(ORG_TYPES[0]);
-  const [instType, setInstType] = useState(INSTITUTION_TYPES[0]);
-  const [contactPerson, setContactPerson] = useState("");
-  const [phone, setPhone] = useState("");
-  const [areasCovered, setAreasCovered] = useState<string[]>([]);
 
   // Demo only: records name, role and contact for the admin list; no password is read or saved.
-  // A new patient's area, age and health questions come next, in a popup on their dashboard
-  // (owner, 3 Dec 2026), so the general user form asks for the account details only.
+  // Everything else is asked in a popup on the dashboard, one question per screen (owner, 3 and
+  // 4 Dec 2026): a patient's health questions, and a doctor's, school's, employer's or
+  // organization's profile questions (data/account-setup.json). The forms ask for the account only.
   const submit = () => {
     if (!role) return;
     const id = `new-${Date.now()}`;
@@ -55,14 +36,16 @@ function SignupForm() {
         : role === "parent"
           ? "Parent · no child linked yet"
           : role === "doctor"
-            ? `${specialty} · BMDC ${bmdc} · awaiting verification`
-            : `${role === "institution" ? instType : orgType} · ${areasCovered.join(", ") || "No areas yet"}`;
+            ? `BMDC ${bmdc} · awaiting verification`
+            : "Profile not set up yet";
     update((s) => ({
       ...s,
-      // An organization account belongs to one organization; its dashboard shows that kind's sample data
-      session: { role, name, org: role === "institution" ? (EMPLOYER_TYPES.includes(instType) ? "dg" : "gv") : role === "org" ? (orgType === "NGO" ? "o-green" : "o-waste") : undefined },
+      // An organization account belongs to one organization. Until the setup popup asks its type, a
+      // school or employer opens the school's sample data, and a social-service organization the city team's.
+      session: { role, name, org: role === "institution" ? "gv" : role === "org" ? "o-waste" : undefined },
       signups: [{ id, role, name, contact, detail, joined: "Today" }, ...s.signups],
       ...(role === "user" ? newPatient(name, id) : {}),
+      ...(isSetupRole(role) ? { setup: { role, at: "intro" as const }, accountProfiles: { ...s.accountProfiles, [accountKey(role, name)]: {} } } : {}),
     }));
     router.push(ROLE_HOME[role]);
   };
@@ -88,9 +71,6 @@ function SignupForm() {
 
   const roleLabel = ROLE_LABEL[role];
   const isOrg = tabOf(role) === "org";
-  const types = role === "institution" ? INSTITUTION_TYPES : ORG_TYPES;
-  const type = role === "institution" ? instType : orgType;
-  const setType = role === "institution" ? setInstType : setOrgType;
 
   return (
     <AuthFrame title={`Sign up as ${roleLabel.toLowerCase()}`} sub="Only the details we really need.">
@@ -108,46 +88,21 @@ function SignupForm() {
           {isOrg ? (
             <>
               <Field label="Organization name"><input required className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder={role === "institution" ? "e.g. Green Valley School" : "e.g. Green Dhaka Volunteers"} /></Field>
-              <div className="flex flex-col gap-2">
-                <span className="text-sm font-medium">Type</span>
-                <div className="flex flex-wrap gap-2">{types.map((t) => <Chip key={t} active={type === t} onClick={() => setType(t)}>{t}</Chip>)}</div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Contact person"><input required className={inputClass} value={contactPerson} onChange={(e) => setContactPerson(e.target.value)} /></Field>
-                <Field label="Phone"><input required className={inputClass} inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
-              </div>
-              <Field label="Official email"><input required type="email" className={inputClass} value={contact} onChange={(e) => setContact(e.target.value)} /></Field>
-              <div className="flex flex-col gap-2">
-                <span className="text-sm font-medium">{role === "institution" ? "Where your sites are" : "Areas covered"}</span>
-                <div className="flex flex-wrap gap-2">{misc.areas.map((a) => <Chip key={a} active={areasCovered.includes(a)} onClick={() => setAreasCovered((l) => toggle(l, a))}>{a}</Chip>)}</div>
-              </div>
+              <Field label="Official email"><input required type="email" className={inputClass} value={contact} onChange={(e) => setContact(e.target.value)} placeholder="name@organization.org" /></Field>
             </>
           ) : (
             <>
               <Field label="Full name"><input required className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder={role === "doctor" ? "Dr. …" : ""} /></Field>
-              <Field label="Phone or email"><input required className={inputClass} value={contact} onChange={(e) => setContact(e.target.value)} /></Field>
+              {role === "doctor" ? (
+                <Field label="Email"><input required type="email" className={inputClass} value={contact} onChange={(e) => setContact(e.target.value)} placeholder="you@example.com" /></Field>
+              ) : (
+                <Field label="Phone or email"><input required className={inputClass} value={contact} onChange={(e) => setContact(e.target.value)} /></Field>
+              )}
             </>
           )}
 
           {role === "doctor" && (
-            <>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="BMDC registration number"><input required className={inputClass} value={bmdc} onChange={(e) => setBmdc(e.target.value)} placeholder="A-12345" /></Field>
-                <Field label="Consultation fee (৳)"><input required className={inputClass} inputMode="numeric" value={fee} onChange={(e) => setFee(e.target.value)} /></Field>
-              </div>
-              <Field label="Specialty">
-                <select className={inputClass} value={specialty} onChange={(e) => setSpecialty(e.target.value)}>{SPECIALTIES.map((s) => <option key={s}>{s}</option>)}</select>
-              </Field>
-              <Field label="Hospital or chamber"><input required className={inputClass} value={chamber} onChange={(e) => setChamber(e.target.value)} /></Field>
-              <div className="flex flex-col gap-2">
-                <span className="text-sm font-medium">Languages</span>
-                <div className="flex gap-2">{LANGS.map((l) => <Chip key={l} active={languages.includes(l)} onClick={() => setLanguages((x) => toggle(x, l))}>{l}</Chip>)}</div>
-              </div>
-              <label className="flex items-start gap-3 rounded-xl bg-muted p-3 text-sm">
-                <input type="checkbox" className="mt-0.5 size-5 accent-[var(--primary)]" checked={participating} onChange={(e) => setParticipating(e.target.checked)} />
-                <span><span className="font-medium">Join as a participating doctor</span><br /><span className="text-muted-foreground">Patients can redeem green points for a free follow-up with you, funded by a partner clinic.</span></span>
-              </label>
-            </>
+            <Field label="BMDC registration number"><input required className={inputClass} value={bmdc} onChange={(e) => setBmdc(e.target.value)} placeholder="A-12345" /></Field>
           )}
 
           {/* Password field is for show: its value is never read or stored. */}

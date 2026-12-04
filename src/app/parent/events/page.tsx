@@ -3,5 +3,5 @@
 import { EventsPage } from "@/components/events";
 
 export default function Page() {
-  return <EventsPage base="/parent" personal={false} />;
+  return <EventsPage base="/parent" />;
 }

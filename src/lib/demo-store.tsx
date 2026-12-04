@@ -121,7 +121,7 @@ export interface Community {
   shares: Record<string, ShareLevel>;
   /** Members who left their organization in this browser */
   left: string[];
-  /** "I'm going": the person's own bookmark; organizers only see a count */
+  /** "Interested": the person's own bookmark; organizers only see a count */
   going: string[];
   reminderOff: string[];
   /** Events posted, postponed or cancelled by the social-service org in this browser */

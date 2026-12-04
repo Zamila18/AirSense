@@ -410,7 +410,7 @@ export function Dialog({ open, onClose, title, sub, aside, children, footer, clo
             transition={{ type: "spring", stiffness: 340, damping: 32 }}
             className={cn("flex max-h-[92dvh] w-full flex-col rounded-t-[1.75rem] bg-card text-card-foreground shadow-card-hover outline-none sm:max-w-lg sm:rounded-[1.75rem]", className)}
           >
-            <div className="flex items-start gap-3 p-5 pb-3 sm:p-6 sm:pb-3">
+            <div className="flex items-start gap-3 p-5 pb-2 sm:p-6 sm:pb-2">
               <div className="min-w-0 flex-1">
                 <h2 id={titleId} className="text-lg font-semibold tracking-tight">{title}</h2>
                 {sub && <p className="mt-1 text-sm text-muted-foreground">{sub}</p>}
@@ -420,7 +420,8 @@ export function Dialog({ open, onClose, title, sub, aside, children, footer, clo
                 <X className="size-4.5" />
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 sm:px-6 sm:pb-6">{children}</div>
+            {/* pt-1: the scroll box clips at its edge, so a first item's outline or focus ring needs room */}
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-5 sm:px-6 sm:pb-6">{children}</div>
             {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-foreground/8 px-5 py-4 sm:px-6">{footer}</div>}
           </motion.div>
         </motion.div>

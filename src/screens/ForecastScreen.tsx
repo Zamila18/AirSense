@@ -6,7 +6,10 @@ import { CalendarRange, Sun } from "lucide-react";
 import { Card, CardTitle, PageHeader, Pill, Stagger, StaggerItem } from "@/components/kit";
 import { ForecastCards } from "@/components/ForecastCards";
 import { LEVEL_STYLE } from "@/lib/levels";
-import { useDates, useL, useNum, useTx } from "@/lib/i18n";
+import { useDates, useI18n, useL, useNum, useTx } from "@/lib/i18n";
+import { useDemo } from "@/lib/demo-store";
+import { localAir } from "@/lib/localAir";
+import { placeName } from "@/lib/locations";
 import { cn } from "@/lib/utils";
 import forecast from "@/data/forecast.json";
 
@@ -29,6 +32,10 @@ export default function ForecastPage() {
   const n = useNum();
   const tx = useTx();
   const dates = useDates();
+  const { state } = useDemo();
+  const { lang } = useI18n();
+  // The person's own area: any district or city area (owner, 4 Dec 2026)
+  const area = placeName(localAir(state.health.homeArea).area, lang);
   const [y, m, d] = forecast.calendar.startDate.split("-").map(Number);
   const days = forecast.calendar.chances.map((chance, i) => {
     const date = new Date(y, m - 1, d + i);
@@ -40,10 +47,7 @@ export default function ForecastPage() {
     <>
       <PageHeader
         title={l("Forecast", "পূর্বাভাস")}
-        subtitle={l(
-          "The week ahead for Mohammadpur, and the next 30 days.",
-          "মোহাম্মদপুরে এ সপ্তাহ, আর সামনের ৩০ দিন।",
-        )}
+        subtitle={l(`The week ahead for ${area}, and the next 30 days.`, `${area}: এ সপ্তাহ, আর সামনের ৩০ দিন।`)}
       />
       {/* grid-cols-1 = minmax(0, 1fr): keeps the swipeable row from widening the page on phones */}
       <Stagger className="grid grid-cols-1 gap-5">

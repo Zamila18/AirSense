@@ -14,10 +14,11 @@ Conventions follow blueprint section 8: PostgreSQL with PostGIS, a UUID `id`, `c
 
 | Area | Screens (routes) | Logic and data |
 |---|---|---|
-| Sign-in | `/login` and `/signup`: three tabs (General user, Doctor, Organization). General user has an "I'm a parent or guardian" switch. Organization has "School or employer" or "Social-service org" | `src/components/auth.tsx` |
+| Sign-in | `/login` and `/signup`: three tabs (General user, Doctor, Organization). General user has an "I'm a parent or guardian" switch. Organization has "School or employer" or "Social-service org". The sign-up form asks only name, email and password (plus the BMDC number for doctors) | `src/components/auth.tsx` |
+| Account setup and Profile | A setup popup on the dashboard after sign-up (one question per screen, every one skippable), and `/doctor/profile`, `/institution/profile`, `/org/profile` (completion ring, editable answers, "See how others see you"). Profile pictures for every account | `src/lib/account-setup.ts`, `src/components/account-setup.tsx`, `src/components/profile-cards.tsx`, `src/components/avatar.tsx`, `src/data/account-setup.json`, `src/data/account-profiles.json` |
 | School or employer | `/institution` (today's activities and the decision panel), `/institution/group`, `/institution/health`, `/institution/me` | `src/lib/activityDecision.ts` (engine), `src/lib/institutions.ts`, `src/lib/notices.ts`, `src/data/org-activity-rules.json`, `src/data/forecast-sites.json`, `src/data/institutions.json`, `src/data/notification-templates.json` |
 | Parent | `/parent` (one child only), `/parent/privacy`, `/parent/events` | `childProfile()` in `src/lib/institutions.ts` |
-| Social-service org | `/org` (hotspot board with the inspection), `/org/areas` (area-wise table), `/org/events` (post, notify, postpone, cancel) | `src/components/social.tsx`, `src/data/wards.json` |
+| Social-service org | `/org` (hotspot board with the inspection), `/org/areas` (area-wise table), `/org/events` (your events), `/org/events/new`, `/org/events/edit?e=<id>` and `/org/events/view?e=<id>` (host view: cover photo, edit, updates with photos, pin and delete, notify once, postpone, cancel) | `src/components/social.tsx`, `src/data/wards.json` |
 | Citizen events | `/dashboard/events` and `/dashboard/events/[id]` (social-feed layout, drawn covers, "I'm going", invite, calendar file), and the "Near you" card on Home | `src/lib/events.ts`, `src/components/events.tsx`, `src/components/event-art.tsx`, `src/data/events.json` |
 | Permissions and privacy | Every screen checks `can(role, action, actor, target)` | `src/lib/permissions.ts`, `src/lib/privacy.ts` |
 | Tests | O1–O8 activity examples, the full permissions matrix, messages, delivery caps, privacy thresholds, events | `src/lib/activityDecision.test.ts`, `src/lib/orgs.test.ts` |
@@ -83,7 +84,7 @@ The server checks authorization on every call, using the same matrix as `src/lib
 
 | Item | Round 1 state | Phase 2 work |
 |---|---|---|
-| "View as" for social-service roles | The institution screens have a "View as" switch. The social-service screens show one demo team, with an organization switcher | Field officer, event coordinator and social admin views, using the matrix |
+| "View as" for social-service roles | The institution screens have a "View as" switch. A social-service account belongs to one organization and sees only its own events and hotspots | Field officer, event coordinator and social admin views, using the matrix |
 | Inspection form | One sample inspection (`in-h4`) shown on the hotspot board | The full checklist form with photos, writing to `inspections` |
 | Task kanban changes | The existing hotspot board is unchanged | Link tasks to inspections and events |
 | Printable area report | The area-wise table only | A printable or PDF monthly summary per ward |
@@ -93,6 +94,6 @@ The server checks authorization on every call, using the same matrix as `src/lib
 | Organization verification | Sample organizations are marked verified | A platform-admin review with documents |
 | Heat index | Rules use air temperature | Switch to heat index or WBGT once a trusted source is chosen |
 | Real forecasts | `forecast-sites.json` holds December-realistic sample values; heat rules show only in tests (O5) | Live hourly forecasts per site |
-| Event photos | Events use drawn covers per type (`src/components/event-art.tsx`) | Organizer-uploaded photos, with moderation |
+| Event photos and profile pictures | Organizers upload a cover and photos in updates; every account uploads a profile picture or logo. All are downscaled and kept in the browser only; events without a photo use the drawn cover for their type (`src/components/event-art.tsx`) | Storage, moderation and takedown for uploaded photos |
 | Questions and thanks on events | "Ask the organizer" and "Say thanks" are simulations | Stored questions with organizer replies |
 | Bangla review | Every message template exists in Bangla | A native speaker checks every Bangla template before real use |

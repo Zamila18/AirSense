@@ -74,7 +74,7 @@ function useAnswerText() {
       case "places":
         return (v as string[]).map((x) => placeName(x, lang)).join(", ");
       case "number":
-        return `${q.unit ?? ""}${num((v as number).toLocaleString("en-US"))}`;
+        return `${q.unit ?? ""}${num((v as number).toLocaleString("en-US"))}${q.suffix?.[lang] ?? ""}`;
       case "hours": {
         const h = v as Hours;
         return `${num(h.from ?? "")}–${num(h.to ?? "")}`;
@@ -177,6 +177,7 @@ function AccountQuestion({ q, name, value, onChange, onEnter }: {
               autoComplete="off"
               className={cn(INPUT, "max-w-48 text-lg font-semibold tabular-nums")}
             />
+            {q.suffix && <span className="text-lg font-semibold text-muted-foreground">{q.suffix[lang].trim()}</span>}
           </div>
           {bad && <span className="text-sm text-red-700">{l(`Enter a number from ${q.min ?? 0} to ${(q.max ?? 0).toLocaleString("en-US")}.`, `${num(q.min ?? 0)} থেকে ${num((q.max ?? 0).toLocaleString("en-US"))}-এর মধ্যে একটি সংখ্যা লিখুন।`)}</span>}
         </div>
@@ -224,10 +225,10 @@ function AccountQuestion({ q, name, value, onChange, onEnter }: {
 }
 
 /** The card other people see: patients (doctor), people on events (organization), members and parents (school or employer) */
-export function AccountPreview({ role, name, answers }: { role: SetupRole; name: string; answers: Answers }) {
+export function AccountPreview({ role, name, answers, noAction }: { role: SetupRole; name: string; answers: Answers; noAction?: boolean }) {
   if (role === "doctor") {
     const doctor = (doctors.doctors as DoctorEntry[]).find((d) => d.name === name);
-    return <DoctorCard name={name} answers={answers} doctor={doctor} preview />;
+    return <DoctorCard name={name} answers={answers} doctor={doctor} preview noAction={noAction} />;
   }
   if (role === "org") return <HostCard name={name} answers={answers} />;
   return <InstitutionCard name={name} answers={answers} />;
@@ -418,7 +419,7 @@ export function AccountSetup() {
                       </p>
                       <div className="mt-6 w-full max-w-sm text-left">
                         <span className="mb-2 block text-sm font-semibold">{previewTitle(role)}</span>
-                        <AccountPreview role={role} name={acc.name} answers={acc.answers} />
+                        <AccountPreview role={role} name={acc.name} answers={acc.answers} noAction />
                       </div>
                       <div className="mt-6 flex w-full max-w-sm flex-col items-center gap-2">
                         <button type="button" onClick={close} className="btn-ink glaze h-13 w-full text-base">
@@ -491,7 +492,7 @@ export function AccountProfilePage() {
   return (
     <>
       <PageHeader title={l("Profile", "প্রোফাইল")} subtitle={acc.name} />
-      <Stagger className="grid gap-5 lg:grid-cols-12">
+      <Stagger className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <StaggerItem className="flex flex-col gap-5 lg:col-span-7">
           <Card className="flex flex-wrap items-center justify-between gap-5">
             {photoQ && <PhotoField src={acc.answers[photoQ.id] as string | undefined} name={acc.name} logo={photoQ.id === "logo"} onChange={(v) => acc.set(photoQ.id, v)} />}

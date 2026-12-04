@@ -1,5 +1,5 @@
 // Community events posted by social-service organizations (owner, 3 Dec 2026: encouragement only).
-// The app tells people about events and lets them bookmark ("I'm going"), add to a calendar and
+// The app tells people about events and lets them bookmark ("Interested"), add to a calendar and
 // share. It does not run events, keep a list of who joins, or give points. Pure front-end logic.
 import data from "@/data/events.json";
 import templates from "@/data/notification-templates.json";

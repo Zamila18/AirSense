@@ -2,6 +2,8 @@
   "_note": "Sample data. The profile answers of the demo doctor, school, employer and social-service organizations, so their Profile pages are filled in and no setup popup opens for them. Keyed by role and account name. Accounts signed up in this browser start empty and answer the setup popup.",
   "doctor:Dr. Farhana Islam": {
     "specialty": "pulmonologist",
+    "qualifications": "MBBS, FCPS (Respiratory Medicine)",
+    "experience": 12,
     "practice": "Nirmal Chest Clinic",
     "area": "Dhanmondi",
     "consult": ["video", "chamber"],

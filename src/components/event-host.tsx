@@ -227,7 +227,7 @@ function ReasonDialog({ kind, onClose, onConfirm }: { kind: "postponed" | "cance
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="reason-title" className="text-lg font-semibold tracking-tight">{cancel ? l("Cancel this event?", "ইভেন্টটি বাতিল করবেন?") : l("Postpone this event?", "ইভেন্টটি স্থগিত করবেন?")}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{l("People who tapped I'm going get one notice with your reason.", "যারা 'আমি যাচ্ছি' চেপেছেন তারা আপনার কারণসহ একটি নোটিশ পাবেন।")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{l("People who tapped Interested get one notice with your reason.", "যারা 'আগ্রহী' চেপেছেন তারা আপনার কারণসহ একটি নোটিশ পাবেন।")}</p>
           </div>
           <button type="button" onClick={onClose} aria-label={l("Close", "বন্ধ")} className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-muted"><X className="size-4.5" /></button>
         </div>
@@ -263,7 +263,7 @@ export function HostActions({ ev, status, onPreview, className }: { ev: OrgEvent
   const change = (kind: "postponed" | "cancelled", reason: string) => {
     update(setCommunity((c) => ({ eventChanges: { ...c.eventChanges, [ev.id]: { status: kind, reason } } })));
     setDialog(null);
-    toast(kind === "postponed" ? l("Event postponed", "ইভেন্ট স্থগিত") : l("Event cancelled", "ইভেন্ট বাতিল"), l("People who tapped I'm going get one notice", "যারা 'আমি যাচ্ছি' চেপেছেন তারা একটি নোটিশ পাবেন"));
+    toast(kind === "postponed" ? l("Event postponed", "ইভেন্ট স্থগিত") : l("Event cancelled", "ইভেন্ট বাতিল"), l("People who tapped Interested get one notice", "যারা 'আগ্রহী' চেপেছেন তারা একটি নোটিশ পাবেন"));
   };
   const restore = () => {
     update(

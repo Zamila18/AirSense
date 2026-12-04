@@ -40,10 +40,10 @@ function LoginForm() {
     } else if (role === "institution" || role === "org") {
       const accounts: OrgAccount[] = DEMO_ORG_ACCOUNTS[role];
       const a = accounts.find((x) => x.contact === email) ?? accounts.find((x) => ORG_KEYWORDS[x.org]?.some((k) => email.includes(k))) ?? accounts[0];
-      update((s) => ({ ...s, session: { role, name: a.name, org: a.org } }));
+      update((s) => ({ ...s, setup: null, session: { role, name: a.name, org: a.org } }));
     } else {
       const name = role === "user" ? state.profile.name || DEMO_NAMES.user : DEMO_NAMES[role];
-      update((s) => ({ ...s, session: { role, name } }));
+      update((s) => ({ ...s, setup: null, session: { role, name } }));
     }
     router.push(ROLE_HOME[role]);
   };

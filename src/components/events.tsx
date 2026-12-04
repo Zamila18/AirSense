@@ -3,19 +3,21 @@
 // Community events for citizens and parents (owner, 3 Dec 2026: encouragement only), laid out like
 // a social events feed (owner, 4 Dec 2026): drawn covers with a date tile, who else is interested,
 // the organizer's updates, and one-tap "Interested", invite and share. Joining is the person's own
-// choice: "Interested" is a private bookmark, organizers see only a count, and events earn no points.
+// choice: "Interested" is the person's bookmark; other people see only a count, the host also sees
+// who (owner, 5 Dec 2026), and events earn no points.
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, BadgeCheck, Bell, BellOff, CalendarDays, CalendarPlus, Check, ChevronDown, Clock, Copy, Droplets, Eye, Forward, Globe, Heart, Lightbulb, MapPin, Megaphone, Navigation, Pin, Send, Shield, ShieldAlert, Sprout, Star, Thermometer, Trash2, User, UserPlus, Users } from "lucide-react";
-import { PageHeader, Pill, Btn, Notice, Chip, HAIRLINE, inputClass, btnClass, Stagger, StaggerItem } from "@/components/kit";
+import { PageHeader, Pill, Btn, BtnLink, Notice, Chip, HAIRLINE, inputClass, btnClass, Stagger, StaggerItem } from "@/components/kit";
 import { Panel, PanelTitle, useToast } from "@/components/dash";
 import { LevelPill } from "@/components/DangerMeter";
 import { ReasonList, tx } from "@/components/org";
 import { CoverArt, COVER_PALETTE } from "@/components/event-art";
 import { CoverEditor, HostActions, PostMenu, UpdateComposer } from "@/components/event-host";
 import { useSocialOrg } from "@/components/social";
+import { PersonChip } from "@/components/person-chip";
 import { useDemo } from "@/lib/demo-store";
 import { useI18n, useL, useNum, useTx } from "@/lib/i18n";
 import { evaluateMeter } from "@/lib/meter";
@@ -24,6 +26,7 @@ import { aqiCategory, aqiHex, AQI_BN } from "@/lib/levels";
 import { AREA_POS, DEMO_NOW, EVENT_ORGS, EVENT_TYPES, EVENT_WHY, SAFETY_TIPS, SAMPLE_EVENTS, distanceKm, eventStatus, icsFor, listEvents, nearestEvent, shareLinks, shareText, type EventStatus, type EventType, type ListedEvent, type OrgEvent } from "@/lib/events";
 import { dateLabel, timeRange } from "@/lib/institutions";
 import { localTime } from "@/lib/notices";
+import { PEOPLE, pickPeople } from "@/lib/people";
 import { bnDigits } from "@/lib/bn";
 import type { Localized } from "@/lib/profile";
 import config from "@/data/app-config.json";
@@ -247,7 +250,7 @@ function useGoing(ev: OrgEvent) {
   const going = state.community.going.includes(ev.id);
   const toggle = () => {
     update((s) => ({ ...s, community: { ...s.community, going: going ? s.community.going.filter((x) => x !== ev.id) : [...s.community.going, ev.id] } }));
-    if (!going) toast(l("Added to your plans", "আপনার পরিকল্পনায় যোগ হলো"), l("We'll remind you the evening before", "আগের সন্ধ্যায় মনে করিয়ে দেব"));
+    if (!going) toast(l("Added to your plans", "আপনার পরিকল্পনায় যোগ হলো"), l("The organizer can see your name. We'll remind you the evening before.", "আয়োজক আপনার নাম দেখতে পাবেন। আগের সন্ধ্যায় মনে করিয়ে দেব।"));
   };
   return { going, toggle };
 }
@@ -436,6 +439,27 @@ export function EventCard({ item, base }: { item: ListedEvent; base: string }) {
   );
 }
 
+/** The host's list of who is interested (owner, 5 Dec 2026); everyone else sees only the number */
+function InterestedPeople({ ev, count }: { ev: OrgEvent; count: number }) {
+  const l = useL();
+  const num = useNum();
+  const { state } = useDemo();
+  // The demo general user is listed only if they tapped Interested in this browser
+  const you = state.community.going.includes(ev.id) ? PEOPLE.filter((p) => p.id === "nadia") : [];
+  const shown = [...you, ...pickPeople(ev.id, 6, PEOPLE.filter((p) => p.id !== "nadia"))].slice(0, Math.min(6, count));
+  const rest = count - shown.length;
+  if (!shown.length) return null;
+  return (
+    <div className="flex flex-col gap-1 border-t border-foreground/8 pt-4">
+      <h3 className="mb-1 text-sm font-semibold">{l("People interested", "আগ্রহী মানুষজন")}</h3>
+      <ul className="flex flex-col">
+        {shown.map((p) => <li key={p.id}><PersonChip person={p} base="/org" /></li>)}
+      </ul>
+      {rest > 0 && <p className="px-1.5 pt-1 text-xs text-muted-foreground">{l(`and ${rest} more`, `আরও ${num(rest)} জন`)}</p>}
+    </div>
+  );
+}
+
 function GoalBar({ ev, count }: { ev: OrgEvent; count: number }) {
   const l = useL();
   const num = useNum();
@@ -581,7 +605,7 @@ export function EventsScreen({ base }: { base: string }) {
 
       {plans.length > 0 && (
         <section>
-          <SectionTitle title={l("Your plans", "আপনার পরিকল্পনা")} count={plans.length} sub={l("Only you can see this list", "এই তালিকা শুধু আপনি দেখেন")} />
+          <SectionTitle title={l("Your plans", "আপনার পরিকল্পনা")} count={plans.length} />
           <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2">
             {plans.map(({ ev, status }) => (
               <Link key={ev.id} href={eventHref(base, ev)} className="group flex w-72 shrink-0 items-center gap-3 rounded-[1.25rem] bg-card p-2.5 pr-4 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover">
@@ -724,6 +748,8 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
   const more = listEvents(events, { home, radiusKm: 10 }).filter((x) => x.ev.id !== ev.id).slice(0, 3);
   const cat = aqiCategory(ev.forecast.aqi);
   const pageUrl = () => (typeof window === "undefined" ? "" : window.location.href);
+  // General users and parents open the host's profile; organizations don't open each other's (owner, 5 Dec 2026)
+  const orgProfile = !owner && (base === "/dashboard" || base === "/parent") ? `${base}/orgs/${ev.org}` : undefined;
 
   const toggleReminder = () =>
     update((s) => ({ ...s, community: { ...s.community, reminderOff: reminder ? [...s.community.reminderOff, ev.id] : s.community.reminderOff.filter((x) => x !== ev.id) } }));
@@ -866,14 +892,19 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
               <Panel className="flex flex-col gap-4">
                 <PanelTitle className="mb-0">{l("Meet your host", "আয়োজকের সাথে পরিচয়")}</PanelTitle>
                 <div className="flex items-center gap-4">
-                  <OrgAvatar id={ev.org} size="lg" />
+                  {orgProfile ? <Link href={orgProfile} aria-hidden tabIndex={-1}><OrgAvatar id={ev.org} size="lg" /></Link> : <OrgAvatar id={ev.org} size="lg" />}
                   <div className="min-w-0">
-                    <OrgName id={ev.org} className="text-base font-semibold" />
+                    {orgProfile ? (
+                      <Link href={orgProfile}><OrgName id={ev.org} className="text-base font-semibold" /></Link>
+                    ) : (
+                      <OrgName id={ev.org} className="text-base font-semibold" />
+                    )}
                     <p className="text-xs text-muted-foreground">{tx(l, org.kind)} · {l(`${org.pastEvents} past events · ${org.helpers.toLocaleString("en-US")} helpers`, `${num(org.pastEvents)}টি আগের ইভেন্ট · ${num(org.helpers.toLocaleString("en-US"))} জন সাহায্যকারী`)}</p>
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground">{hostAbout ?? tx(l, org.about)}</p>
                 <div className="flex flex-wrap items-center gap-2">
+                  {orgProfile && <BtnLink href={orgProfile} variant="secondary">{l("View profile", "প্রোফাইল দেখুন")}</BtnLink>}
                   {!hosting && <Btn variant="secondary" onClick={() => setTab("updates")}><Send /> {l("Ask a question", "প্রশ্ন করুন")}</Btn>}
                   <span className="text-xs text-muted-foreground">{l("Contact", "যোগাযোগ")}: {hostPhone ?? org.contact}</span>
                 </div>
@@ -952,7 +983,8 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
               </div>
             </div>
             <GoalBar ev={ev} count={who.count} />
-            <span className="flex items-center gap-2 text-sm"><Crowd going={who.going} /> {who.text}</span>
+            {/* The host sees the names instead; "You" would mean the demo citizen, not the host */}
+            {hosting ? <InterestedPeople ev={ev} count={who.count} /> : <span className="flex items-center gap-2 text-sm"><Crowd going={who.going} /> {who.text}</span>}
             <Btn variant="secondary" onClick={share} disabled={closed}><UserPlus /> {l("Bring a friend", "একজন বন্ধুকে আনুন")}</Btn>
             {who.going && (
               <button type="button" onClick={toggleReminder} className="inline-flex items-center gap-1.5 self-start text-sm" aria-pressed={reminder}>

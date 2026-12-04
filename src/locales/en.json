@@ -24,6 +24,7 @@
     "doctors": "Doctors",
     "profile": "Profile",
     "patients": "Patients",
+    "people": "People",
     "startPlan": "Start a plan",
     "hotspots": "Hotspots & reports",
     "overview": "Overview",
@@ -554,10 +555,10 @@
         "open": "Open today's tasks",
         "points": "{points} green points: your next follow-up is free",
         "reliever": "You used your reliever on {n} of the last 7 days. Mention it at your next checkpoint.",
-        "statTasks": "tasks done today",
-        "statPoints": "green points",
-        "statPointsFree": "next follow-up free",
-        "statReliever": "reliever days, last 7"
+        "statTasks": "Tasks done",
+        "statPoints": "Green points",
+        "statPointsFree": "Free follow-up",
+        "statReliever": "Reliever days"
       },
       "tomorrow": {
         "title": "Tomorrow",

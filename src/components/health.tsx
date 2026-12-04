@@ -695,15 +695,27 @@ export function PlanTodayCard({ day, total, relieverDays, points, className }: {
           </p>
         </div>
       </div>
-      <dl className="mt-5 grid grid-cols-3 gap-2">
+      {/* One slim row of three numbers on the white card (owner, 5 Dec 2026: the grey tiles were "fat" and hard to read) */}
+      <dl className="mt-5 grid grid-cols-[1fr_1.3fr_1fr] divide-x divide-foreground/10 border-t border-foreground/8 pt-4">
         {[
-          { label: P.statTasks, value: <>{n(done)}<span className="text-sm font-medium text-muted-foreground">/{n(planToday.tasks.length)}</span></> },
-          { label: points >= 100 ? `${P.statPoints} · ${P.statPointsFree}` : P.statPoints, value: <CountUp value={points} />, title: fill(P.points, { points }) },
-          { label: P.statReliever, value: <>{n(relieverDays)}<span className="text-sm font-medium text-muted-foreground">/{n(7)}</span></>, title: fill(P.reliever, { n: relieverDays }) },
+          { label: P.statTasks, value: <>{n(done)}<span className="text-base leading-none font-medium text-muted-foreground">/{n(planToday.tasks.length)}</span></> },
+          {
+            label: P.statPoints,
+            value: <CountUp value={points} />,
+            title: fill(P.points, { points }),
+            extra: points >= 100 && (
+              <span className="order-3 flex items-center gap-1.5 text-xs font-medium whitespace-nowrap">
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-leaf" />
+                {P.statPointsFree}
+              </span>
+            ),
+          },
+          { label: P.statReliever, value: <>{n(relieverDays)}<span className="text-base leading-none font-medium text-muted-foreground">/{n(7)}</span></>, title: fill(P.reliever, { n: relieverDays }) },
         ].map((s) => (
-          <div key={s.label} title={s.title} className="flex flex-col gap-1 rounded-2xl bg-muted p-3">
-            <dt className="order-2 text-[11px] leading-snug text-muted-foreground">{s.label}</dt>
-            <dd className="order-1 text-2xl leading-none font-semibold tracking-tight tabular-nums">{s.value}</dd>
+          <div key={s.label} title={s.title} className="flex min-w-0 flex-col gap-1.5 px-3 first:pl-0 last:pr-0">
+            <dt className="order-2 text-xs text-muted-foreground">{s.label}</dt>
+            <dd className="order-1 text-[1.75rem] leading-none font-semibold tracking-tight tabular-nums">{s.value}</dd>
+            {s.extra}
           </div>
         ))}
       </dl>

@@ -7,7 +7,7 @@ import {
   ClipboardCheck, BadgeCheck, Pencil, Undo2, Hourglass, CheckCircle2, Send,
 } from "lucide-react";
 import { BarTrend, TrendChart, AQI_SERIES, FLOW_SERIES } from "@/components/charts";
-import { Card, CardTitle, PageHeader, Pill, Btn, Notice, inputClass, Stagger, StaggerItem } from "@/components/kit";
+import { Card, CardTitle, PageHeader, Pill, Btn, BtnLink, Notice, inputClass, Stagger, StaggerItem } from "@/components/kit";
 import { TaskProgressBar } from "@/components/ProgressBars";
 import { DangerMeter } from "@/components/DangerMeter";
 import { DayZeroVsThirty } from "@/components/checkup";
@@ -235,6 +235,7 @@ export function DoctorPatientView({ id }: { id: string }) {
         title={p.name}
         subtitle={id === "rafiq" ? `${rafiq.age} · ${rafiq.occupation} · ${rafiq.area}` : `${nadia.age} · ${nadia.occupation} · ${nadia.condition} · ${nadia.area} · Day 12 · Level 2`}
       >
+        <BtnLink href={`/doctor/people/${id}`} variant="secondary" size="sm">Profile</BtnLink>
       </PageHeader>
       {id === "rafiq" ? <RafiqDetail /> : <NadiaDetail />}
     </>

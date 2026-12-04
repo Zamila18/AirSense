@@ -19,7 +19,8 @@ Conventions follow blueprint section 8: PostgreSQL with PostGIS, a UUID `id`, `c
 | School or employer | `/institution` (today's activities and the decision panel), `/institution/group`, `/institution/health`, `/institution/me` | `src/lib/activityDecision.ts` (engine), `src/lib/institutions.ts`, `src/lib/notices.ts`, `src/data/org-activity-rules.json`, `src/data/forecast-sites.json`, `src/data/institutions.json`, `src/data/notification-templates.json` |
 | Parent | `/parent` (one child only), `/parent/privacy`, `/parent/events` | `childProfile()` in `src/lib/institutions.ts` |
 | Social-service org | `/org` (hotspot board with the inspection), `/org/areas` (area-wise table), `/org/events` (your events), `/org/events/new`, `/org/events/edit?e=<id>` and `/org/events/view?e=<id>` (host view: cover photo, edit, updates with photos, pin and delete, notify once, postpone, cancel) | `src/components/social.tsx`, `src/data/wards.json` |
-| Citizen events | `/dashboard/events` and `/dashboard/events/[id]` (social-feed layout, drawn covers, "I'm going", invite, calendar file), and the "Near you" card on Home | `src/lib/events.ts`, `src/components/events.tsx`, `src/components/event-art.tsx`, `src/data/events.json` |
+| Citizen events | `/dashboard/events` and `/dashboard/events/[id]` (social-feed layout, drawn covers, "Interested" (the host sees who), invite, calendar file), and the "Near you" card on Home | `src/lib/events.ts`, `src/components/events.tsx`, `src/components/event-art.tsx`, `src/data/events.json` |
+| Profiles people can see | `/dashboard/doctors/[id]`, `/dashboard/orgs/[id]`, `/parent/orgs/[id]` (general users see doctors and organizations); `/doctor/people`, `/org/people`, `/institution/people` and `…/people/[id]` (doctors and organizations see general users); `/dashboard/profile/public` (your own). Health only for the person's own doctor | `src/lib/people.ts`, `src/components/profiles.tsx`, `src/components/person-chip.tsx`, `src/data/people.json` |
 | Permissions and privacy | Every screen checks `can(role, action, actor, target)` | `src/lib/permissions.ts`, `src/lib/privacy.ts` |
 | Tests | O1–O8 activity examples, the full permissions matrix, messages, delivery caps, privacy thresholds, events | `src/lib/activityDecision.test.ts`, `src/lib/orgs.test.ts` |
 
@@ -77,6 +78,7 @@ The server checks authorization on every call, using the same matrix as `src/lib
 - **Group numbers** follow the thresholds above (10 internal, 20 public).
 - **Delivery.** At most 3 non-urgent institution messages a day, with extras bundled into one digest. Quiet hours are skipped only for urgent messages and for activity changes within 2 hours of the start.
 - **Unwell reports.** A red-flag "I feel unwell" always shows urgent help (999) first, then alerts the group lead and health focal person.
+- **Profiles.** Doctors and organizations never see each other's profiles. A general user's profile is public information only; health shows only to the person's own doctor, and every such read should be logged like shared health. The event host sees who tapped Interested; other citizens see only the count.
 - **Events are encouragement only.** No sign-up list, no check-in, no points. An event never closes a report or hotspot; those close only through the task flow with before and after photos.
 - **Event notices** are never sent to children and never use health data.
 

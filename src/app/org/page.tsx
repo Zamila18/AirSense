@@ -4,9 +4,11 @@ import { useState } from "react";
 import { Flame, School, Camera, BadgeCheck, MapPin, X, Users, Megaphone, ShieldAlert, Play, ClipboardCheck, CalendarPlus } from "lucide-react";
 import { PageHeader, Pill, Btn, BtnLink, Notice, Stagger, StaggerItem } from "@/components/kit";
 import { INSPECTIONS } from "@/components/social";
+import { PersonChip } from "@/components/person-chip";
 import { ReportTimeline, SitePhotoMock } from "@/components/reports";
 import { Panel, PanelTitle, StatCard, Board, BoardCard, BarRow, ShareBar, TipsCard, useToast, NEUTRAL_STEPS, type BoardColumn } from "@/components/dash";
 import { useDemo } from "@/lib/demo-store";
+import { PEOPLE, pickPeople } from "@/lib/people";
 import { cn } from "@/lib/utils";
 import reports from "@/data/reports.json";
 import accounts from "@/data/accounts.json";
@@ -27,6 +29,8 @@ export default function OrgDashboardPage() {
   const resolved = state.resolvedHotspots.includes(selected);
   const linked = reports.reports.find((r) => r.location === hotspot.name);
   const inspection = INSPECTIONS.find((i) => i.hotspot === selected);
+  // Who reported it (owner, 5 Dec 2026: organizations open general users' profiles). The demo user's own reports (data/reports.json) name her.
+  const reporters = [...(linked ? PEOPLE.filter((p) => p.id === "nadia") : []), ...pickPeople(hotspot.id, 6, PEOPLE.filter((p) => p.id !== "nadia"))].slice(0, Math.min(6, hotspot.reports));
 
   const isResolved = (h: Hotspot) => state.resolvedHotspots.includes(h.id);
   const columns: BoardColumn<Hotspot>[] = [
@@ -152,6 +156,13 @@ export default function OrgDashboardPage() {
                   </>
                 )}
               </div>
+            </div>
+            <div className="mt-5 flex flex-col gap-1 border-t border-foreground/8 pt-4">
+              <div className="mb-1 text-xs font-medium text-muted-foreground">Reported by</div>
+              <ul className="grid gap-1 sm:grid-cols-2">
+                {reporters.map((p) => <li key={p.id}><PersonChip person={p} base="/org" /></li>)}
+              </ul>
+              {hotspot.reports > reporters.length && <p className="px-1.5 pt-1 text-xs text-muted-foreground">and {hotspot.reports - reporters.length} more</p>}
             </div>
             {inspection && (
               <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-muted/60 p-4 ring-1 ring-inset ring-foreground/[0.07]">

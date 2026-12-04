@@ -3,6 +3,7 @@
 // How other people see an account (owner, 4 Dec 2026, "See how others see you"): the doctor card in
 // Talk to a doctor, the host card on community events, and a school's or employer's card on alerts.
 // The same cards show on those pages and as the preview on each account's Profile page.
+import Link from "next/link";
 import { BadgeCheck, Clock, HeartPulse, MapPin, Phone, Users } from "lucide-react";
 import { BtnLink, Card, Pill, btnClass } from "@/components/kit";
 import { Avatar } from "@/components/avatar";
@@ -52,7 +53,7 @@ export interface DoctorEntry {
 const LANG_BN: Record<string, string> = { Bangla: "বাংলা", English: "ইংরেজি" };
 
 /** "Fri 4 Dec · 10:00 AM" → "শুক্র, ৪ ডিসেম্বর · সকাল ১০টা" in Bangla */
-function useSlotLabel() {
+export function useSlotLabel() {
   const { lang } = useI18n();
   const dates = useDates();
   return (slot: string) => {
@@ -64,8 +65,38 @@ function useSlotLabel() {
 }
 
 /** A slim grey tag: "Video consult", "Bangla · English" */
-function Tag({ children }: { children: React.ReactNode }) {
+export function Tag({ children }: { children: React.ReactNode }) {
   return <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">{children}</span>;
+}
+
+/** What patients see about a doctor: their own answers first, else the sample doctor's (doctors.json) */
+export function useDoctorInfo(answers: Answers, doctor?: DoctorEntry) {
+  const l = useL();
+  const { lang } = useI18n();
+  const num = useNum();
+  const opt = useOptionLabel();
+  const { state } = useDemo();
+  const sampleSpecialty = Object.values(questionById("doctor", "specialty")?.options ?? {}).find((o) => o.en === doctor?.specialty);
+  const consult = list(answers.consult).map((v) => opt("doctor", "consult", v));
+  const days = list(answers.days).map((v) => opt("doctor", "days", v));
+  const hours = answers.hours as Hours | undefined;
+  return {
+    specialty: answers.specialty ? opt("doctor", "specialty", answers.specialty) : (sampleSpecialty?.[lang] ?? doctor?.specialty),
+    years: typeof answers.experience === "number" ? answers.experience : doctor?.experience,
+    qualifications: str(answers.qualifications) ?? doctor?.qualifications,
+    languages: answers.languages
+      ? list(answers.languages).map((v) => opt("doctor", "languages", v))
+      : (doctor?.languages ?? []).map((v) => (lang === "bn" ? (LANG_BN[v] ?? v) : v)),
+    fee: typeof answers.fee === "number" ? answers.fee : doctor?.fee,
+    participating: answers.greenPoints ? answers.greenPoints === "yes" : doctor ? isParticipating(`d-${doctor.id}`, state) : false,
+    verified: !!doctor && doctorStatus(`d-${doctor.id}`, state) === "verified",
+    about: str(answers.bio) ?? doctor?.about,
+    place: [str(answers.practice), str(answers.area) && placeName(answers.area as string, lang)].filter(Boolean).join(", "),
+    /** How the doctor consults; the sample doctors all do video */
+    modes: consult.length ? consult : doctor ? [l("Video consult", "ভিডিও কনসাল্ট")] : [],
+    schedule: [days.join(", "), hours?.from && hours?.to ? `${num(hours.from)}–${num(hours.to)}` : ""].filter(Boolean).join(" · "),
+    slots: doctor?.slots ?? [],
+  };
 }
 
 /**
@@ -84,38 +115,31 @@ export function DoctorCard({ name, answers, doctor, preview, noAction, className
   className?: string;
 }) {
   const l = useL();
-  const { lang } = useI18n();
   const num = useNum();
-  const opt = useOptionLabel();
   const slot = useSlotLabel();
-  const { state } = useDemo();
-  const sampleSpecialty = Object.values(questionById("doctor", "specialty")?.options ?? {}).find((o) => o.en === doctor?.specialty);
-  const specialty = answers.specialty ? opt("doctor", "specialty", answers.specialty) : (sampleSpecialty?.[lang] ?? doctor?.specialty);
-  const years = typeof answers.experience === "number" ? answers.experience : doctor?.experience;
-  const qualifications = str(answers.qualifications) ?? doctor?.qualifications;
-  const languages = answers.languages
-    ? list(answers.languages).map((v) => opt("doctor", "languages", v))
-    : (doctor?.languages ?? []).map((v) => (lang === "bn" ? (LANG_BN[v] ?? v) : v));
-  const fee = typeof answers.fee === "number" ? answers.fee : doctor?.fee;
-  const participating = answers.greenPoints ? answers.greenPoints === "yes" : doctor ? isParticipating(`d-${doctor.id}`, state) : false;
-  const verified = !!doctor && doctorStatus(`d-${doctor.id}`, state) === "verified";
-  const about = str(answers.bio) ?? doctor?.about;
-  const place = [str(answers.practice), str(answers.area) && placeName(answers.area as string, lang)].filter(Boolean).join(", ");
-  const consult = list(answers.consult).map((v) => opt("doctor", "consult", v));
-  const tags = consult.length ? consult : doctor ? [l("Video consult", "ভিডিও কনসাল্ট")] : [];
-  const days = list(answers.days).map((v) => opt("doctor", "days", v));
-  const hours = answers.hours as Hours | undefined;
-  const schedule = [days.join(", "), hours?.from && hours?.to ? `${num(hours.from)}–${num(hours.to)}` : ""].filter(Boolean).join(" · ");
-  const next = doctor?.slots?.[0];
+  const { specialty, years, qualifications, languages, fee, participating, verified, about, place, modes: tags, schedule, slots } = useDoctorInfo(answers, doctor);
+  const next = slots[0];
   const button = l("Book a consultation", "পরামর্শ বুক করুন");
+  // Patients open the doctor's profile from the photo and name (owner, 5 Dec 2026)
+  const profile = !preview && !noAction && doctor ? `/dashboard/doctors/${doctor.id}` : undefined;
 
   return (
     <Card className={cn("flex flex-col gap-4", !noAction && "h-full", className)}>
       <div className="flex items-start gap-4">
-        <Avatar src={accountPhoto(answers)} name={name} className="size-16 shrink-0 text-lg ring-1 ring-foreground/10" />
+        {profile ? (
+          <Link href={profile} aria-hidden tabIndex={-1} className="shrink-0">
+            <Avatar src={accountPhoto(answers)} name={name} className="size-16 text-lg ring-1 ring-foreground/10" />
+          </Link>
+        ) : (
+          <Avatar src={accountPhoto(answers)} name={name} className="size-16 shrink-0 text-lg ring-1 ring-foreground/10" />
+        )}
         <div className="min-w-0 pt-0.5">
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-base font-semibold">{name}</span>
+            {profile ? (
+              <Link href={profile} className="truncate text-base font-semibold">{name}</Link>
+            ) : (
+              <span className="truncate text-base font-semibold">{name}</span>
+            )}
             {verified && (
               <span title={l("BMDC verified", "বিএমডিসি যাচাই করা")} className="shrink-0">
                 <BadgeCheck aria-label={l("BMDC verified", "বিএমডিসি যাচাই করা")} className="size-4 text-primary" />

@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Home, Activity, NotebookPen, Map, CloudSun, Megaphone, Stethoscope, User, Users, FilePlus2, Flame, LayoutDashboard,
-  ShieldCheck, FileCog, Menu, X, LogOut, Siren, LogIn, Globe, Search, CalendarHeart, CalendarClock, HeartPulse, MapPinned, CalendarPlus, CircleUserRound,
+  ShieldCheck, FileCog, Menu, X, LogOut, Siren, LogIn, Globe, Search, CalendarHeart, CalendarClock, HeartPulse, MapPinned, CalendarPlus, CircleUserRound, Contact,
 } from "lucide-react";
 import { ToastProvider } from "@/components/dash";
 import { HeroPanel } from "@/components/site";
@@ -49,17 +49,20 @@ const NAV: Record<Role, Item[]> = {
     { key: "groupPeople", href: "/institution/group", icon: Users },
     { key: "healthCare", href: "/institution/health", icon: HeartPulse },
     { key: "myDay", href: "/institution/me", icon: User },
+    { key: "people", href: "/institution/people", icon: Contact },
     { key: "profile", href: "/institution/profile", icon: CircleUserRound },
   ],
   doctor: [
     { key: "patients", href: "/doctor", icon: Users, exact: true },
     { key: "startPlan", href: "/doctor/new", icon: FilePlus2 },
+    { key: "people", href: "/doctor/people", icon: Contact },
     { key: "profile", href: "/doctor/profile", icon: CircleUserRound },
   ],
   org: [
     { key: "hotspots", href: "/org", icon: Flame, exact: true },
     { key: "areas", href: "/org/areas", icon: MapPinned },
     { key: "orgEvents", href: "/org/events", icon: CalendarPlus },
+    { key: "people", href: "/org/people", icon: Contact },
     { key: "map", href: "/org/map", icon: Map },
     { key: "profile", href: "/org/profile", icon: CircleUserRound },
   ],

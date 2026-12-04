@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { User, Pill as PillIcon, Bell, Languages, Link2, Trash2, Plus, RotateCcw, Moon, ShieldAlert } from "lucide-react";
-import { Card, CardTitle, PageHeader, Btn, Chip, inputClass, Notice, Stagger, StaggerItem } from "@/components/kit";
+import { User, Pill as PillIcon, Bell, Languages, Link2, Trash2, Plus, RotateCcw, Moon, ShieldAlert, Eye } from "lucide-react";
+import { Card, CardTitle, PageHeader, Btn, BtnLink, Chip, inputClass, Notice, Stagger, StaggerItem } from "@/components/kit";
 import { useI18n } from "@/lib/i18n";
 import { useDemo, INITIAL_STATE } from "@/lib/demo-store";
 import { emptyProfile } from "@/lib/profile";
@@ -48,7 +48,10 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="Profile & settings" subtitle="Everything here is optional." />
+      <PageHeader title="Profile & settings" subtitle="Everything here is optional.">
+        {/* Doctors and organizations can open this profile (owner, 5 Dec 2026) */}
+        <BtnLink href="/dashboard/profile/public" variant="secondary"><Eye /> See how others see you</BtnLink>
+      </PageHeader>
       <Stagger className="grid gap-5 lg:grid-cols-2">
         {/* The completion ring and each section's answers (build step 3, owner, 3 Dec 2026) */}
         <StaggerItem className="lg:col-span-2">

@@ -58,10 +58,10 @@ type Flight = Card & { lane: "in" | "out"; at: number; scale: [number, number]; 
 const FLIGHTS: Flight[] = [
   // Chapter 1: today's air, read for you
   { lane: "in", at: 0, scale: [1, 0.8], y: [-35, 0], rotate: [12, 2], ease: quadInOut, icon: Radio, label: "Station reading", value: `AQI ${NOW.aqi} · ${NOW.mainPollutant}`, bn: ["স্টেশনের রিডিং", `একিউআই ${bnDigits(NOW.aqi)} · ${B(NOW.mainPollutant)}`] },
-  { lane: "in", at: 0.65, scale: [1, 0.8], y: [38, 0], rotate: [-21, -2], ease: quadInOut, icon: HeartPulse, label: "Your profile", value: `Asthma · ×${ASTHMA}`, bn: ["আপনার প্রোফাইল", `হাঁপানি · ×${bnDigits(ASTHMA)}`] },
-  { lane: "out", at: 0.81, scale: [1, 0.8], y: [0, -30], rotate: [-13, 0], ease: quadIn, level: ME.level.id, label: "For you today", value: `${ME.effectiveAqi}`, bn: ["আজ আপনার জন্য", bnDigits(ME.effectiveAqi)] },
+  { lane: "in", at: 0.65, scale: [1, 0.8], y: [38, 0], rotate: [-21, -2], ease: quadInOut, icon: HeartPulse, label: "Your profile", value: "Asthma", bn: ["আপনার প্রোফাইল", "হাঁপানি"] },
+  { lane: "out", at: 0.81, scale: [1, 0.8], y: [0, -30], rotate: [-13, 0], ease: quadIn, level: ME.level.id, label: "Your risk today", value: `${ME.score}/100`, bn: ["আজ আপনার ঝুঁকি", `${bnDigits(ME.score)}/১০০`] },
   { lane: "in", at: 1.32, scale: [1.2, 1], y: [12, 0], rotate: [-3, -1], ease: quadInOut, icon: MapPin, label: "Your area", value: NOW.area, bn: ["আপনার এলাকা", B(NOW.area)] },
-  { lane: "out", at: 1.34, scale: [0.8, 1], y: [0, 38], rotate: [2, 12], ease: quadIn, icon: ShieldCheck, label: "With a fitted N95", value: `${MASKED.effectiveAqi} · ${MASKED.level.label}`, bn: ["ঠিকমতো N95 পরলে", `${bnDigits(MASKED.effectiveAqi)} · ${LEVEL_BN[MASKED.level.id]}`] },
+  { lane: "out", at: 1.34, scale: [0.8, 1], y: [0, 38], rotate: [2, 12], ease: quadIn, icon: ShieldCheck, label: "With a fitted N95", value: `${MASKED.score}/100 · ${MASKED.level.label}`, bn: ["ঠিকমতো N95 পরলে", `${bnDigits(MASKED.score)}/১০০ · ${LEVEL_BN[MASKED.level.id]}`] },
   { lane: "out", at: 2, scale: [0.8, 1], y: [0, 7], rotate: [0, 6], ease: quadIn, icon: Clock, label: "Best time out", value: "1 PM – 3 PM", bn: ["বের হওয়ার ভালো সময়", B("1 PM – 3 PM")] },
   // Chapter 2: a plan with your doctor
   { lane: "in", at: 5.45, scale: [1, 0.8], y: [-35, 0], rotate: [12, 2], ease: quadInOut, icon: Stethoscope, label: "Your doctor's plan", value: planToday.level, bn: ["ডাক্তারের দেওয়া প্ল্যান", B(planToday.level)] },
@@ -146,11 +146,9 @@ function Lane({ lane, t }: { lane: "in" | "out"; t: MotionValue<number> }) {
 /* ---------- Phone screens ---------- */
 
 function ScreenHeader({ children }: { children: React.ReactNode }) {
-  const l = useL();
   return (
     <div className="flex items-center justify-between px-1 text-[11px] font-medium text-muted-foreground">
       {children}
-      <span>{l("Sample", "নমুনা")}</span>
     </div>
   );
 }
@@ -165,17 +163,17 @@ function LevelScreen() {
       <div className="rounded-2xl bg-card p-4 shadow-card">
         <div className="text-xs text-muted-foreground">{l("Your level today", "আজ আপনার ঝুঁকি")}</div>
         <div className="mt-1 flex items-end justify-between gap-3">
-          <span className="text-5xl leading-none font-semibold tracking-tight">{n(ME.effectiveAqi)}</span>
+          <span className="text-5xl leading-none font-semibold tracking-tight">{n(ME.score)}<span className="text-lg font-medium text-muted-foreground">/{n(100)}</span></span>
           <LevelPill level={ME.level} className="px-2.5 py-0.5 text-xs" />
         </div>
         <div className="mt-2 text-[11px] text-muted-foreground tabular-nums">
-          {l(`AQI ${NOW.aqi} × ${ASTHMA} (asthma) = ${ME.effectiveAqi}`, `একিউআই ${n(NOW.aqi)} × ${n(ASTHMA)} (হাঁপানি) = ${n(ME.effectiveAqi)}`)}
+          {l(`From AQI ${NOW.aqi} and your asthma profile`, `একিউআই ${n(NOW.aqi)} আর আপনার হাঁপানির তথ্য থেকে`)}
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3.5 shadow-card">
         <span className="flex items-center gap-2 text-sm"><ShieldCheck className="size-4 text-primary" /> {l("With a fitted N95", "ঠিকমতো N95 পরলে")}</span>
         <span className="flex items-center gap-2">
-          <span className="text-sm font-semibold">{n(MASKED.effectiveAqi)}</span>
+          <span className="text-sm font-semibold">{n(MASKED.score)}/{n(100)}</span>
           <LevelPill level={MASKED.level} className="px-2 py-0.5 text-[11px]" />
         </span>
       </div>

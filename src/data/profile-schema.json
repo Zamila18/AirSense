@@ -18,8 +18,8 @@
   ],
   "fields": [
     { "id": "language", "step": 1, "section": "basics", "type": "single", "options": ["bn", "en"] },
-    { "id": "homeArea", "step": 1, "section": "basics", "type": "single", "options": ["Mohammadpur", "Mirpur", "Dhanmondi", "Uttara", "Gulshan", "Motijheel", "Farmgate", "other"] },
-    { "id": "workArea", "step": 1, "section": "basics", "type": "single", "options": ["same", "Mohammadpur", "Mirpur", "Dhanmondi", "Uttara", "Gulshan", "Motijheel", "Farmgate", "other", "notApplicable"] },
+    { "id": "homeArea", "step": 1, "section": "basics", "type": "place" },
+    { "id": "workArea", "step": 1, "section": "basics", "type": "place", "options": ["same", "notApplicable"] },
     { "id": "age", "step": 1, "section": "basics", "type": "number", "min": 1, "max": 110, "unit": "years" },
     { "id": "sex", "step": 2, "section": "basics", "type": "single", "options": ["female", "male", "preferNot"] },
     { "id": "heightCm", "step": 2, "section": "basics", "type": "number", "min": 50, "max": 230, "unit": "cm", "escapes": ["preferNot", "unknown"] },

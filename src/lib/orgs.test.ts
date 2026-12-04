@@ -163,10 +163,10 @@ describe("events", () => {
     const now = listEvents(SAMPLE_EVENTS, { home, tab: "happening" });
     expect(now.map((x) => x.ev.id)).toEqual(["ev2"]);
     const later = listEvents(SAMPLE_EVENTS, { home, tab: "upcoming" });
-    expect(later.map((x) => x.ev.id)).toEqual(["ev5", "ev1", "ev3", "ev7", "ev4"]);
+    expect(later.map((x) => x.ev.id)).toEqual(["ev5", "ev1", "ev3", "ev7", "ev4", "ev8"]);
     expect(listEvents(SAMPLE_EVENTS, { home, radiusKm: 1 }).map((x) => x.ev.id)).toEqual(["ev5", "ev1"]);
     expect(listEvents(SAMPLE_EVENTS, { home, radiusKm: 10 }).map((x) => x.ev.id)).toContain("ev6");
-    expect(listEvents(SAMPLE_EVENTS, { home, now: "2026-12-12T00:00" })).toHaveLength(1);
+    expect(listEvents(SAMPLE_EVENTS, { home, now: "2026-12-12T00:00" }).map((x) => x.ev.id)).toEqual(["ev4", "ev8"]);
   });
   it("Home shows the nearest event happening now first", () => {
     expect(nearestEvent(SAMPLE_EVENTS, { home })?.ev.id).toBe("ev2");

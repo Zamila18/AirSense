@@ -5,7 +5,7 @@
 // group is big enough (rule 13), and the day's protective checklist for workplaces.
 import { useState } from "react";
 import { Siren, ClipboardCheck, HeartHandshake, Activity, CalendarClock, Clock } from "lucide-react";
-import { PageHeader, Pill, Notice, Stagger, StaggerItem } from "@/components/kit";
+import { PageHeader, Stagger, StaggerItem } from "@/components/kit";
 import { Panel, PanelTitle, StatCard } from "@/components/dash";
 import { InstitutionBar, Denied, ReasonList, useInstView, tx, INSTITUTION_ROLES } from "@/components/org";
 import { useDemo } from "@/lib/demo-store";
@@ -74,7 +74,6 @@ export default function HealthPage() {
   return (
     <>
       <PageHeader eyebrow={tx(l, inst.name)} title={l("Health & safety", "স্বাস্থ্য ও নিরাপত্তা")} subtitle={l("Observations, not diagnoses. Only what members and families chose to share.", "পর্যবেক্ষণ, রোগ নির্ণয় নয়। শুধু সদস্য ও পরিবার যা শেয়ার করতে রাজি হয়েছেন।")}>
-        <Pill tone="outline">{l("Demo · fictional", "ডেমো · কাল্পনিক")}</Pill>
       </PageHeader>
       <InstitutionBar />
 
@@ -123,7 +122,6 @@ export default function HealthPage() {
                 ))}
               </ul>
             )}
-            <p className="mt-3 text-xs text-muted-foreground">{l("Every time someone opens a flag or note, it goes into the member's access log.", "কেউ চিহ্ন বা নোট খুললেই তা সদস্যের অ্যাক্সেস লগে ওঠে।")}</p>
           </Panel>
           {inst.kind === "factory" && (
             <Panel>
@@ -141,7 +139,6 @@ export default function HealthPage() {
               <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><ClipboardCheck className="size-3.5" /> {l(`${ticked.length} of ${CHECKLIST.length} done`, `${num(CHECKLIST.length)}টির মধ্যে ${num(ticked.length)}টি হয়েছে`)}</p>
             </Panel>
           )}
-          <Notice>{l("Heat counts too: on hot days, water, rest and shade come first, and rescheduling never cuts pay or counts as an absence in the app.", "গরমও গুরুত্বপূর্ণ: গরমের দিনে পানি, বিশ্রাম আর ছায়া আগে; সময় বদলালে অ্যাপে বেতন কাটা বা অনুপস্থিতি ধরা হয় না।")}</Notice>
         </StaggerItem>
       </Stagger>
     </>

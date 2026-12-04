@@ -33,10 +33,10 @@ export default function AdminUsersPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Admin portal" title="Users & profiles" subtitle="View, suspend or delete any account. All accounts here are fictional.">
+      <PageHeader eyebrow="Admin portal" title="Users & profiles" subtitle="View, suspend or delete any account.">
         {state.admin.deleted.length > 0 && (
           <Btn variant="outline" size="sm" onClick={() => update((s) => ({ ...s, admin: { ...s.admin, deleted: [] } }))}>
-            <RotateCcw /> Restore {state.admin.deleted.length} deleted (demo)
+            <RotateCcw /> Restore {state.admin.deleted.length} deleted
           </Btn>
         )}
       </PageHeader>
@@ -123,7 +123,7 @@ export default function AdminUsersPage() {
             })}
           </AnimatePresence>
         </div>
-        <p className="text-xs text-muted-foreground">{accounts.length} account{accounts.length === 1 ? "" : "s"} shown. Actions only change this browser&apos;s demo data.</p>
+        <p className="text-xs text-muted-foreground">{accounts.length} account{accounts.length === 1 ? "" : "s"} shown.</p>
       </Card>
     </>
   );

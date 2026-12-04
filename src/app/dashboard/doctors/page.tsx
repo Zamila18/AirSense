@@ -1,15 +1,13 @@
 "use client";
 
-import { Stethoscope, Languages, Wallet, HeartHandshake } from "lucide-react";
-import { Card, PageHeader, Pill, BtnLink, Notice, Stagger, StaggerItem } from "@/components/kit";
+import { Stethoscope, Languages, Wallet } from "lucide-react";
+import { Card, PageHeader, Pill, BtnLink, Stagger, StaggerItem } from "@/components/kit";
 import doctors from "@/data/doctors.json";
-import activities from "@/data/activities.json";
 
 export default function DoctorsPage() {
   return (
     <>
-      <PageHeader title="Talk to a doctor" subtitle="Book a video consultation. You can book care any time, whatever your points." />
-      <Notice icon={HeartHandshake} className="mb-5">{activities.partnerNote}</Notice>
+      <PageHeader title="Talk to a doctor" subtitle="Book a video consultation, any time, whatever your points." />
       <Stagger className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {doctors.doctors.map((d) => (
           <StaggerItem key={d.id}>
@@ -24,13 +22,12 @@ export default function DoctorsPage() {
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                <Pill tone="outline">Demo doctor</Pill>
                 {d.participating && <Pill tone="leaf">Participating doctor</Pill>}
               </div>
               <p className="text-sm text-muted-foreground">{d.about}</p>
               <div className="flex flex-col gap-1.5 text-sm">
                 <span className="flex items-center gap-2"><Languages className="size-4 text-muted-foreground" /> {d.languages.join(", ")}</span>
-                <span className="flex items-center gap-2"><Wallet className="size-4 text-muted-foreground" /> ৳{d.fee} per video consult (sample fee)</span>
+                <span className="flex items-center gap-2"><Wallet className="size-4 text-muted-foreground" /> ৳{d.fee} per video consult</span>
               </div>
               <BtnLink href={`/dashboard/consult/${d.id}`} className="mt-auto">See times and book</BtnLink>
             </Card>

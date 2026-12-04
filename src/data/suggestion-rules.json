@@ -121,7 +121,7 @@
     "doe": { "en": "DoE", "bn": "পরিবেশ অধিদপ্তর" },
     "doctor": { "en": "Your doctor", "bn": "আপনার ডাক্তার" },
     "reports": { "en": "Citizen reports", "bn": "নাগরিকদের রিপোর্ট" },
-    "forecast": { "en": "Sample forecast", "bn": "নমুনা পূর্বাভাস" }
+    "forecast": { "en": "Forecast", "bn": "পূর্বাভাস" }
   },
   "areaIn": { "Mohammadpur": "মোহাম্মদপুরে", "Mirpur": "মিরপুরে", "Dhanmondi": "ধানমন্ডিতে", "Uttara": "উত্তরায়", "Gulshan": "গুলশানে", "Motijheel": "মতিঝিলে", "Farmgate": "ফার্মগেটে" },
   "areaOf": { "Mohammadpur": "মোহাম্মদপুরের", "Mirpur": "মিরপুরের", "Dhanmondi": "ধানমন্ডির", "Uttara": "উত্তরার", "Gulshan": "গুলশানের", "Motijheel": "মতিঝিলের", "Farmgate": "ফার্মগেটের" },

@@ -65,7 +65,7 @@ export default function ParentPage() {
   const ack = (id: string) => update((s) => ({ ...s, community: { ...s.community, acks: [...s.community.acks, id] } }));
   const sendReply = (id: string) => {
     update((s) => ({ ...s, community: { ...s.community, replies: { ...s.community.replies, [id]: reply.trim() } } }));
-    toast(l("Reply sent (simulation)", "উত্তর পাঠানো হয়েছে (সিমুলেশন)"), tx(l, teacher.name));
+    toast(l("Reply sent", "উত্তর পাঠানো হয়েছে"), tx(l, teacher.name));
     setReplyFor(null);
     setReply("");
   };
@@ -81,10 +81,9 @@ export default function ParentPage() {
         <StaggerItem className="lg:col-span-5">
           <Panel className="flex h-full flex-col gap-3">
             <PanelTitle sub={l(`School hours, worst AQI ${schoolPeak} in ${inst.area.en}`, `স্কুলের সময়, ${tx(l, inst.area)}-এ সর্বোচ্চ একিউআই ${num(schoolPeak)}`)}>{l("Ayaan's risk at school", "স্কুলে আয়ানের ঝুঁকি")}</PanelTitle>
-            <DangerMeter value={meter.effectiveAqi} level={meter.level} compact caption={l("For Ayaan, from the profile you keep", "আপনার রাখা প্রোফাইল অনুযায়ী আয়ানের জন্য")} />
+            <DangerMeter value={meter.score} level={meter.level} compact caption={l("For Ayaan, from the profile you keep", "আপনার রাখা প্রোফাইল অনুযায়ী আয়ানের জন্য")} />
             <ReasonList items={suggestions.top.slice(0, 3).map((s) => s.text)} />
             {suggestions.n95Caution && <p className="text-xs text-muted-foreground">{tx(l, suggestions.n95Caution)}</p>}
-            <p className="text-xs text-muted-foreground">{tx(l, suggestions.footer)}</p>
           </Panel>
         </StaggerItem>
 

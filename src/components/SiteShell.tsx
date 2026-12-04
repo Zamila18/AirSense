@@ -332,8 +332,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
           <p className="mt-12 text-xs text-muted-foreground">
             {l(
-              "AirSense · Aethermind 2026 National Innovation Challenge entry · Round 1 static mockup. Sample data: all people, readings and reports shown are fictional. Map tiles © OpenStreetMap contributors.",
-              "AirSense · Aethermind 2026 জাতীয় উদ্ভাবন প্রতিযোগিতায় জমা · রাউন্ড ১-এর স্ট্যাটিক মকআপ। নমুনা ডেটা: এখানে দেখানো সব মানুষ, রিডিং আর রিপোর্ট কাল্পনিক। ম্যাপ টাইল: © OpenStreetMap contributors।",
+              "AirSense · Aethermind 2026 National Innovation Challenge entry. Sample data: all people, readings and reports shown are fictional. Map tiles © OpenStreetMap contributors.",
+              "AirSense · Aethermind 2026 জাতীয় উদ্ভাবন প্রতিযোগিতায় জমা। নমুনা ডেটা: এখানে দেখানো সব মানুষ, রিডিং আর রিপোর্ট কাল্পনিক। ম্যাপ টাইল: © OpenStreetMap contributors।",
             )}
           </p>
         </footer>

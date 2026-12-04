@@ -95,17 +95,15 @@ function RulesEditor() {
           {rules.levels.map((l) => <Pill key={l.id}>{l.label} {l.min}–{l.max}</Pill>)}
         </div>
       </div>
-      {edited ? (
+      {edited && (
         <Notice tone="warn">
           <div className="flex flex-col gap-2">
-            Edited factors now change the Danger Meter on Live air and the user dashboard. The sample worked examples assume the defaults.
+            Edited factors now change the Danger Meter on Live air and the user dashboard. The worked examples assume the defaults.
             <Btn size="sm" variant="outline" className="self-start" onClick={() => update((s) => ({ ...s, admin: { ...s.admin, ruleOverrides: { activity: {}, protection: {} } } }))}>
               <RotateCcw /> Restore defaults
             </Btn>
           </div>
         </Notice>
-      ) : (
-        <Notice>Defaults come from data/risk-rules.json. Changes apply instantly to the Danger Meter.</Notice>
       )}
     </div>
   );
@@ -115,7 +113,7 @@ export default function AdminContentPage() {
   const { state, update } = useDemo();
   const reports = [
     ...state.myReports.map((r) => ({ id: r.id, category: r.category, status: "New", where: r.location })),
-    ...mapData.reports.map((r) => ({ id: r.id, category: r.category, status: r.status, where: "Sample location" })),
+    ...mapData.reports.map((r) => ({ id: r.id, category: r.category, status: r.status, where: "Exact location hidden" })),
   ];
 
   const setReport = (id: string, action: "approve" | "hide" | "show") =>

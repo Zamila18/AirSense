@@ -6,7 +6,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CloudSun, NotebookPen, Stethoscope, Megaphone } from "lucide-react";
-import { PageHeader, Stagger, StaggerItem, Pill } from "@/components/kit";
+import { PageHeader, Stagger, StaggerItem } from "@/components/kit";
 import { BestTimeStrip, DoTodayCard, MissingInfoBanner, PlanTodayCard, TodayCard, TomorrowCard, type DayPart } from "@/components/health";
 import { NearbyEventCard } from "@/components/events";
 import { useDemo } from "@/lib/demo-store";
@@ -15,6 +15,7 @@ import { evaluateMeter } from "@/lib/meter";
 import { adviseToday } from "@/lib/suggestions";
 import type { ActivityId, ProtectionId } from "@/lib/risk";
 import { pointsTotal } from "@/lib/plan";
+import { localAir } from "@/lib/localAir";
 import aqiData from "@/data/aqi.json";
 import daily from "@/data/daily.json";
 import forecast from "@/data/forecast.json";
@@ -30,18 +31,20 @@ export default function UserDashboardPage() {
   // check-in (build step 4, owner, 3 Dec 2026). Today's sample AQI keeps Nadia at 140 → 210 Severe.
   const [activity, setActivity] = useState<ActivityId>("rest");
   const [protection, setProtection] = useState<ProtectionId>("none");
-  const aqi = aqiData.today.aqi;
   const profile = state.health;
+  // The air where this person lives, anywhere in Bangladesh (owner, 4 Dec 2026); 140 in Mohammadpur
+  const local = localAir(profile.homeArea);
+  const aqi = local.aqi;
   const overrides = state.admin.ruleOverrides;
-  const tomorrow = forecast.week[0];
+  const tomorrow = { ...forecast.week[0], low: local.scale(forecast.week[0].low), high: local.scale(forecast.week[0].high) };
   const tomorrowLevel = evaluateMeter({ aqi: tomorrow.high, profile }).level.id;
   const { meter, suggestions } = adviseToday({ aqi, profile, checkIn: state.todayCheckIn, activity, protection, overrides, tomorrowLevel });
   // Each part of today in the patient's own colour, with the same check-in, activity and mask as the Today card
   const parts: DayPart[] = forecast.today.parts.map((p) => ({
     id: p.id as DayPart["id"],
-    low: p.low,
-    high: p.high,
-    level: evaluateMeter({ aqi: p.high, profile, checkIn: state.todayCheckIn, activity, protection, overrides }).level.id,
+    low: local.scale(p.low),
+    high: local.scale(p.high),
+    level: evaluateMeter({ aqi: local.scale(p.high), profile, checkIn: state.todayCheckIn, activity, protection, overrides }).level.id,
   }));
   const firstName = state.session?.name.split(" ")[0] ?? "";
   const relieverDays = daily.days.filter((d) => d.day <= TODAY).slice(-7).filter((d) => d.reliever).length;
@@ -52,15 +55,13 @@ export default function UserDashboardPage() {
         eyebrow={l("Thursday 3 December", "বৃহস্পতিবার, ৩ ডিসেম্বর")}
         title={l(`Good morning, ${firstName || "there"}`, `শুভ সকাল${firstName ? `, ${firstName}` : ""}`)}
         subtitle={l(`Day ${TODAY} of your breathing plan`, `শ্বাসের প্ল্যানের ${num(TODAY)} নম্বর দিন`)}
-      >
-        <Pill tone="outline">{l("Demo profile · fictional", "ডেমো প্রোফাইল · কাল্পনিক")}</Pill>
-      </PageHeader>
+      />
       {/* The missing-info banner, one field at a time (owner, 3 Dec 2026: under the greeting) */}
       <MissingInfoBanner className="mb-4" />
 
       <Stagger className="grid gap-4 lg:grid-cols-12">
         <StaggerItem className="col-span-full">
-          <TodayCard aqi={aqi} meter={meter} controls={{ activity, setActivity, protection, setProtection }} />
+          <TodayCard aqi={aqi} area={local.area} meter={meter} controls={{ activity, setActivity, protection, setProtection }} />
         </StaggerItem>
 
         {/* No go-out advice while a danger sign is showing (DESIGN.md #25, #27) */}

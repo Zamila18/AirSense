@@ -121,7 +121,7 @@ function Day30Review() {
         <DayZeroVsThirty factor={state.day30.approved ? state.day30.factor : null} />
         <div className="flex flex-col items-center gap-3 rounded-2xl bg-muted p-4 text-center">
           <span className="text-sm font-medium">Health factor {nadia.healthFactor.start.toFixed(2)} → {(editing ? draft : state.day30.factor).toFixed(2)}</span>
-          <DangerMeter value={preview.effectiveAqi} level={preview.level} compact />
+          <DangerMeter value={preview.score} level={preview.level} compact />
           {editing ? (
             <div className="flex flex-col items-center gap-2">
               <div className="flex flex-wrap justify-center gap-2">
@@ -149,7 +149,7 @@ function Day30Review() {
         </div>
       </div>
       <Notice className="mt-4">
-        Ask Nadia: “{nadia.dayThirty.reviewQuestion}” · Missed tasks alone never raise the level; only symptoms or medical findings do.
+        Ask Nadia: “{nadia.dayThirty.reviewQuestion}”
       </Notice>
       <Link href="/dashboard/plan/checkup" className="mt-3 inline-block text-sm font-medium text-primary">See Nadia&apos;s Day-30 check-up →</Link>
     </Card>
@@ -168,7 +168,6 @@ function NadiaDetail() {
         <Card>
           <CardTitle icon={LineIcon}>Month at a glance: peak flow and local AQI</CardTitle>
           <MonthChart />
-          <p className="mt-2 text-xs text-muted-foreground">Gaps in the peak-flow line are days without a check-in (Days 5, 16, 27), shown as unknown.</p>
         </Card>
       </StaggerItem>
       <StaggerItem>
@@ -236,7 +235,6 @@ export function DoctorPatientView({ id }: { id: string }) {
         title={p.name}
         subtitle={id === "rafiq" ? `${rafiq.age} · ${rafiq.occupation} · ${rafiq.area}` : `${nadia.age} · ${nadia.occupation} · ${nadia.condition} · ${nadia.area} · Day 12 · Level 2`}
       >
-        <Pill tone="outline">Fictional patient</Pill>
       </PageHeader>
       {id === "rafiq" ? <RafiqDetail /> : <NadiaDetail />}
     </>

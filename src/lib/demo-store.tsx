@@ -5,7 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { DEMO_PROFILES, SCHEMA, emptyProfile, type CheckIn, type HealthProfile } from "@/lib/profile";
 import type { Decision } from "@/lib/activityDecision";
-import type { OrgEvent } from "@/lib/events";
+import type { EventPost, OrgEvent } from "@/lib/events";
 import type { InstId } from "@/lib/institutions";
 import type { ShareLevel } from "@/lib/privacy";
 
@@ -36,6 +36,8 @@ export interface DemoState {
   /** Today's check-in details for the health status and the meter: symptoms 0–4 each, night waking, reliever, peak flow, oxygen. */
   todayCheckIn: CheckIn | null;
   taskEntries: Record<string, TaskEntry>;
+  /** Today's AI-suggested activity on Plan › Today: how the person chose to do it, and how far they got. */
+  aiPick: { choice: "outdoor" | "indoor"; status: "planned" | "done" | "skipped"; photo?: string } | null;
   /** Latest checkpoint decision made in the doctor dashboard. */
   checkpoint: { decision: CheckpointDecision; feedback: string } | null;
   /** Day-30 review for Nadia. Sample data starts approved at 1.35. */
@@ -51,6 +53,8 @@ export interface DemoState {
     conditions: string[];
     triggers: string[];
     medicines: Medicine[];
+    /** Profile picture, downscaled in the browser (a data URL) */
+    photo?: string;
   };
   /** The patient's health profile (data/profile-schema.json). The demo account is Nadia's, fictional. */
   health: HealthProfile;
@@ -60,6 +64,13 @@ export interface DemoState {
    * `only`: the popup asks this one question (from the Home banner or the Profile page) and closes.
    */
   onboarding: { at: string; accountId?: string; only?: string } | null;
+  /**
+   * Doctors, schools and employers, and social-service organizations (owner, 4 Dec 2026): their profile
+   * answers (data/account-setup.json), keyed "role:name", and the setup popup that asks for them after
+   * sign-up: the screen reached (a question's index), or one question from the Profile page (`only`).
+   */
+  accountProfiles: Record<string, Record<string, unknown>>;
+  setup: { role: "doctor" | "institution" | "org"; at: number | "intro" | "finish"; only?: string } | null;
   notifications: Record<string, boolean>;
   quietHours: { from: string; to: string };
 
@@ -67,7 +78,7 @@ export interface DemoState {
    * Demo sign-in only. No password is checked or stored; this just records
    * which demo dashboard is open (CLAUDE.md 0.4: no auth logic in Round 1).
    */
-  session: { role: Role; name: string } | null;
+  session: { role: Role; name: string; /** School, employer or social-service accounts: the one organization the account belongs to */ org?: string } | null;
   /** Institutions, parents and community events (owner, 4 Dec 2026). Front-end only. */
   community: Community;
   /** Demo sign-ups, listed in the admin portal (name, role and contact only). */
@@ -94,7 +105,6 @@ export type Role = "user" | "parent" | "doctor" | "institution" | "org" | "admin
 export type ViewAs = "admin" | "lead" | "health" | "member";
 
 export interface Community {
-  inst: InstId;
   viewAs: ViewAs;
   /** The morning check has been run today (demo button) */
   morningCheck: boolean;
@@ -119,7 +129,12 @@ export interface Community {
   eventChanges: Record<string, { status: "postponed" | "cancelled"; reason: string }>;
   /** Events whose one "new event near you" notice was sent */
   notified: string[];
-  socialOrg: "o-waste" | "o-green";
+  /** The host's edits to its events (Facebook-style hosting, owner, 4 Dec 2026) */
+  eventEdits: Record<string, Partial<OrgEvent>>;
+  /** Cover photos the host uploaded, as downscaled JPEG data URLs; "" when it removed the photo */
+  eventCovers: Record<string, string>;
+  /** The host's own posts on each event, newest first */
+  eventPosts: Record<string, EventPost[]>;
 }
 
 export interface RuleOverrides {
@@ -141,6 +156,7 @@ export const INITIAL_STATE: DemoState = {
   checkInToday: null,
   todayCheckIn: null,
   taskEntries: {},
+  aiPick: null,
   checkpoint: null,
   day30: { approved: true, factor: 1.35 },
   booking: null,
@@ -160,11 +176,12 @@ export const INITIAL_STATE: DemoState = {
   },
   health: structuredClone(DEMO_PROFILES.nadia),
   onboarding: null,
+  accountProfiles: {},
+  setup: null,
   notifications: { poorAir: true, carry: true, take: true, checkIn: true, plan: true, reports: true },
   quietHours: { from: "22:00", to: "07:00" },
   session: null,
   community: {
-    inst: "gv",
     viewAs: "admin",
     morningCheck: false,
     decisions: {},
@@ -179,7 +196,9 @@ export const INITIAL_STATE: DemoState = {
     posted: [],
     eventChanges: {},
     notified: [],
-    socialOrg: "o-waste",
+    eventEdits: {},
+    eventCovers: {},
+    eventPosts: {},
   },
   signups: [],
   admin: {
@@ -213,13 +232,41 @@ export const ROLE_LABEL: Record<Role, string> = {
   admin: "Admin",
 };
 
+export type SocialOrgId = "o-waste" | "o-green";
+
+/**
+ * Demo organization accounts (owner, 4 Dec 2026): each account belongs to exactly one organization,
+ * chosen at sign-in, so a school's account never shows the factory and the reverse.
+ */
+export const DEMO_ORG_ACCOUNTS = {
+  institution: [
+    { org: "gv" as InstId, name: "Green Valley School", kind: "school", contact: "principal@greenvalley.example" },
+    { org: "dg" as InstId, name: "Nilachol Garments Ltd", kind: "employer", contact: "hr@nilachol.example" },
+  ],
+  org: [
+    { org: "o-waste" as SocialOrgId, name: "Dhaka City Waste Team", kind: "city team", contact: "waste-team@example.org" },
+    { org: "o-green" as SocialOrgId, name: "Green Dhaka Volunteers", kind: "NGO", contact: "hello@greendhaka.example" },
+  ],
+};
+export type OrgAccount = (typeof DEMO_ORG_ACCOUNTS)["institution" | "org"][number];
+
+/** The signed-in account's institution (the demo school if none is recorded) */
+export function sessionInst(s: DemoState): InstId {
+  return DEMO_ORG_ACCOUNTS.institution.find((a) => a.org === s.session?.org)?.org ?? "gv";
+}
+
+/** The signed-in account's social-service organization (the demo city team if none is recorded) */
+export function sessionSocialOrg(s: DemoState): SocialOrgId {
+  return DEMO_ORG_ACCOUNTS.org.find((a) => a.org === s.session?.org)?.org ?? "o-waste";
+}
+
 export const DEMO_NAMES: Record<Role, string> = {
   user: "Nadia Rahman",
-  parent: "Nusrat (demo parent)",
+  parent: "Nusrat Akter",
   doctor: "Dr. Farhana Islam",
-  institution: "Green Valley School (demo)",
-  org: "Dhaka City Waste Team (sample)",
-  admin: "Platform admin (demo)",
+  institution: "Green Valley School",
+  org: "Dhaka City Waste Team",
+  admin: "Platform admin",
 };
 
 /**
@@ -299,7 +346,12 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (loaded) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (!loaded) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // The browser's storage is full (large photos): keep working in memory.
+    }
   }, [state, loaded]);
 
   const update = useCallback((fn: (s: DemoState) => DemoState) => setState(fn), []);

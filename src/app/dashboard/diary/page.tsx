@@ -41,7 +41,7 @@ export default function DiaryPage() {
 
   return (
     <>
-      <PageHeader title="Check-in & diary" subtitle="A quick daily note helps you and your doctor see how air affects your breathing." />
+      <PageHeader title="Check-in & diary" subtitle="How is your breathing today?" />
       <Stagger className="grid gap-5 lg:grid-cols-2">
         <StaggerItem>
           <Card className="h-full">

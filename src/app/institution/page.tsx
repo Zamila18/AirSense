@@ -5,7 +5,7 @@
 // and only then does a message go to parents or workers (shown as a simulation).
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarClock, Wind, Thermometer, Send, Bell, Play, Info, TriangleAlert, Undo2 } from "lucide-react";
+import { CalendarClock, Wind, Thermometer, Send, Bell, Play, TriangleAlert, Undo2 } from "lucide-react";
 import { PageHeader, Pill, Btn, Notice, Stagger, StaggerItem, Field, inputClass, Segmented } from "@/components/kit";
 import { Panel, PanelTitle, StatCard, useToast } from "@/components/dash";
 import { InstitutionBar, DecisionPill, AqiChip, Denied, ReasonList, useInstView, tx, TODAY, NOW_TIME, DECISION_ICON, INSTITUTION_ROLES } from "@/components/org";
@@ -61,7 +61,6 @@ export default function InstitutionPage() {
         title={tx(l, inst.name)}
         subtitle={l("Outdoor activities checked against the air, heat and weather forecast.", "বাইরের কার্যক্রম বাতাস, গরম আর আবহাওয়ার পূর্বাভাসের সাথে মিলিয়ে দেখা হচ্ছে।")}
       >
-        <Pill tone="outline">{l("Demo · fictional", "ডেমো · কাল্পনিক")}</Pill>
       </PageHeader>
       <InstitutionBar />
 
@@ -86,9 +85,9 @@ export default function InstitutionPage() {
                 <Bell className="mt-0.5 size-4.5 shrink-0" />
                 <div className="text-sm">
                   {c.morningCheck ? (
-                    <><b>{l(`${needs.length} activit${needs.length === 1 ? "y needs" : "ies need"} a decision.`, `${num(needs.length)}টি কার্যক্রমে সিদ্ধান্ত দরকার।`)}</b> {l("The suggestion is pre-selected; nothing is sent until someone confirms.", "প্রস্তাবটি আগে থেকে বাছাই করা আছে; কেউ নিশ্চিত না করা পর্যন্ত কিছু পাঠানো হয় না।")}</>
+                    <><b>{l(`${needs.length} activit${needs.length === 1 ? "y needs" : "ies need"} a decision.`, `${num(needs.length)}টি কার্যক্রমে সিদ্ধান্ত দরকার।`)}</b></>
                   ) : (
-                    <>{l("The morning check runs at 6:30 AM every school or work day. In the demo, run it now.", "প্রতিটি কাজের দিনে সকাল ৬:৩০-এ সকালের যাচাই চলে। ডেমোতে এখনই চালান।")}</>
+                    <>{l("The morning check runs at 6:30 AM every school or work day. Run it now to check today's plan.", "প্রতিটি কাজের দিনে সকাল ৬:৩০-এ সকালের যাচাই চলে। আজকের পরিকল্পনা দেখতে এখনই চালান।")}</>
                   )}
                   <div className="mt-1 text-xs text-muted-foreground">{l(`If nobody decides by 30 minutes before the start, the admin gets a reminder. Rules ${rules.version}, illustrative, not yet approved by a medical advisor.`, `শুরুর ৩০ মিনিট আগেও সিদ্ধান্ত না হলে প্রশাসককে মনে করানো হয়। নিয়ম ${rules.version}, উদাহরণমাত্র, এখনো চিকিৎসা উপদেষ্টার অনুমোদন পায়নি।`)}</div>
                 </div>
@@ -186,7 +185,7 @@ function DecisionPanel({ e }: { e: Evaluated }) {
     }));
     toast(
       l("Decision confirmed", "সিদ্ধান্ত নিশ্চিত"),
-      choice === "continue" ? l("Nothing to send: it goes ahead", "পাঠানোর কিছু নেই: যথারীতি চলবে") : l(`Sent (simulation) to ${e.group.size} ${school ? "parents" : "workers"}`, `${num(e.group.size)} জন ${school ? "অভিভাবককে" : "কর্মীকে"} পাঠানো হয়েছে (সিমুলেশন)`),
+      choice === "continue" ? l("Nothing to send: it goes ahead", "পাঠানোর কিছু নেই: যথারীতি চলবে") : l(`Sent to ${e.group.size} ${school ? "parents" : "workers"}`, `${num(e.group.size)} জন ${school ? "অভিভাবককে" : "কর্মীকে"} পাঠানো হয়েছে`),
     );
   };
   const undo = () =>
@@ -251,7 +250,6 @@ function DecisionPanel({ e }: { e: Evaluated }) {
               </button>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">{l("Forecast confidence: medium (sample). Forecasts can change; we'll tell you if this slot gets worse.", "পূর্বাভাসের নিশ্চয়তা: মাঝারি (নমুনা)। পূর্বাভাস বদলাতে পারে; এই সময় খারাপ হলে জানানো হবে।")}{inst.blackoutNote ? ` ${l("Skipped:", "বাদ:")} ${tx(l, inst.blackoutNote)}.` : ""}</p>
         </div>
       )}
 
@@ -285,13 +283,12 @@ function DecisionPanel({ e }: { e: Evaluated }) {
             <Segmented<"en" | "bn"> label={l("Message language", "বার্তার ভাষা")} value={msgLang} onChange={setMsgLang} options={[{ value: "en", label: "English" }, { value: "bn", label: "বাংলা" }]} />
           </div>
           <blockquote lang={msgLang} className="rounded-2xl bg-muted/60 p-4 text-sm leading-relaxed ring-1 ring-inset ring-foreground/[0.07]">{message[msgLang]}</blockquote>
-          <p className="flex items-start gap-1.5 text-xs text-muted-foreground"><Info className="mt-0.5 size-3.5 shrink-0" />{school ? l("Each parent gets their own chosen language. Everyone gets the same reliever line, so no message shows which child has a condition. Bangla to be checked by a native speaker.", "প্রত্যেক অভিভাবক নিজের বাছাই করা ভাষায় পান। রিলিভারের লাইনটি সবার জন্য একই, তাই কোন শিশুর অসুখ আছে তা বোঝা যায় না। বাংলা লেখাটি একজন মাতৃভাষী যাচাই করবেন।") : l("Each worker gets their own chosen language. Workers without a smartphone are briefed in person by their supervisor. Bangla to be checked by a native speaker.", "প্রত্যেক কর্মী নিজের বাছাই করা ভাষায় পান। যাঁদের স্মার্টফোন নেই, সুপারভাইজার তাঁদের সরাসরি জানান। বাংলা লেখাটি একজন মাতৃভাষী যাচাই করবেন।")}</p>
         </div>
       )}
 
       {!confirmed && mayDecide && (
         <Btn size="lg" className="glaze" disabled={(override && !reason.trim()) || needsAdmin || (choice !== "continue" && !maySend)} onClick={confirm}>
-          <Send /> {choice === "continue" ? l("Confirm: go ahead", "নিশ্চিত: যথারীতি চলবে") : school ? l(`Confirm and send to ${e.group.size} parents (simulation)`, `নিশ্চিত করে ${num(e.group.size)} জন অভিভাবককে পাঠান (সিমুলেশন)`) : l(`Confirm and send to ${e.group.size} workers (simulation)`, `নিশ্চিত করে ${num(e.group.size)} জন কর্মীকে পাঠান (সিমুলেশন)`)}
+          <Send /> {choice === "continue" ? l("Confirm: go ahead", "নিশ্চিত: যথারীতি চলবে") : school ? l(`Confirm and send to ${e.group.size} parents`, `নিশ্চিত করে ${num(e.group.size)} জন অভিভাবককে পাঠান`) : l(`Confirm and send to ${e.group.size} workers`, `নিশ্চিত করে ${num(e.group.size)} জন কর্মীকে পাঠান`)}
         </Btn>
       )}
     </Panel>

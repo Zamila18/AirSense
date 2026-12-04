@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Backpack, HeartPulse, Siren, Check, LogOut, Megaphone, Info } from "lucide-react";
-import { PageHeader, Pill, Btn, Notice, Chip, Stagger, StaggerItem } from "@/components/kit";
+import { PageHeader, Btn, Notice, Chip, Stagger, StaggerItem } from "@/components/kit";
 import { Panel, PanelTitle, useToast } from "@/components/dash";
 import { InstitutionBar, DecisionPill, AqiChip, ReasonList, useInstView, tx, TODAY, NOW_TIME } from "@/components/org";
 import { SharePicker, AccessLog } from "@/components/sharing";
@@ -79,7 +79,6 @@ export default function MyDayPage() {
   return (
     <>
       <PageHeader eyebrow={l("Thursday 3 December", "বৃহস্পতিবার, ৩ ডিসেম্বর")} title={l(`My day · ${me.name.en}`, `আমার দিন · ${me.name.bn}`)} subtitle={`${tx(l, group.name)} · ${tx(l, inst.name)}`}>
-        <Pill tone="outline">{l("Demo · fictional", "ডেমো · কাল্পনিক")}</Pill>
       </PageHeader>
       <InstitutionBar />
       {v.viewAs !== "member" && (
@@ -94,7 +93,7 @@ export default function MyDayPage() {
       {left ? (
         <Panel className="flex flex-col gap-3">
           <p className="text-sm">{l("You left this institution. Its notices and schedule no longer reach you, and it sees nothing about your health.", "আপনি এই প্রতিষ্ঠান ছেড়েছেন। এর নোটিশ আর সময়সূচি আর আসবে না, আর আপনার স্বাস্থ্যের কিছুই দেখবে না।")}</p>
-          <Btn variant="outline" className="self-start" onClick={() => update((s) => ({ ...s, community: { ...s.community, left: s.community.left.filter((x) => x !== me.id) } }))}>{l("Rejoin (demo)", "আবার যোগ দিন (ডেমো)")}</Btn>
+          <Btn variant="outline" className="self-start" onClick={() => update((s) => ({ ...s, community: { ...s.community, left: s.community.left.filter((x) => x !== me.id) } }))}>{l("Rejoin", "আবার যোগ দিন")}</Btn>
         </Panel>
       ) : (
         <Stagger className="grid gap-4 lg:grid-cols-12">

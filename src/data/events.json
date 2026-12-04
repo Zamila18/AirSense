@@ -1,5 +1,5 @@
 {
-  "_note": "Sample data. Fictional community events posted by fictional organizations. Events only inform and encourage: joining is voluntary, the app does not run them and they earn no points. Area positions are approximate. Organizer updates, helper goals and organizer figures are fictional.",
+  "_note": "Sample data. Fictional community events posted by fictional organizations. Events only inform and encourage: joining is voluntary, the app does not run them and they earn no points. Area positions are approximate. Organizer updates, helper goals and organizer figures are fictional. Cover photos: ev1, ev6 and ev8 use photos the owner supplied on 4 Dec 2026 (public/events/); the other events use drawn covers.",
   "areas": {
     "Mohammadpur": [
       23.7662,
@@ -78,35 +78,35 @@
   },
   "orgs": {
     "o-waste": {
-      "en": "Dhaka City Waste Team (sample)",
-      "bn": "ঢাকা সিটি বর্জ্য দল (নমুনা)",
+      "en": "Dhaka City Waste Team",
+      "bn": "ঢাকা সিটি বর্জ্য দল",
       "kind": {
         "en": "City corporation team",
         "bn": "সিটি কর্পোরেশন দল"
       },
       "verified": true,
-      "contact": "01900-000001 (sample)",
+      "contact": "01900-000001",
       "pastEvents": 24,
       "helpers": 610,
       "about": {
-        "en": "Clears waste points and stops burning in the west zone. Fictional team for the demo.",
-        "bn": "পশ্চিম অঞ্চলে ময়লার স্তূপ সরায় আর পোড়ানো বন্ধ করে। ডেমোর জন্য কাল্পনিক দল।"
+        "en": "Clears waste points and stops burning in the west zone.",
+        "bn": "পশ্চিম অঞ্চলে ময়লার স্তূপ সরায় আর পোড়ানো বন্ধ করে।"
       }
     },
     "o-green": {
-      "en": "Green Dhaka Volunteers (sample)",
-      "bn": "গ্রিন ঢাকা স্বেচ্ছাসেবক (নমুনা)",
+      "en": "Green Dhaka Volunteers",
+      "bn": "গ্রিন ঢাকা স্বেচ্ছাসেবক",
       "kind": {
         "en": "NGO",
         "bn": "এনজিও"
       },
       "verified": true,
-      "contact": "01900-000002 (sample)",
+      "contact": "01900-000002",
       "pastEvents": 41,
       "helpers": 1280,
       "about": {
-        "en": "Volunteers planting trees and running clean-air walks across Dhaka. Fictional NGO for the demo.",
-        "bn": "ঢাকাজুড়ে গাছ লাগান আর নির্মল বাতাসের হাঁটা আয়োজন করেন এমন স্বেচ্ছাসেবকেরা। ডেমোর জন্য কাল্পনিক এনজিও।"
+        "en": "Volunteers planting trees and running clean-air walks across Dhaka.",
+        "bn": "ঢাকাজুড়ে গাছ লাগান আর নির্মল বাতাসের হাঁটা আয়োজন করেন এমন স্বেচ্ছাসেবকেরা।"
       }
     }
   },
@@ -141,6 +141,7 @@
         "en": "Krishi Market back road clean-up",
         "bn": "কৃষি মার্কেটের পেছনের রাস্তায় পরিচ্ছন্নতা অভিযান"
       },
+      "cover": "/events/ev1-krishi-market.jpg",
       "area": "Mohammadpur",
       "place": {
         "en": "Krishi Market back road, by the waste point",
@@ -430,6 +431,7 @@
         "en": "Motijheel footpath clean-up",
         "bn": "মতিঝিল ফুটপাত পরিচ্ছন্নতা অভিযান"
       },
+      "cover": "/events/ev6-motijheel.jpg",
       "area": "Motijheel",
       "place": {
         "en": "Shapla Chattar, north footpath",
@@ -524,6 +526,60 @@
           "text": {
             "en": "Students from two schools are joining. Parents are welcome too.",
             "bn": "দুটি স্কুলের শিক্ষার্থীরা যোগ দিচ্ছে। অভিভাবকেরাও আসতে পারেন।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ev8",
+      "type": "cleanup",
+      "org": "o-waste",
+      "title": {
+        "en": "Ramchandrapur canal clean-up",
+        "bn": "রামচন্দ্রপুর খাল পরিচ্ছন্নতা অভিযান"
+      },
+      "cover": "/events/ev8-ramchandrapur-canal.jpg",
+      "area": "Mohammadpur",
+      "place": {
+        "en": "Ramchandrapur canal, Beribadh end",
+        "bn": "রামচন্দ্রপুর খাল, বেড়িবাঁধের দিক"
+      },
+      "position": [
+        23.758,
+        90.348
+      ],
+      "date": "2026-12-12",
+      "start": "07:00",
+      "end": "10:00",
+      "description": {
+        "en": "Pull the plastic and rubbish out of the canal and off its banks, before it is piled up and burned at night. Gumboots, gloves and masks provided.",
+        "bn": "খাল আর তার পাড় থেকে প্লাস্টিক ও ময়লা তুলে ফেলুন, যাতে রাতে তা জড়ো করে পোড়ানো না হয়। গামবুট, গ্লাভস আর মাস্ক দেওয়া হবে।"
+      },
+      "bring": [
+        {
+          "en": "Old clothes that can get muddy",
+          "bn": "কাদা লাগলেও চলে এমন পুরোনো কাপড়"
+        },
+        {
+          "en": "Water",
+          "bn": "পানি"
+        }
+      ],
+      "forecast": {
+        "aqi": 128,
+        "temp": 17
+      },
+      "interested": 63,
+      "goal": 60,
+      "updates": [
+        {
+          "ago": {
+            "en": "2 days ago",
+            "bn": "২ দিন আগে"
+          },
+          "text": {
+            "en": "Boots and gloves for the first 60 people. Please do not step into the water without boots.",
+            "bn": "প্রথম ৬০ জনের জন্য বুট আর গ্লাভস আছে। বুট ছাড়া পানিতে নামবেন না।"
           }
         }
       ]

@@ -1,8 +1,8 @@
 "use client";
 
 // DESIGN.md #14: the two bars must look clearly different.
-// Doctor's tasks = teal + stethoscope. Personal activities = leaf green + leaf.
-// Both measure tasks done, never health.
+// Doctor's tasks = black bar + stethoscope. Personal activities = grey segments + leaf.
+// Both measure tasks done, never health. The count sits beside the %, so no caption repeats it.
 import { motion } from "motion/react";
 import { Stethoscope, Leaf, Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -42,12 +42,13 @@ export function TaskProgressBar({ label, done, total, detail, className }: {
           </span>
           {label}
         </span>
-        <span className="font-semibold tabular-nums text-primary">{n(p)}%</span>
+        <span className="flex items-baseline gap-2 tabular-nums">
+          <span className="text-xs text-muted-foreground">{l(`${done} of ${total}`, `${n(total)}টার ${n(done)}টা`)}</span>
+          <span className="font-semibold text-primary">{n(p)}%</span>
+        </span>
       </div>
       <Track value={p} color="bg-primary" />
-      <span className="text-xs text-muted-foreground">
-        {detail ?? l(`${done} of ${total} completed · ${p}%`, `${n(total)}টার মধ্যে ${n(done)}টা শেষ · ${n(p)}%`)}
-      </span>
+      {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
     </div>
   );
 }
@@ -68,7 +69,10 @@ export function ActivityProgressBar({ label, done, total, className }: {
           </span>
           {label}
         </span>
-        <span className="font-semibold tabular-nums text-foreground">{p}%</span>
+        <span className="flex items-baseline gap-2 tabular-nums">
+          <span className="text-xs text-muted-foreground">{done} of {total}</span>
+          <span className="font-semibold text-foreground">{p}%</span>
+        </span>
       </div>
       {/* One segment per activity, in grey (DESIGN.md #14, #30) */}
       <div className="flex gap-1.5">
@@ -76,9 +80,6 @@ export function ActivityProgressBar({ label, done, total, className }: {
           <Track key={i} value={i < done ? 100 : 0} color="bg-muted-foreground" className="h-3 flex-1" />
         ))}
       </div>
-      <span className="text-xs text-muted-foreground">
-        {label} · {done} of {total} activities completed
-      </span>
     </div>
   );
 }
@@ -105,8 +106,8 @@ export function PointsBar({ earned, needed, paused }: { earned: number; needed: 
         {paused
           ? l("Points are paused while urgent guidance is shown.", "জরুরি পরামর্শ দেখানোর সময় পয়েন্ট জমা বন্ধ থাকে।")
           : remaining === 0
-            ? l(`${earned} / ${needed} – next consultation free · 0 points remaining`, `${n(earned)} / ${n(needed)} – পরের পরামর্শ ফ্রি · আর কোনো পয়েন্ট লাগবে না`)
-            : l(`${remaining} points remaining before your free follow-up`, `ফ্রি ফলো-আপের জন্য আর ${n(remaining)} পয়েন্ট লাগবে`)}
+            ? l("Your next follow-up is free.", "আপনার পরের ফলো-আপ ফ্রি।")
+            : l(`${remaining} more points to a free follow-up`, `ফ্রি ফলো-আপের জন্য আর ${n(remaining)} পয়েন্ট`)}
       </span>
     </div>
   );

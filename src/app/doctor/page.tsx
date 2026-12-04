@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Users, Flag, MessageCircleQuestion, AlertTriangle, Hourglass, FilePlus2, Video, BadgeCheck, ChevronRight, CalendarClock } from "lucide-react";
-import { PageHeader, Pill, Stagger, StaggerItem } from "@/components/kit";
+import { PageHeader, Stagger, StaggerItem } from "@/components/kit";
 import { Panel, PanelTitle, StatCard, Legend, DeltaChip, TipsCard, Board, BoardCard, Initials, NEUTRAL_STEPS, type BoardColumn } from "@/components/dash";
 import { AqiFlowCharts, AQI_SERIES, FLOW_SERIES } from "@/components/charts";
 import { useDemo } from "@/lib/demo-store";
@@ -73,7 +73,6 @@ export default function DoctorDashboardPage() {
   return (
     <>
       <PageHeader eyebrow="Thursday 3 December" title="Good morning, Dr. Farhana" subtitle="Decisions you make here update the patient's app.">
-        <Pill tone="outline">Demo doctor · all patients fictional</Pill>
         <Link href="/doctor/new" className="glaze inline-flex h-9 items-center gap-2 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90">
           <FilePlus2 className="size-3.5" /> New plan
         </Link>
@@ -81,7 +80,7 @@ export default function DoctorDashboardPage() {
 
       <Stagger className="grid gap-4 lg:grid-cols-12">
         <StaggerItem className="col-span-full grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard label="Patients on a plan" icon={Users} tone="primary" value={2 + (started ? 1 : 0)} foot="All fictional" />
+          <StatCard label="Patients on a plan" icon={Users} tone="primary" value={2 + (started ? 1 : 0)} foot="Under your care" />
           <StatCard label="Checkpoints due" icon={Flag} tone="violet" value={state.checkpoint ? 0 : 1} foot={state.checkpoint ? "All reviewed" : "Nadia · Day 10 checkpoint"} footTone={state.checkpoint ? "good" : "muted"} />
           <StatCard label="Questions waiting" icon={MessageCircleQuestion} tone="sky" value={1 + newQuestions} foot="From task notes" />
           <StatCard label="Video consults today" icon={Video} tone="amber" value={2} foot="Booked by patients" />
@@ -97,7 +96,7 @@ export default function DoctorDashboardPage() {
 
         <StaggerItem className="lg:col-span-8">
           <Panel className="h-full">
-            <PanelTitle sub={`${nadia.name} (fictional) · Day 1–${TODAY}. Local AQI beside morning peak flow.`}>Patient trend</PanelTitle>
+            <PanelTitle sub={`${nadia.name} · Day 1–${TODAY}. Local AQI beside morning peak flow.`}>Patient trend</PanelTitle>
             <div className="mb-4">
               <Legend
                 items={[
@@ -153,7 +152,6 @@ function PatientTile({ p, col }: { p: PatientCard; col: string }) {
       </div>
       <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
         <span>{p.plan}</span>
-        <span className="rounded-full border border-dashed px-1.5 py-px">Fictional</span>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {p.flags.map(({ icon: Icon, label, tone }) => (

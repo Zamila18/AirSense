@@ -5,13 +5,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, UserPlus, CheckCircle2 } from "lucide-react";
-import { Field, inputClass, Btn, Chip, Notice } from "@/components/kit";
-import { AuthFrame, DemoAuthNote, ROLE_OPTIONS, RoleSubChoice, parseRole, tabOf, type PublicRole } from "@/components/auth";
+import { Field, inputClass, Btn, Chip } from "@/components/kit";
+import { AuthFrame, ROLE_OPTIONS, RoleSubChoice, parseRole, tabOf, type PublicRole } from "@/components/auth";
 import { useDemo, ROLE_HOME, ROLE_LABEL, newPatient } from "@/lib/demo-store";
 import misc from "@/data/misc.json";
 
 const ORG_TYPES = ["City corporation", "Department of Environment", "NGO", "Clean-up partner"];
 const INSTITUTION_TYPES = ["School", "College", "University", "Office", "Factory", "Construction firm"];
+/** Employers open the demo factory's sample data; schools, colleges and universities the demo school's */
+const EMPLOYER_TYPES = ["Office", "Factory", "Construction firm"];
 const SPECIALTIES = ["Pulmonologist", "Child lung specialist", "Allergy specialist", "General physician", "Internal medicine"];
 const LANGS = ["Bangla", "English"];
 
@@ -57,7 +59,8 @@ function SignupForm() {
             : `${role === "institution" ? instType : orgType} · ${areasCovered.join(", ") || "No areas yet"}`;
     update((s) => ({
       ...s,
-      session: { role, name },
+      // An organization account belongs to one organization; its dashboard shows that kind's sample data
+      session: { role, name, org: role === "institution" ? (EMPLOYER_TYPES.includes(instType) ? "dg" : "gv") : role === "org" ? (orgType === "NGO" ? "o-green" : "o-waste") : undefined },
       signups: [{ id, role, name, contact, detail, joined: "Today" }, ...s.signups],
       ...(role === "user" ? newPatient(name, id) : {}),
     }));
@@ -78,7 +81,6 @@ function SignupForm() {
             </button>
           ))}
         </div>
-        <DemoAuthNote />
         <p className="text-center text-sm text-muted-foreground">Already have an account? <Link href="/login" className="font-semibold text-primary">Log in</Link></p>
       </AuthFrame>
     );
@@ -145,14 +147,12 @@ function SignupForm() {
                 <input type="checkbox" className="mt-0.5 size-5 accent-[var(--primary)]" checked={participating} onChange={(e) => setParticipating(e.target.checked)} />
                 <span><span className="font-medium">Join as a participating doctor</span><br /><span className="text-muted-foreground">Patients can redeem green points for a free follow-up with you, funded by a partner clinic.</span></span>
               </label>
-              <Notice>The admin team verifies your BMDC registration before you can see patients.</Notice>
             </>
           )}
 
           {/* Password field is for show: its value is never read or stored. */}
           <Field label="Password"><input type="password" className={inputClass} placeholder="••••••••" autoComplete="off" /></Field>
           <Btn type="submit" size="lg" className="glaze"><UserPlus /> Create account</Btn>
-          <DemoAuthNote />
         </motion.form>
       </AnimatePresence>
       <p className="flex items-center justify-center gap-1.5 text-center text-sm text-muted-foreground">

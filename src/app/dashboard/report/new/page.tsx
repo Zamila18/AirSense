@@ -48,7 +48,7 @@ export default function NewReportPage() {
             <div className="text-sm text-muted-foreground">Your tracking ID</div>
             <div className="font-mono text-2xl font-semibold">{submittedId}</div>
             <p className="max-w-sm text-sm text-muted-foreground">
-              Sample: in the real app, reports are checked and forwarded to the right team, such as the city corporation waste team.
+              We check each report and forward it to the right team, such as the city corporation waste team.
             </p>
             <div className="flex gap-2">
               <BtnLink href="/dashboard/reports">My reports</BtnLink>
@@ -67,7 +67,7 @@ export default function NewReportPage() {
   return (
     <>
       <Link href="/dashboard/reports" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-primary"><ArrowLeft className="size-4" /> My reports</Link>
-      <PageHeader title="Report pollution" subtitle="Takes under a minute. Pick what you see, add a photo and where it is." />
+      <PageHeader title="Report pollution" subtitle="Takes under a minute." />
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardTitle>1. What do you see?</CardTitle>
@@ -105,7 +105,7 @@ export default function NewReportPage() {
             <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed p-8 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground">
               <Camera className="size-8" />
               Add a photo
-              <span className="text-xs">Preview only: the photo stays on your device in this demo</span>
+              <span className="text-xs">JPG or PNG, from your camera or gallery</span>
               <input
                 type="file"
                 accept="image/*"
@@ -123,7 +123,7 @@ export default function NewReportPage() {
                 <MapPin className="absolute top-3 left-3 size-4 text-muted-foreground" />
                 <input className={`${inputClass} pl-9`} value={location} onChange={(e) => setLocation(e.target.value)} />
               </div>
-              <Btn variant="outline" aria-label="Use my area" onClick={() => setLocation("Near you, Mohammadpur (sample)")}><LocateFixed /></Btn>
+              <Btn variant="outline" aria-label="Use my area" onClick={() => setLocation("Near you, Mohammadpur")}><LocateFixed /></Btn>
             </div>
           </Field>
           <Field label="Note (optional)">

@@ -29,10 +29,29 @@ export interface OrgEvent {
   interested: number;
   /** Helpers the organizer hopes for */
   goal?: number;
-  /** The organizer's posts on the event page, newest first */
-  updates?: { ago: Localized; text: Localized }[];
+  /** The organizer's posts on the event page, newest first (pinned ones on top) */
+  updates?: EventUpdate[];
   status?: "postponed" | "cancelled";
   statusReason?: Localized;
+  /** A cover photo: the event's own (/events/…) or one the host uploaded (a data URL). The drawn cover shows otherwise */
+  cover?: string;
+}
+
+export interface EventUpdate {
+  ago: Localized;
+  text: Localized;
+  /** Set on the host's own posts, which it can pin or delete */
+  id?: string;
+  photo?: string;
+  pinned?: boolean;
+}
+
+/** A post the host wrote on its event in this browser */
+export interface EventPost {
+  id: string;
+  text: string;
+  photo?: string;
+  pinned?: boolean;
 }
 
 export const SAMPLE_EVENTS = data.events as unknown as OrgEvent[];
@@ -132,9 +151,9 @@ export function icsFor(ev: OrgEvent, url: string) {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//AirSense//Community events (demo)//EN",
+    "PRODID:-//AirSense//Community events//EN",
     "BEGIN:VEVENT",
-    `UID:${ev.id}@airsense.demo`,
+    `UID:${ev.id}@airsense.local`,
     `DTSTAMP:${stamp(ev.date, ev.start)}`,
     `DTSTART:${stamp(ev.date, ev.start)}`,
     `DTEND:${stamp(ev.date, ev.end)}`,

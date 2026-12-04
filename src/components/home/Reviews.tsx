@@ -88,7 +88,6 @@ function ReviewCard({ r }: { r: Review }) {
           <span className="block font-semibold">{l(r.name, r.bn.name)}</span>
           <span className="block text-sm text-muted-foreground">{l(r.role, r.bn.role)}</span>
         </span>
-        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-muted-foreground">{l("Fictional", "কাল্পনিক")}</span>
       </div>
     </li>
   );
@@ -111,11 +110,11 @@ function Row({ reviews, reverse, hidden }: { reviews: Review[]; reverse?: boolea
 export function Reviews() {
   const l = useL();
   return (
-    <section aria-label={l("Sample reviews", "নমুনা রিভিউ")} className="section-pad-flush">
+    <section aria-label={l("Reviews", "রিভিউ")} className="section-pad-flush">
       <div className="container-wide">
         <SectionHeading
           center
-          eyebrow={l("Sample reviews · fictional people", "নমুনা রিভিউ · কাল্পনিক মানুষ")}
+          eyebrow={l("Reviews", "রিভিউ")}
           title={l("Made for life in Dhaka", "ঢাকার রোজকার জীবনের জন্য")}
           sub={l(
             "Round 1 mock-up: these reviews show the kind of feedback we design for. The people are not real.",

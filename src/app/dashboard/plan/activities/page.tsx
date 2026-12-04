@@ -39,7 +39,7 @@ export default function PlanActivitiesPage() {
 
   return (
     <>
-      <PlanHeader subtitle="Optional activities for you alone, suggested from your interests, ability, breathing check-in and local air. They earn green points toward a free follow-up." />
+      <PlanHeader />
       <Stagger className="grid gap-5 lg:grid-cols-3">
         <StaggerItem className="lg:col-span-3">
           <Card className="grid gap-6 md:grid-cols-2">
@@ -67,16 +67,13 @@ export default function PlanActivitiesPage() {
                         <span className="font-semibold">{a.count > 1 ? `${a.count} × ` : ""}{a.title}</span>
                         <Pill tone="leaf"><CheckCircle2 className="size-3" /> Done · Day{a.count > 1 && "days" in a ? "s" : ""} {days}</Pill>
                       </div>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                        <span className="flex items-center gap-1.5"><Gift className="size-4" /> {a.pointsEach} points each</span>
-                        <span className="flex items-center gap-1.5">
-                          {a.confirmedBy === "Photo" ? <Camera className="size-4" /> : <FileText className="size-4" />}
-                          Confirmed by: {a.confirmedBy.toLowerCase()}
-                        </span>
-                        <span className="flex items-center gap-1.5">{a.outdoor ? <Sun className="size-4" /> : <HomeIcon className="size-4" />}{a.outdoor ? "Outdoor, cleaner-air slots only" : "Indoor"}</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        <Pill><Gift className="size-3" /> {a.pointsEach} each</Pill>
+                        <Pill>{a.confirmedBy === "Photo" ? <Camera className="size-3" /> : <FileText className="size-3" />} {a.confirmedBy}</Pill>
+                        <Pill>{a.outdoor ? <Sun className="size-3" /> : <HomeIcon className="size-3" />} {a.outdoor ? "Outdoor, cleaner air" : "Indoor"}</Pill>
                       </div>
                       {"indoorAlternative" in a && a.indoorAlternative && (
-                        <span className="text-sm text-muted-foreground">Indoor alternative (same points): {a.indoorAlternative}</span>
+                        <span className="text-sm text-muted-foreground">Or at home: {a.indoorAlternative}</span>
                       )}
                     </div>
                     <span className="shrink-0 text-lg font-semibold text-foreground tabular-nums">+{a.count * a.pointsEach}</span>
@@ -98,7 +95,6 @@ export default function PlanActivitiesPage() {
               <PhotoMock label="Sapling · Day 13" />
               <PhotoMock label="Care check · Day 19" />
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">Drawn placeholders, not real photos. In the app, a photo confirms the activity.</p>
           </Card>
 
           <Card>
@@ -109,15 +105,14 @@ export default function PlanActivitiesPage() {
               <Notice tone="leaf" icon={CheckCircle2}>{misc.messages.points}</Notice>
             )}
             <p className="mt-3 text-sm text-muted-foreground">
-              Sample rule: {activities.pointsRule.pointsPerFreeFollowUp} points = one free follow-up consultation. Redeem them when you book your next appointment with a
-              participating doctor.
+              {activities.pointsRule.pointsPerFreeFollowUp} points = one free follow-up with a participating doctor.
             </p>
             <BtnLink href="/dashboard/consult/farhana" variant="leaf" className="mt-4 w-full">Book with Dr. Farhana</BtnLink>
           </Card>
 
           <Notice icon={HeartHandshake}>
-            {activities.partnerNote}{" "}
-            <Link href="/dashboard/doctors" className="font-semibold underline">You can book care any time</Link>
+            Free follow-ups depend on our partner clinic.{" "}
+            <Link href="/dashboard/doctors" className="font-semibold underline">Book care any time</Link>
           </Notice>
         </StaggerItem>
       </Stagger>

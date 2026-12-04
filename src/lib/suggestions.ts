@@ -69,7 +69,7 @@ export interface Suggestion {
   id: string;
   kind: Kind;
   text: Localized;
-  /** The source chip: WHO, US EPA, AirNow, GINA, GOLD, DoE, Your doctor, Citizen reports, Sample forecast. */
+  /** The source chip: WHO, US EPA, AirNow, GINA, GOLD, DoE, Your doctor, Citizen reports, Forecast. */
   source: { id: string; label: Localized };
   action?: SuggestionAction;
   n95: boolean;

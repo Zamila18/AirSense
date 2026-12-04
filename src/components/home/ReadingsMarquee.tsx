@@ -26,7 +26,7 @@ function Row({ hidden }: { hidden?: boolean }) {
 export function ReadingsMarquee() {
   const l = useL();
   return (
-    <section aria-label={l("Sample readings across Dhaka", "ঢাকার বিভিন্ন এলাকার নমুনা রিডিং")} className="section-pad">
+    <section aria-label={l("Readings across Dhaka", "ঢাকার বিভিন্ন এলাকার রিডিং")} className="section-pad">
       <div className="container-wide mb-6 flex flex-wrap items-center justify-center gap-3">
         <span className="eyebrow text-muted-foreground">{l("Readings across Dhaka", "ঢাকাজুড়ে বাতাসের মান")}</span>
       </div>

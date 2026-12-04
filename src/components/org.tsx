@@ -4,10 +4,10 @@
 // with an icon (DESIGN.md #30: colour only for risk); the AQI keeps its level colour as a small dot.
 import { CheckCircle2, SlidersHorizontal, House, CalendarClock, CalendarX2, Lock, School, Factory } from "lucide-react";
 import { Pill, Notice, Segmented, HAIRLINE } from "@/components/kit";
-import { useDemo, type ViewAs } from "@/lib/demo-store";
+import { useDemo, sessionInst, type Community, type ViewAs } from "@/lib/demo-store";
 import { useL, useNum } from "@/lib/i18n";
 import { DECISION_LABEL, DECISION_SHORT, type Decision } from "@/lib/activityDecision";
-import { getInst, type Institution, type InstId, type Member } from "@/lib/institutions";
+import { getInst, type Institution, type Member } from "@/lib/institutions";
 import { onlyMessage, type Action, type Actor, type OrgRole } from "@/lib/permissions";
 import { aqiCategory, aqiHex, AQI_BN } from "@/lib/levels";
 import type { Localized } from "@/lib/profile";
@@ -68,7 +68,7 @@ const ROLE_FOR: Record<"school" | "factory", Record<ViewAs, OrgRole>> = {
 
 export function useInstView(): InstView {
   const { state } = useDemo();
-  const inst = getInst(state.community.inst);
+  const inst = getInst(sessionInst(state));
   const viewAs = state.community.viewAs;
   const role = ROLE_FOR[inst.kind][viewAs];
   const me = inst.members.find((m) => m.id === inst.me) as Member;
@@ -82,26 +82,25 @@ export function useInstView(): InstView {
 export const TODAY = config.today;
 export const NOW_TIME = config.demoNow.slice(11);
 
-/** The institution picker and the "View as" switch, so a judge can see each person's screen. */
+/**
+ * The account's own institution (fixed at sign-in: one account, one organization) and the
+ * "View as" switch, so a judge can see each person's screen inside that institution.
+ */
 export function InstitutionBar() {
-  const { state, update } = useDemo();
+  const { update } = useDemo();
   const l = useL();
   const v = useInstView();
   const school = v.inst.kind === "school";
-  const set = (patch: Partial<typeof state.community>) => update((s) => ({ ...s, community: { ...s.community, ...patch } }));
+  const KindIcon = school ? School : Factory;
+  const set = (patch: Partial<Community>) => update((s) => ({ ...s, community: { ...s.community, ...patch } }));
   return (
     <div className={cn("mb-5 flex flex-col gap-3 rounded-[1.5rem] bg-card p-4 shadow-card md:flex-row md:items-center md:justify-between")}>
-      <div className="flex flex-col gap-2">
-        <span className="text-xs font-medium text-muted-foreground">{l("Demo institution", "ডেমো প্রতিষ্ঠান")}</span>
-        <Segmented<InstId>
-          label={l("Demo institution", "ডেমো প্রতিষ্ঠান")}
-          value={state.community.inst}
-          onChange={(inst) => set({ inst })}
-          options={[
-            { value: "gv", label: <span className="inline-flex items-center gap-1.5"><School className="size-3.5" /> {l("School", "স্কুল")}</span> },
-            { value: "dg", label: <span className="inline-flex items-center gap-1.5"><Factory className="size-3.5" /> {l("Factory", "কারখানা")}</span> },
-          ]}
-        />
+      <div className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted"><KindIcon className="size-4.5" /></span>
+        <span className="flex flex-col">
+          <span className="text-xs font-medium text-muted-foreground">{school ? l("Your school", "আপনার স্কুল") : l("Your workplace", "আপনার কর্মস্থল")}</span>
+          <span className="text-sm font-medium">{tx(l, v.inst.name)}</span>
+        </span>
       </div>
       <div className="flex flex-col gap-2 md:items-end">
         <span className="text-xs font-medium text-muted-foreground">{l("View as", "যার চোখে দেখছেন")} · {tx(l, v.who)}</span>

@@ -102,7 +102,7 @@ export function MeterCard({ meter, className }: { meter: Meter; className?: stri
         <Segmented label="Profile" value={profile} onChange={setProfile} options={PROFILE_IDS.map((id) => ({ value: id, label: rules.demoProfiles[id].label }))} />
       </div>
       <div className="grid items-center gap-5 sm:grid-cols-2">
-        <DangerMeter value={result.effectiveAqi} level={result.level} />
+        <DangerMeter value={result.score} level={result.level} />
         <div className="flex flex-col gap-4">
           <p className="text-sm">
             <span className="font-semibold">{result.level.label} for you</span> because {PROFILE_REASON[profile]}
@@ -130,19 +130,12 @@ export function MeterCard({ meter, className }: { meter: Meter; className?: stri
             <div className="mt-3 flex flex-col gap-2 rounded-xl border p-4 text-sm">
               <div className="flex justify-between"><span>Local AQI</span><span className="tabular-nums">{aqi}</span></div>
               {result.steps.map((s) => (
-                <div key={s.label} className="flex justify-between text-muted-foreground">
-                  <span>× {s.label}</span>
-                  <span className="tabular-nums">{s.factor.toFixed(2)}</span>
-                </div>
+                <div key={s.label} className="text-muted-foreground">{s.label}</div>
               ))}
               <div className="flex justify-between border-t pt-2 font-semibold">
-                <span>Effective AQI for you</span>
-                <span className="tabular-nums">{result.effectiveAqi} → {result.level.label}</span>
+                <span>Your risk score</span>
+                <span className="tabular-nums">{result.score}/100 → {result.level.label}</span>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {aqi} × {result.steps.map((s) => s.factor.toFixed(2)).join(" × ")} = {result.effectiveAqi}. Levels: 0–50 Safe · 51–100 Low · 101–150 Moderate · 151–200 High ·
-                201–300 Severe · 301+ Emergency. Today&apos;s symptom factor is 1.00.
-              </p>
             </div>
           </motion.div>
         )}
@@ -167,7 +160,6 @@ export function ActionPlanCard({ meter, className }: { meter: Meter; className?:
           </motion.li>
         ))}
       </ul>
-      <p className="mt-4 text-xs text-muted-foreground">Health information, not a diagnosis. A doctor&apos;s action plan comes first.</p>
     </Card>
   );
 }

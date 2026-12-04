@@ -5,6 +5,7 @@ import schema from "@/data/profile-schema.json";
 import rules from "@/data/risk-rules.json";
 import demo from "@/data/demo-profiles.json";
 import empty from "@/data/new-user.json";
+import { placeByName } from "@/lib/locations";
 
 export type Lang = "en" | "bn";
 export interface Localized {
@@ -113,7 +114,8 @@ export interface FieldDef {
   id: keyof HealthProfile;
   step: number | null;
   section: SectionId;
-  type: "single" | "multi" | "number" | "yesNoSet" | "scale" | "medicines" | "reports" | "contact" | "text";
+  /** "place": a district or city area anywhere in Bangladesh (lib/locations), plus any quick options */
+  type: "single" | "multi" | "number" | "yesNoSet" | "scale" | "medicines" | "reports" | "contact" | "text" | "place";
   options?: string[];
   exclusive?: string[];
   escapes?: string[];
@@ -181,6 +183,9 @@ export function isAnswered(f: FieldDef, p: HealthProfile): boolean {
       return typeof v === "string" && (escape || (f.options ?? []).includes(v));
     case "text":
       return typeof v === "string" && v.trim() !== "";
+    case "place":
+      // "other" was the answer for anywhere outside the seven Dhaka areas before 4 Dec 2026
+      return typeof v === "string" && ((f.options ?? []).includes(v) || v === "other" || placeByName(v) != null);
     case "multi":
       return escape || (Array.isArray(v) && v.length > 0);
     case "number":

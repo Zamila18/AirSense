@@ -12,20 +12,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Backpack, Check, CheckCircle2, ChevronDown, Clock, CloudSun, Frown, Gift, HeartPulse, ListChecks, NotebookPen, ShieldCheck, Siren, Smile } from "lucide-react";
-import { Card, CardTitle, Notice, Pill, Segmented } from "@/components/kit";
-import { Ring, useToast } from "@/components/dash";
+import {
+  ArrowRight, Backpack, Check, CheckCircle2, Clock, CloudSun, Frown, HeartPulse, Info, ListChecks,
+  RotateCcw, ShieldCheck, Siren, SlidersHorizontal, Smile,
+} from "lucide-react";
+import { Card, CardTitle, Dialog, Notice, Pill, Segmented, btnClass } from "@/components/kit";
+import { CountUp, Ring, useToast } from "@/components/dash";
+import { Avatar } from "@/components/avatar";
 import { DangerMeter } from "@/components/DangerMeter";
 import { useI18n, useNum, useTx } from "@/lib/i18n";
 import { askQuestion, useDemo } from "@/lib/demo-store";
-import type { CheckIn } from "@/lib/profile";
+import { SCHEMA, isVisible, type CheckIn, type FieldDef, type HealthProfile } from "@/lib/profile";
+import { placeByName, placeLabel } from "@/lib/locations";
 import { profileCompletion } from "@/lib/profileCompletion";
 import { healthStatus, pefPercent, type HealthStatusId } from "@/lib/healthStatus";
 import type { MeterResult } from "@/lib/meter";
 import type { SuggestionAction, SuggestionResult } from "@/lib/suggestions";
-import type { ActivityId, ProtectionId } from "@/lib/risk";
-import { LEVEL_BN, LEVEL_STYLE } from "@/lib/levels";
+import { LEVELS, SCORE_BANDS, type ActivityId, type ProtectionId } from "@/lib/risk";
+import { AQI_BN, AQI_SHORT, LEVEL_BN, LEVEL_STYLE, aqiCategory, aqiHex } from "@/lib/levels";
 import rules from "@/data/risk-rules.json";
 import misc from "@/data/misc.json";
 import planToday from "@/data/plan-today.json";
@@ -79,7 +83,7 @@ export function ProfileAvatar({ name, className }: { name: string; className?: s
   return (
     <Link href="/dashboard/profile" title={title} aria-label={title} className={cn("relative rounded-full", className)}>
       <Ring value={c.percent} size={40} stroke={2.5}>
-        <span className="grid size-8 place-items-center rounded-full bg-ink text-sm font-medium text-ink-foreground">{name[0]}</span>
+        <Avatar src={state.profile.photo} name={name} className="size-8 text-[11px]" />
       </Ring>
       {c.importantMissing && <span aria-hidden className="absolute top-0 right-0 size-3 rounded-full bg-foreground ring-2 ring-background" />}
     </Link>
@@ -110,13 +114,73 @@ export function MissingInfoBanner({ className }: { className?: string }) {
   );
 }
 
-/** Profile: the ring, and each section's "x of y answered" with an amber dot while something is missing. "Answer" opens the first missing question in the popup. */
+/** One saved answer as text, in the reader's language ("Asthma, Allergic rhinitis", "Mohammadpur, Dhaka city"). */
+function useAnswerText() {
+  const { t, lang } = useI18n();
+  const n = useNum();
+  const tx = useTx();
+  const H = t.health;
+  type Copy = { unit?: string; options?: Record<string, string> };
+  const copy = (id: string) => (H.fields as unknown as Record<string, Copy | undefined>)[id];
+  const opt = (id: string, o: string) =>
+    copy(id)?.options?.[o] ?? (o === "yes" ? H.yes : o === "no" ? H.no : ((H.escapes as Record<string, string>)[o] ?? tx(o)));
+  return (f: FieldDef, p: HealthProfile): string | null => {
+    const v: unknown = p[f.id];
+    if (v == null || v === "") return null;
+    if (f.id === "language") return v === "bn" ? "বাংলা" : "English";
+    if (typeof v === "string" && (f.escapes ?? []).includes(v)) return opt(f.id, v);
+    switch (f.type) {
+      case "single":
+        return opt(f.id, String(v));
+      case "multi":
+        return Array.isArray(v) ? v.map((o) => opt(f.id, String(o))).join(", ") : opt(f.id, String(v));
+      case "number":
+        return typeof v === "number" ? `${n(v)}${copy(f.id)?.unit ? ` ${copy(f.id)!.unit}` : ""}` : opt(f.id, String(v));
+      case "scale":
+        return typeof v === "number" ? (copy(f.id)?.options?.[String(v)] ?? n(v)) : opt(f.id, String(v));
+      case "yesNoSet": {
+        const answers = Object.values(v as Record<string, boolean>);
+        const yes = answers.filter(Boolean).length;
+        return lang === "bn" ? `${n(answers.length)}টির মধ্যে ${n(yes)}টিতে হ্যাঁ` : `Yes to ${yes} of ${answers.length}`;
+      }
+      case "medicines":
+        return Array.isArray(v) ? (v as { name: string }[]).map((m) => m.name).filter(Boolean).join(", ") : opt(f.id, String(v));
+      case "reports":
+        return Array.isArray(v) ? (lang === "bn" ? `${n(v.length)}টি রিপোর্ট` : `${v.length} report${v.length === 1 ? "" : "s"}`) : opt(f.id, String(v));
+      case "place":
+        return placeByName(String(v)) ? placeLabel(String(v), lang) : opt(f.id, String(v));
+      case "contact": {
+        const c = v as { name?: string; phone?: string };
+        return [c.name, c.phone].filter(Boolean).join(" · ") || null;
+      }
+      default:
+        return String(v);
+    }
+  };
+}
+
+/**
+ * Profile: the ring, and each section's "x of y answered" with a dot while something is missing.
+ * Every answer can be changed (owner, 4 Dec 2026): "See answers" opens the section in a popup, one
+ * row per question with its answer and Edit, which opens that question in the sign-up popup.
+ */
 export function HealthProfileCard({ className }: { className?: string }) {
   const { t } = useI18n();
   const fill = useFill();
   const { state, update } = useDemo();
-  const c = profileCompletion(state.health);
+  const answer = useAnswerText();
+  const [open, setOpen] = useState<string | null>(null);
+  const p = state.health;
+  const c = profileCompletion(p);
   const C = t.health.completion;
+  const short = C.short as Record<string, string>;
+  const sectionName = (id: string) => (t.health.sections as Record<string, string>)[id];
+  // Follow-up answers (cigarettes a day, kind of dusty work) are changed with their main question
+  const fieldsOf = (id: string) => SCHEMA.fields.filter((f) => f.section === id && !f.optional && isVisible(f, p));
+  const edit = (id: FieldDef["id"]) => {
+    setOpen(null);
+    update((st) => askQuestion(st, id));
+  };
   return (
     <Card className={className}>
       <CardTitle icon={HeartPulse}>{C.title}</CardTitle>
@@ -134,22 +198,40 @@ export function HealthProfileCard({ className }: { className?: string }) {
             <li key={s.id} className="flex items-center gap-3 py-3">
               <span aria-hidden className={cn("size-2 shrink-0 rounded-full", first ? "bg-foreground" : "bg-transparent")} />
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium">{(t.health.sections as Record<string, string>)[s.id]}</div>
+                <div className="text-sm font-medium">{sectionName(s.id)}</div>
                 <div className="text-xs text-muted-foreground">{fill(C.answered, { x: s.answered, y: s.total })}</div>
               </div>
-              {first ? (
+              {first && (
                 <button type="button" onClick={() => update((st) => askQuestion(st, first))} className="btn-ink h-9 shrink-0 px-4 text-xs">
                   {C.answer}
                 </button>
-              ) : (
-                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
-                  <Check className="size-3.5" aria-hidden /> {C.done}
-                </span>
               )}
+              <button type="button" onClick={() => setOpen(s.id)} aria-haspopup="dialog" className={cn(btnClass("outline", "sm"), "shrink-0")}>
+                {C.view}
+              </button>
             </li>
           );
         })}
       </ul>
+      <Dialog open={open != null} onClose={() => setOpen(null)} title={open ? sectionName(open) : ""} sub={C.sectionSub} closeLabel={t.health.today.close}>
+        <dl className="divide-y divide-foreground/8">
+          {open &&
+            fieldsOf(open).map((f) => {
+              const text = answer(f, p);
+              return (
+                <div key={f.id} className="flex items-center gap-3 py-3 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <dt className="text-xs text-muted-foreground">{short[f.id] ?? f.id}</dt>
+                    <dd className={cn("mt-0.5", text ? "font-medium" : "text-muted-foreground")}>{text ?? C.notAnswered}</dd>
+                  </div>
+                  <button type="button" onClick={() => edit(f.id)} className={cn(text ? btnClass("ghost", "sm") : "btn-ink h-9 px-4 text-xs", "shrink-0")}>
+                    {text ? C.edit : C.answer}
+                  </button>
+                </div>
+              );
+            })}
+        </dl>
+      </Dialog>
     </Card>
   );
 }
@@ -210,16 +292,118 @@ const tint = (id: LevelId) => `color-mix(in oklab, ${LEVEL_STYLE[id].hex} 24%, w
 // ---------- "Today first" Home (owner, 4 Dec 2026: DESIGN.md #29) ----------
 
 /**
+ * One choice per pill. Slim text pills, no icons (owner, 4 Dec 2026: the icon tiles "look fat") and
+ * no multipliers (owner, 4 Dec 2026: no calculations on screen); the picked one is outlined in ink and
+ * the risk score in the footer updates live.
+ */
+function FactorTiles<T extends string>({ title, ids, value, onPick, names, className }: {
+  title: string;
+  ids: T[];
+  value: T;
+  onPick: (id: T) => void;
+  names: Record<string, string>;
+  className?: string;
+}) {
+  return (
+    <fieldset className={className}>
+      <legend className="mb-2 text-xs font-medium text-muted-foreground">{title}</legend>
+      <div className="flex flex-wrap gap-2">
+        {ids.map((id) => {
+          const on = id === value;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onPick(id)}
+              className={cn(
+                "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-foreground",
+                on ? "bg-card ring-2 ring-foreground" : "bg-muted hover:bg-foreground/[0.07]",
+              )}
+            >
+              {names[id]}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+/** The live risk score, for a popup's footer. */
+function ScoreBadge({ meter, label }: { meter: MeterResult; label: string }) {
+  const n = useNum();
+  return (
+    <div aria-live="polite" className="min-w-0">
+      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="flex items-center gap-1.5 text-2xl leading-none font-semibold tabular-nums">
+        <span aria-hidden className="size-2 rounded-full" style={{ background: LEVEL_STYLE[meter.level.id].hex }} />
+        <CountUp value={meter.score} />
+        <span className="-ml-1 text-sm font-medium text-muted-foreground">/{n(100)}</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The two numbers that matter most (owner, 4 Dec 2026: "risk score, AQI"): the air in the person's
+ * area and their own risk score out of 100. No arithmetic on screen (owner, 4 Dec 2026): the score
+ * comes from the health answers, the report values and the air together, so it isn't shown as a sum.
+ * The risk tile is outlined in ink; the dots use the risk colours (DESIGN.md #30).
+ */
+function RiskNumbers({ aqi, area, meter }: { aqi: number; area: string; meter: MeterResult }) {
+  const { t, lang } = useI18n();
+  const n = useNum();
+  const tx = useTx();
+  const fill = useFill();
+  const E = t.health.today.equation;
+  const cat = aqiCategory(aqi);
+  const air = lang === "bn" ? AQI_BN[cat.level] : (AQI_SHORT.en[cat.level] ?? cat.label);
+  const word = (t.health.today.words as Record<LevelId, string>)[meter.level.id];
+  const tile = "relative flex min-w-0 flex-col gap-1 rounded-2xl p-3 sm:p-4";
+  const label = "text-[11px] leading-tight font-medium sm:truncate sm:text-xs";
+  const value = "text-3xl leading-none font-semibold tracking-tight sm:text-4xl";
+  const sub = "flex min-w-0 items-start gap-1.5 text-[11px] leading-tight sm:items-center sm:text-xs [&>span:last-child]:sm:truncate";
+  return (
+    <dl aria-label={E.label} className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3.5">
+      <div className={cn(tile, "bg-muted")}>
+        <dt className={cn(label, "text-muted-foreground")}>{fill(E.air, { area: tx(area) })}</dt>
+        <dd className={value}>
+          <CountUp value={aqi} />
+          <span className="ml-1 text-xs font-medium text-muted-foreground sm:text-sm">AQI</span>
+        </dd>
+        <dd className={sub}>
+          <span aria-hidden className="mt-0.5 size-2 shrink-0 rounded-full sm:mt-0" style={{ background: aqiHex(aqi) }} />
+          <span>{air}</span>
+        </dd>
+      </div>
+      <div className={cn(tile, "bg-card ring-2 ring-foreground")}>
+        <dt className={cn(label, "text-muted-foreground")}>{E.risk}</dt>
+        <dd className={value}>
+          <CountUp value={meter.score} />
+          <span className="ml-0.5 text-xs font-medium text-muted-foreground sm:text-sm">/{n(100)}</span>
+        </dd>
+        <dd className={sub}>
+          <span aria-hidden className="mt-0.5 size-2 shrink-0 rounded-full sm:mt-0" style={{ background: LEVEL_STYLE[meter.level.id].hex }} />
+          <span>{word}</span>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+/**
  * Home's first card: is it safe for me today, and what do I do? A plain-words headline for the
- * patient's own level, the status and confidence, one small line of numbers, the gauge, and the
+ * patient's own level, the status and confidence, the gauge, the AQI and the risk score out of 100, and the
  * check-in. The activity and mask toggles and "Why this level?" are folded under "Adjust for your plans".
  */
-export function TodayCard({ aqi, meter, controls, className }: { aqi: number; meter: MeterResult; controls: MeterControls; className?: string }) {
+export function TodayCard({ aqi, area, meter, controls, className }: { aqi: number; area: string; meter: MeterResult; controls: MeterControls; className?: string }) {
   const { t, lang } = useI18n();
   const n = useNum();
   const fill = useFill();
-  const [adjustOpen, setAdjustOpen] = useState(false);
-  const [whyOpen, setWhyOpen] = useState(false);
+  const tx = useTx();
+  const { state } = useDemo();
+  const [dialog, setDialog] = useState<"adjust" | "why" | null>(null);
   // Urgent replaces the meter; the check-in stays under it so a mistyped reading can still be changed
   if (meter.urgent) {
     return (
@@ -237,14 +421,32 @@ export function TodayCard({ aqi, meter, controls, className }: { aqi: number; me
   const copy = T.levels[meter.level.id];
   const levelName = lang === "bn" ? LEVEL_BN[meter.level.id] : meter.level.label;
   const reasons = meter.health.reasons.map((r) => r.text[lang]).join(" ");
-  // The engine's factors in order: health, symptoms, activity, protection
-  const labels = [
-    `${M.healthFactor} (${meter.base.source === "doctor" ? M.fromDoctor : M.fromProfile})`,
-    M.symptoms,
-    (M.activity as Record<string, string>)[controls.activity],
-    (M.protection as Record<string, string>)[controls.protection],
-  ];
   const confidence = fill(H.status.confidence, { level: H.status.levels[meter.confidence] });
+  const word = (T.words as Record<string, string>)[meter.level.id];
+  // "Why this level?" lists what the score is based on, never how it's multiplied (owner, 4 Dec 2026)
+  const B = M.basis;
+  const p = state.health;
+  const conditionNames = (Array.isArray(p.conditions) ? p.conditions : [])
+    .filter((c) => c !== "none" && c !== "notSure" && c !== "other")
+    .map((c) => (H.fields.conditions.options as Record<string, string>)[c]);
+  if (p.smoking === "current") conditionNames.push(B.smoker);
+  const reportList = Array.isArray(p.reports) ? p.reports : [];
+  const basis: [string, string][] = [
+    [fill(B.air, { area: tx(area) }), `${lang === "bn" ? "একিউআই" : "AQI"} ${n(aqi)}`],
+    [B.health, [conditionNames.length ? conditionNames.join(", ") : B.noConditions, meter.base.source === "doctor" ? B.byDoctor : null].filter(Boolean).join(" · ")],
+    [
+      B.reports,
+      meter.base.findings.items.length
+        ? B.reportsApproved
+        : meter.base.findings.pending.length
+          ? B.reportsPending
+          : reportList.length
+            ? fill(B.reportsOnFile, { n: n(reportList.length) })
+            : B.reportsNone,
+    ],
+    [B.checkIn, H.status[meter.health.status]],
+    [B.plans, `${(M.activity as Record<string, string>)[controls.activity]} · ${(M.protection as Record<string, string>)[controls.protection]}`],
+  ];
 
   return (
     <Card className={cn("overflow-hidden", className)}>
@@ -253,83 +455,86 @@ export function TodayCard({ aqi, meter, controls, className }: { aqi: number; me
           <span className="eyebrow text-muted-foreground">{T.eyebrow}</span>
           <h2 className="mt-2 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{copy.headline}</h2>
           <p className="mt-2 text-base text-pretty">{copy.advice}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5" title={confidence}>
             <StatusPill status={meter.health.status} />
-            <span className="text-xs text-muted-foreground">{confidence}</span>
           </div>
-          {reasons && <p className="mt-2 text-sm text-muted-foreground">{reasons}</p>}
+          {reasons && meter.health.status !== "unknown" && <p className="mt-2 text-sm text-muted-foreground">{reasons}</p>}
           {meter.floor && <p className="mt-2 text-sm">{fill(M.floor, { level: levelName })}</p>}
           {meter.mayUnderestimate && <p className="mt-2 text-sm text-amber-800">{H.onboarding.finish.underestimate}</p>}
-          <p className="mt-3 text-xs text-muted-foreground tabular-nums">{fill(T.numbers, { aqi, risk: meter.effectiveAqi })}</p>
         </div>
-        <DangerMeter compact hideValue value={meter.effectiveAqi} level={meter.level} className="w-44 justify-self-center sm:w-52" />
+        <DangerMeter compact hideValue value={meter.score} level={meter.level} className="w-44 justify-self-center sm:w-52" />
+      </div>
+      <RiskNumbers aqi={aqi} area={area} meter={meter} />
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={() => setDialog("adjust")} aria-haspopup="dialog" className={btnClass("outline", "sm")}>
+          <SlidersHorizontal /> {T.adjust}
+        </button>
+        <button type="button" onClick={() => setDialog("why")} aria-haspopup="dialog" className={btnClass("ghost", "sm")}>
+          <Info /> {M.why}
+        </button>
       </div>
 
       <div className="mt-6 border-t border-foreground/8 pt-5">
-        <CheckInBody />
+        <CheckInBody meter={meter} />
       </div>
 
-      <button
-        type="button"
-        onClick={() => setAdjustOpen((o) => !o)}
-        aria-expanded={adjustOpen}
-        className="mt-5 flex w-full items-center justify-between gap-3 rounded-xl bg-card/70 px-4 py-3 text-left text-sm font-medium shadow-card"
+      {/* Popups, not drop-downs (owner, 4 Dec 2026). The score in each updates live. */}
+      <Dialog
+        open={dialog === "adjust"}
+        onClose={() => setDialog(null)}
+        title={T.adjust}
+        sub={T.adjustSub}
+        closeLabel={T.close}
+        footer={
+          <div className="flex w-full items-center gap-3">
+            <ScoreBadge meter={meter} label={T.equation.risk} />
+            <button type="button" onClick={() => { controls.setActivity("rest"); controls.setProtection("none"); }} className={cn(btnClass("ghost", "sm"), "ml-auto")}>
+              <RotateCcw /> {T.reset}
+            </button>
+            <button type="button" onClick={() => setDialog(null)} className="btn-ink h-10 px-5 text-sm">{T.detailsDone}</button>
+          </div>
+        }
       >
-        <span className="min-w-0">
-          {T.adjust}
-          <span className="block text-xs font-normal text-muted-foreground">{T.adjustSub}</span>
-        </span>
-        <ChevronDown className={cn("size-4 shrink-0 transition-transform", adjustOpen && "rotate-180")} />
-      </button>
-      <AnimatePresence initial={false}>
-        {adjustOpen && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="flex flex-col gap-4 pt-4">
-              <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium text-muted-foreground">{M.doing}</span>
-                <Segmented label={M.doing} value={controls.activity} onChange={controls.setActivity} options={ACTIVITIES.map((id) => ({ value: id, label: (M.activity as Record<string, string>)[id] }))} />
-              </div>
-              <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium text-muted-foreground">{M.protectionLabel}</span>
-                <Segmented label={M.protectionLabel} value={controls.protection} onChange={controls.setProtection} options={PROTECTIONS.map((id) => ({ value: id, label: (M.protection as Record<string, string>)[id] }))} />
-              </div>
-              <button type="button" onClick={() => setWhyOpen((o) => !o)} aria-expanded={whyOpen} className="flex w-full items-center justify-between rounded-xl bg-muted px-4 py-3 text-sm font-medium">
-                {M.why}
-                <ChevronDown className={cn("size-4 transition-transform", whyOpen && "rotate-180")} />
-              </button>
-              <AnimatePresence initial={false}>
-                {whyOpen && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                    <div className="flex flex-col gap-2 rounded-xl border bg-card p-4 text-sm">
-                      <div className="flex justify-between gap-4">
-                        <span>{M.localAqi}</span>
-                        <span className="tabular-nums">{n(aqi)}</span>
-                      </div>
-                      {meter.steps.map((s, i) => (
-                        <div key={i} className="flex justify-between gap-4 text-muted-foreground">
-                          <span>× {labels[i] ?? s.label}</span>
-                          <span className="tabular-nums">{n(s.factor.toFixed(2))}</span>
-                        </div>
-                      ))}
-                      <div className="flex justify-between gap-4 border-t pt-2 font-semibold">
-                        <span>{M.effective}</span>
-                        <span className="tabular-nums">
-                          {n(meter.effectiveAqi)} → {levelName}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {n(aqi)} × {meter.steps.map((s) => n(s.factor.toFixed(2))).join(" × ")} = {n(meter.effectiveAqi)}. {confidence}. {H.onboarding.intro.note}
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+        <FactorTiles title={M.doing} ids={ACTIVITIES} value={controls.activity} onPick={controls.setActivity} names={M.activity as Record<string, string>} />
+        <FactorTiles title={M.protectionLabel} ids={PROTECTIONS} value={controls.protection} onPick={controls.setProtection} names={M.protection as Record<string, string>} className="mt-5" />
+      </Dialog>
+
+      <Dialog open={dialog === "why"} onClose={() => setDialog(null)} title={M.why} sub={confidence} closeLabel={T.close}>
+        <div className="flex items-center justify-between gap-4 rounded-2xl p-4 ring-2 ring-foreground">
+          <span className="text-sm font-medium">{T.equation.risk}</span>
+          <span className="flex items-center gap-2.5">
+            <span className="text-3xl leading-none font-semibold tabular-nums">{n(meter.score)}<span className="text-base font-medium text-muted-foreground">/{n(100)}</span></span>
+            <span className="flex items-center gap-1.5 text-sm"><span aria-hidden className="size-2 rounded-full" style={{ background: LEVEL_STYLE[meter.level.id].hex }} />{word}</span>
+          </span>
+        </div>
+        {/* The 1–100 bands, one per level, the same slices as the dial */}
+        <ol className="mt-4 grid grid-cols-6 gap-1 text-center text-[11px] leading-tight">
+          {LEVELS.map((lv) => {
+            const on = lv.id === meter.level.id;
+            const [lo, hi] = SCORE_BANDS[lv.id];
+            return (
+              <li key={lv.id} className={on ? "font-semibold text-foreground" : "text-muted-foreground"}>
+                <span aria-hidden className={cn("mb-1.5 block rounded-full", on ? "h-2" : "h-1.5 opacity-60")} style={{ background: LEVEL_STYLE[lv.id].hex }} />
+                <span className="block">{(T.words as Record<string, string>)[lv.id]}</span>
+                <span className="block tabular-nums">{n(lo)}–{n(hi)}</span>
+              </li>
+            );
+          })}
+        </ol>
+        <h3 className="mt-6 text-xs font-medium text-muted-foreground">{B.title}</h3>
+        <dl className="mt-1 divide-y divide-foreground/8 text-sm">
+          {basis.map(([k, v]) => (
+            <div key={k} className="flex items-baseline justify-between gap-4 py-2.5">
+              <dt className="shrink-0 text-muted-foreground">{k}</dt>
+              <dd className="text-right font-medium">{v}</dd>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          ))}
+        </dl>
+      </Dialog>
     </Card>
   );
+
 }
 
 export interface DayPart {
@@ -352,8 +557,7 @@ export function BestTimeStrip({ parts, window, className }: { parts: DayPart[]; 
   return (
     <Card className={className}>
       <CardTitle icon={Clock}>{fill(B.title, { window: tx(window) })}</CardTitle>
-      <p className="-mt-2 mb-4 text-xs text-muted-foreground">{B.sub}</p>
-      <div role="group" aria-label={B.group} className="grid grid-cols-5 gap-1.5 sm:gap-2">
+      <div role="group" aria-label={`${B.group}. ${B.sub}`} className="mt-1 grid grid-cols-5 gap-1.5 sm:gap-2">
         {parts.map((p) => {
           const isBest = p.id === best.id;
           const on = p.id === picked;
@@ -362,6 +566,7 @@ export function BestTimeStrip({ parts, window, className }: { parts: DayPart[]; 
               key={p.id}
               type="button"
               aria-pressed={on}
+              title={`${B.parts[p.id]} · ${B.hours[p.id]} · AQI ${p.low}–${p.high}`}
               onClick={() => setPicked(on ? null : p.id)}
               className="group flex min-w-0 flex-col items-stretch gap-1.5 rounded-2xl text-left outline-none"
             >
@@ -386,12 +591,8 @@ export function BestTimeStrip({ parts, window, className }: { parts: DayPart[]; 
           );
         })}
       </div>
-      <p className="mt-4 min-h-5 text-sm text-muted-foreground" aria-live="polite">
-        {shown ? (
-          <span className="text-foreground">{fill(B.detail, { part: B.parts[shown.id], hours: B.hours[shown.id], low: shown.low, high: shown.high })}</span>
-        ) : (
-          B.hint
-        )}
+      <p className="text-sm" aria-live="polite">
+        {shown && <span className="mt-4 block">{fill(B.detail, { part: B.parts[shown.id], hours: B.hours[shown.id], low: shown.low, high: shown.high })}</span>}
       </p>
     </Card>
   );
@@ -402,44 +603,66 @@ const ACTION_HREF: Record<SuggestionAction, string> = { checkIn: "#check-in", pl
 /** "Do today": the first three of today's suggestions from the health-by-AQI matrix, each with its source, and "See all". */
 export function DoTodayCard({ suggestions, level, className }: { suggestions: SuggestionResult; level: LevelId; className?: string }) {
   const { t, lang } = useI18n();
+  const n = useNum();
   const tx = useTx();
   const fill = useFill();
   const [all, setAll] = useState(false);
   if (suggestions.urgent) return null;
   const S = t.health.home;
+  const T = t.health.today;
   const first = suggestions.top.slice(0, 3);
-  const list = all ? suggestions.all : first;
+  // Numbered steps on white rows, so they read as things to do; the carry reminder below is a
+  // separate amber callout at full text size (owner, 4 Dec 2026: "I can not differentiate the tasks
+  // and the notice"). "See all" opens a popup rather than growing the card.
+  const steps = (items: SuggestionResult["all"]) => (
+    <ol className="flex flex-col divide-y divide-foreground/8">
+      {items.map((s, i) => (
+        <li key={s.id} title={s.source.label[lang]} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+          <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background tabular-nums">{n(i + 1)}</span>
+          <span className="min-w-0 flex-1 text-[15px] leading-snug">{s.text[lang]}</span>
+          {s.action && (
+            <Link href={ACTION_HREF[s.action]} className={cn(btnClass("outline", "sm"), "h-8 shrink-0 px-3 text-xs")}>
+              {(S.actions as Record<string, string>)[s.action]} <ArrowRight />
+            </Link>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
   return (
     <Card className={className}>
-      <CardTitle icon={ShieldCheck} action={<span aria-hidden className={cn("size-3 rounded-full", LEVEL_STYLE[level].bg)} />}>{t.health.today.doToday}</CardTitle>
-      <ul className="flex flex-col gap-2">
-        {list.map((s) => (
-          <motion.li key={s.id} layout className="flex items-start gap-3 rounded-2xl bg-muted p-3 text-sm ring-1 ring-inset ring-foreground/[0.07]">
-            <CheckCircle2 className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden />
-            <span className="min-w-0 flex-1">
-              {s.text[lang]} <span className="text-xs whitespace-nowrap text-muted-foreground">· {s.source.label[lang]}</span>
-              {s.action && (
-                <Link href={ACTION_HREF[s.action]} className="ml-2 text-xs font-medium whitespace-nowrap text-primary">
-                  {(S.actions as Record<string, string>)[s.action]}
-                </Link>
-              )}
-            </span>
-          </motion.li>
-        ))}
-      </ul>
-      {suggestions.all.length > first.length && (
-        <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all} className="mt-3 text-xs font-medium text-primary">
-          {all ? S.fewer : fill(S.seeAll, { n: suggestions.all.length })}
-        </button>
-      )}
-      <Notice className="mt-4 text-xs" icon={Backpack}>{tx(misc.messages.carry)}</Notice>
-      {suggestions.n95Caution && <p className="mt-3 text-xs text-muted-foreground">{suggestions.n95Caution[lang]}</p>}
-      <p className="mt-2 text-xs text-muted-foreground">{suggestions.footer[lang]}</p>
+      <CardTitle
+        icon={ShieldCheck}
+        action={
+          suggestions.all.length > first.length && (
+            <button type="button" onClick={() => setAll(true)} aria-haspopup="dialog" className="text-sm font-medium text-primary hover:underline">
+              {fill(S.seeAll, { n: suggestions.all.length })}
+            </button>
+          )
+        }
+      >
+        <span className="inline-flex items-center gap-2">
+          {T.doToday}
+          <span aria-hidden className={cn("size-2.5 rounded-full", LEVEL_STYLE[level].bg)} />
+        </span>
+      </CardTitle>
+      {steps(first)}
+      <div className="mt-5 flex items-start gap-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200/70">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-card"><Backpack className="size-5 text-amber-700" aria-hidden /></span>
+        <div className="min-w-0">
+          <div className="text-sm font-semibold">{T.beforeLeave}</div>
+          <p className="mt-0.5 text-sm leading-relaxed">{tx(misc.messages.carry)}</p>
+        </div>
+      </div>
+      {suggestions.n95Caution && <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{suggestions.n95Caution[lang]}</p>}
+      <Dialog open={all} onClose={() => setAll(false)} title={T.doToday} closeLabel={T.close}>
+        {steps(suggestions.all)}
+      </Dialog>
     </Card>
   );
 }
 
-/** "Your plan today": the day ring, how many of today's tasks are done, the next one, points and the reliever note. */
+/** "Your plan today": the day ring and the next task, then three numbers: today's tasks done, green points and reliever days in the last 7. */
 export function PlanTodayCard({ day, total, relieverDays, points, className }: { day: number; total: number; relieverDays: number; points: number; className?: string }) {
   const { t } = useI18n();
   const n = useNum();
@@ -461,7 +684,6 @@ export function PlanTodayCard({ day, total, relieverDays, points, className }: {
         </Ring>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">{fill(P.day, { day, total })}</p>
-          <p className="text-sm text-muted-foreground">{fill(P.tasks, { done, total: planToday.tasks.length })}</p>
           <p className="mt-2 text-sm">
             {next ? (
               <>
@@ -474,14 +696,18 @@ export function PlanTodayCard({ day, total, relieverDays, points, className }: {
           </p>
         </div>
       </div>
-      <ul className="mt-4 flex flex-col gap-2 text-xs">
-        <li className="flex items-start gap-2">
-          <Gift className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {fill(P.points, { points })}
-        </li>
-        <li className="flex items-start gap-2 text-muted-foreground">
-          <NotebookPen className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {fill(P.reliever, { n: relieverDays })}
-        </li>
-      </ul>
+      <dl className="mt-5 grid grid-cols-3 gap-2">
+        {[
+          { label: P.statTasks, value: <>{n(done)}<span className="text-sm font-medium text-muted-foreground">/{n(planToday.tasks.length)}</span></> },
+          { label: points >= 100 ? `${P.statPoints} · ${P.statPointsFree}` : P.statPoints, value: <CountUp value={points} />, title: fill(P.points, { points }) },
+          { label: P.statReliever, value: <>{n(relieverDays)}<span className="text-sm font-medium text-muted-foreground">/{n(7)}</span></>, title: fill(P.reliever, { n: relieverDays }) },
+        ].map((s) => (
+          <div key={s.label} title={s.title} className="flex flex-col gap-1 rounded-2xl bg-muted p-3">
+            <dt className="order-2 text-[11px] leading-snug text-muted-foreground">{s.label}</dt>
+            <dd className="order-1 text-2xl leading-none font-semibold tracking-tight tabular-nums">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
       <Link href="/dashboard/plan" className="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-medium text-primary">
         {P.open} <ArrowRight className="size-4" />
       </Link>
@@ -489,9 +715,10 @@ export function PlanTodayCard({ day, total, relieverDays, points, className }: {
   );
 }
 
-/** Tomorrow in one line: the patient's own level for tomorrow, why, and the best time to go out. */
+/** Tomorrow in one line: the patient's own level for tomorrow, why, the best time to go out, and tomorrow's AQI as a large number. */
 export function TomorrowCard({ level, low, high, why, window, className }: { level: LevelId; low: number; high: number; why: string; window: string; className?: string }) {
   const { t } = useI18n();
+  const n = useNum();
   const tx = useTx();
   const fill = useFill();
   const W = t.health.today.tomorrow;
@@ -505,11 +732,14 @@ export function TomorrowCard({ level, low, high, why, window, className }: { lev
         <p className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">
           <span aria-hidden className={cn("size-2.5 rounded-full", LEVEL_STYLE[level].bg)} />
           {W.levels[level]}
-          <span className="text-xs font-normal text-muted-foreground tabular-nums">{fill(W.range, { low, high })}</span>
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
           {tx(why)} {fill(W.best, { window: tx(window) })}
         </p>
+      </div>
+      <div className="shrink-0 sm:px-2 sm:text-right">
+        <div className="text-3xl leading-none font-semibold tracking-tight tabular-nums">{n(low)}–{n(high)}</div>
+        <div className="mt-1 text-xs text-muted-foreground">{W.aqi}</div>
       </div>
       <Link href="/dashboard/forecast" className="btn-ink h-10 shrink-0 self-start px-4 text-sm sm:self-auto">
         {W.link} <ArrowRight className="size-3.5" />
@@ -523,11 +753,12 @@ const SYMPTOMS = ["breathing", "coughWheeze", "eyeThroat"] as const;
 const COMPACT = "gap-1.5 [&>button]:px-2.5 [&>button]:py-1 [&>button]:text-xs";
 
 /** "How is your breathing today?" inside the Today card: the one-tap check-in, then its details for today's health status. A danger sign opens the urgent-help screen. */
-function CheckInBody() {
+function CheckInBody({ meter }: { meter?: MeterResult }) {
   const { t } = useI18n();
   const router = useRouter();
   const toast = useToast();
   const { state, update } = useDemo();
+  const n = useNum();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const K = t.health.checkIn;
   const T = t.health.today;
@@ -566,11 +797,35 @@ function CheckInBody() {
               {K.change}
             </button>
           </Notice>
-          <button type="button" onClick={() => setDetailsOpen((o) => !o)} aria-expanded={detailsOpen} className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-            {detailsOpen ? T.hideDetails : T.addDetails}
-            <ChevronDown className={cn("size-4 transition-transform", detailsOpen && "rotate-180")} />
+          <button type="button" onClick={() => setDetailsOpen(true)} aria-haspopup="dialog" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+            {T.addDetails} <ArrowRight className="size-4" />
           </button>
-          {detailsOpen && <CheckInDetails checkIn={state.todayCheckIn ?? { breathing: 0, coughWheeze: 0, eyeThroat: 0 }} onChange={save} />}
+          {/* The details open in a popup (owner, 4 Dec 2026), with the risk score updating live as each answer saves */}
+          <Dialog
+            open={detailsOpen}
+            onClose={() => setDetailsOpen(false)}
+            title={T.detailsTitle}
+            sub={K.details}
+            closeLabel={T.close}
+            aside={
+              meter && (
+                <div className="shrink-0 rounded-2xl px-3 py-2 text-right ring-2 ring-foreground" aria-live="polite">
+                  <div className="text-[11px] text-muted-foreground">{T.equation.risk}</div>
+                  <div className="flex items-center justify-end gap-1.5 text-2xl leading-none font-semibold tabular-nums">
+                    <span aria-hidden className="size-2 rounded-full" style={{ background: LEVEL_STYLE[meter.level.id].hex }} />
+                    {n(meter.score)}<span className="text-sm font-medium text-muted-foreground">/{n(100)}</span>
+                  </div>
+                </div>
+              )
+            }
+            footer={
+              <button type="button" onClick={() => setDetailsOpen(false)} className="btn-ink h-10 px-5 text-sm">
+                {T.detailsDone}
+              </button>
+            }
+          >
+            <CheckInDetails checkIn={state.todayCheckIn ?? { breathing: 0, coughWheeze: 0, eyeThroat: 0 }} onChange={save} />
+          </Dialog>
         </>
       ) : (
         <div className="grid grid-cols-3 gap-2">
@@ -598,8 +853,7 @@ function CheckInDetails({ checkIn: c, onChange }: { checkIn: CheckIn; onChange: 
   const K = t.health.checkIn;
   const pct = pefPercent(c.pef, state.health.personalBestPef);
   return (
-    <div className="mt-4 flex flex-col gap-3">
-      <span className="text-xs text-muted-foreground">{K.details}</span>
+    <div className="flex flex-col gap-4">
       {SYMPTOMS.map((k) => (
         <div key={k} className="flex flex-col gap-1.5">
           <span className="text-xs font-medium">{K.symptoms[k]}</span>

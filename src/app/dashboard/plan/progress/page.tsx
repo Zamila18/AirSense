@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, MessageSquareQuote, ArrowUpCircle, ListPlus, MessageCircleQuestion, Info, BellRing } from "lucide-react";
+import { CalendarDays, MessageSquareQuote, ArrowUpCircle, ListPlus, MessageCircleQuestion, BellRing } from "lucide-react";
 import { Card, CardTitle, Pill, Notice, Stagger, StaggerItem } from "@/components/kit";
 import { PlanHeader, DayGrid } from "@/components/plan";
 import { TaskProgressBar } from "@/components/ProgressBars";
@@ -30,10 +30,7 @@ export default function PlanProgressPage() {
 
   return (
     <>
-      <PlanHeader subtitle="The whole month at a glance. Bars show tasks done, not health; Dr. Farhana assesses improvement at each review." />
-      <Notice icon={Info} className="mb-5">
-        Demo: this tab shows Nadia&apos;s complete sample month (Days 1–30) so judges can see the full story. Today is Day {carePlan.today}.
-      </Notice>
+      <PlanHeader />
 
       <Stagger className="grid gap-5 lg:grid-cols-5">
         {state.checkpoint && (
@@ -54,7 +51,6 @@ export default function PlanProgressPage() {
               label="All doctor-assigned tasks"
               done={totals.done}
               total={totals.total}
-              detail={`${totals.done} of ${totals.total} tasks completed · ${totals.percent}%`}
               className="mb-6"
             />
             <DayGrid today={carePlan.today} />
@@ -108,7 +104,7 @@ export default function PlanProgressPage() {
                 </div>
               ))}
               <div className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
-                Day 30 · Doctor review with Dr. Farhana. See the Day-30 check-up tab.
+                Day 30 · Review with Dr. Farhana
               </div>
             </div>
           </Card>

@@ -43,12 +43,12 @@ export default function EmergencyPage() {
           onClick={() => setNotified(true)}
           className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-white/20 font-semibold hover:bg-white/30"
         >
-          {notified ? <><CheckCircle2 className="size-5" /> Emergency contact notified (demo)</> : <><BellRing className="size-5" /> Notify my emergency contact</>}
+          {notified ? <><CheckCircle2 className="size-5" /> Emergency contact notified</> : <><BellRing className="size-5" /> Notify my emergency contact</>}
         </button>
       </motion.div>
 
       <div className="rounded-2xl bg-card p-5 shadow-soft">
-        <h2 className="mb-3 flex items-center gap-2 font-semibold"><Hospital className="size-5 text-red-600" /> Nearest hospitals (sample)</h2>
+        <h2 className="mb-3 flex items-center gap-2 font-semibold"><Hospital className="size-5 text-red-600" /> Nearest hospitals</h2>
         <ul className="flex flex-col gap-2 text-sm">
           {misc.hospitals.map((h) => (
             <li key={h.name} className="flex justify-between rounded-xl bg-muted p-3">

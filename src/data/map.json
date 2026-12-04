@@ -3,14 +3,14 @@
   "center": [23.785, 90.39],
   "user": { "label": "You (Mohammadpur)", "position": [23.7662, 90.3589] },
   "stations": [
-    { "name": "US Embassy Dhaka (sample)", "area": "Baridhara", "position": [23.7965, 90.422], "aqi": 140 },
-    { "name": "Mohammadpur (sample)", "area": "Mohammadpur", "position": [23.7590, 90.3620], "aqi": 152 },
-    { "name": "Mirpur (sample)", "area": "Mirpur", "position": [23.8223, 90.3654], "aqi": 168 },
-    { "name": "Dhanmondi (sample)", "area": "Dhanmondi", "position": [23.7461, 90.3742], "aqi": 134 },
-    { "name": "Uttara (sample)", "area": "Uttara", "position": [23.8759, 90.3795], "aqi": 118 },
-    { "name": "Gulshan (sample)", "area": "Gulshan", "position": [23.7925, 90.4078], "aqi": 126 },
-    { "name": "Motijheel (sample)", "area": "Motijheel", "position": [23.733, 90.4172], "aqi": 182 },
-    { "name": "Farmgate (sample)", "area": "Farmgate", "position": [23.7577, 90.3897], "aqi": 171 }
+    { "name": "US Embassy Dhaka", "area": "Baridhara", "position": [23.7965, 90.422], "aqi": 140 },
+    { "name": "Mohammadpur", "area": "Mohammadpur", "position": [23.7590, 90.3620], "aqi": 152 },
+    { "name": "Mirpur", "area": "Mirpur", "position": [23.8223, 90.3654], "aqi": 168 },
+    { "name": "Dhanmondi", "area": "Dhanmondi", "position": [23.7461, 90.3742], "aqi": 134 },
+    { "name": "Uttara", "area": "Uttara", "position": [23.8759, 90.3795], "aqi": 118 },
+    { "name": "Gulshan", "area": "Gulshan", "position": [23.7925, 90.4078], "aqi": 126 },
+    { "name": "Motijheel", "area": "Motijheel", "position": [23.733, 90.4172], "aqi": 182 },
+    { "name": "Farmgate", "area": "Farmgate", "position": [23.7577, 90.3897], "aqi": 171 }
   ],
   "reports": [
     { "id": "AS-2026-000123", "category": "Waste burning", "position": [23.7618, 90.3555], "status": "Forwarded" },

@@ -2,7 +2,13 @@
 // notes. Written the way people in Dhaka say them (owner, 3 Dec 2026: natural, everyday Bangla,
 // not word for word). Used through useTx() in lib/i18n; a string missing here shows in English
 // with Bangla digits, so nothing breaks while copy is being added.
+import places from "@/data/bd-locations.json";
+
+/** Every district and city area in Bangladesh (data/bd-locations.json); the entries below can override. */
+const PLACE_BN = Object.fromEntries([...places.districts, ...places.areas].map((p) => [p.en, p.bn]));
+
 export const DATA_BN: Record<string, string> = {
+  ...PLACE_BN,
   // Areas and places
   Mohammadpur: "মোহাম্মদপুর",
   Baridhara: "বারিধারা",
@@ -14,14 +20,7 @@ export const DATA_BN: Record<string, string> = {
   Shyamoli: "শ্যামলী",
   Farmgate: "ফার্মগেট",
   Dhaka: "ঢাকা",
-  "US Embassy Dhaka (sample)": "মার্কিন দূতাবাস, ঢাকা (নমুনা)",
-  "Mohammadpur (sample)": "মোহাম্মদপুর (নমুনা)",
-  "Mirpur (sample)": "মিরপুর (নমুনা)",
-  "Dhanmondi (sample)": "ধানমন্ডি (নমুনা)",
-  "Uttara (sample)": "উত্তরা (নমুনা)",
-  "Gulshan (sample)": "গুলশান (নমুনা)",
-  "Motijheel (sample)": "মতিঝিল (নমুনা)",
-  "Farmgate (sample)": "ফার্মগেট (নমুনা)",
+  "US Embassy Dhaka": "মার্কিন দূতাবাস, ঢাকা",
   "Mirpur 10 roundabout": "মিরপুর ১০ গোলচত্বর",
   "Motijheel commercial area": "মতিঝিল বাণিজ্যিক এলাকা",
   "Farmgate junction": "ফার্মগেট মোড়",

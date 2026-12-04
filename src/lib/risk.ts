@@ -28,6 +28,8 @@ export interface RiskInput {
 
 export interface RiskResult {
   effectiveAqi: number;
+  /** The number the Danger Meter shows: a 1–100 risk score (see riskScore) */
+  score: number;
   level: Level;
   /** Each factor that was multiplied in, for the "Why this level?" panel. */
   steps: { label: string; factor: number }[];
@@ -49,6 +51,7 @@ export function computeEffectiveAqi({
   const effectiveAqi = Math.min(rules.cap, Math.round(Number(raw.toFixed(6))));
   return {
     effectiveAqi,
+    score: riskScore(effectiveAqi),
     level: levelFor(effectiveAqi),
     steps: [
       { label: "Health factor", factor: healthFactor },
@@ -61,6 +64,33 @@ export function computeEffectiveAqi({
 
 export function levelFor(effectiveAqi: number): Level {
   return LEVELS.find((l) => effectiveAqi <= l.max) ?? LEVELS[LEVELS.length - 1];
+}
+
+/**
+ * The Danger Meter's number (owner, 4 Dec 2026): a risk score out of 100 instead of the effective
+ * AQI. Each level gets an equal band, the same slices as the dial, so over 50 always means Risky or
+ * worse. A score, not a chance of an attack.
+ */
+export const SCORE_BANDS: Record<LevelId, [number, number]> = {
+  safe: [1, 16],
+  low: [17, 33],
+  moderate: [34, 50],
+  high: [51, 66],
+  severe: [67, 83],
+  emergency: [84, 100],
+};
+
+/**
+ * Effective AQI → 1–100, linear inside each level's band. Pass the level shown when an action-plan
+ * floor raised it, so the score never sits below that level's band.
+ */
+export function riskScore(effectiveAqi: number, shown?: Level | LevelId): number {
+  const raw = levelFor(effectiveAqi);
+  const [lo, hi] = SCORE_BANDS[raw.id];
+  const f = Math.min(1, Math.max(0, (effectiveAqi - raw.min) / Math.max(1, raw.max - raw.min)));
+  const score = Math.round(lo + f * (hi - lo));
+  const id = typeof shown === "string" ? shown : shown?.id;
+  return id ? Math.max(SCORE_BANDS[id][0], score) : score;
 }
 
 /**

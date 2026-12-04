@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  Activity, ArrowRight, Backpack, ChevronLeft, Ellipsis, Footprints, GraduationCap, HandHeart, Landmark, Lock,
+  Activity, ArrowRight, Backpack, ChevronLeft, Ellipsis, Footprints, GraduationCap, HandHeart, Landmark,
   MapPin, Megaphone, Newspaper, Smartphone, Sparkles, Stethoscope, Sun, Users, Wind, type LucideIcon,
 } from "lucide-react";
 import { BreathingOrb, DoneTick, EASE, LanguagePicker, OptionButton, type ChoiceLayout } from "@/components/popup";
@@ -417,9 +417,6 @@ export function Welcome({ open, onClose }: { open: boolean; onClose: () => void 
             {/* Bottom bar on the question screens */}
             {q && (
               <div className="relative flex items-center justify-between gap-4 border-t px-5 py-4 sm:px-8">
-                <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
-                  <Lock className="size-3.5" aria-hidden /> {l("Your answers stay in this browser", "উত্তর শুধু এই ব্রাউজারেই থাকে")}
-                </span>
                 <button
                   type="button"
                   onClick={() => go(1)}
@@ -473,9 +470,6 @@ function WelcomeScreen({ titleId, focusRef, lang, setLanguage, onStart, onSkip, 
         <button type="button" onClick={onSkip} className="rounded-full px-4 py-2 text-sm font-medium text-foreground/60 transition-colors hover:text-foreground">
           {l("Not now", "এখন না")}
         </button>
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Lock className="size-3.5" aria-hidden /> {l("Your answers stay in this browser.", "আপনার উত্তর শুধু এই ব্রাউজারেই থাকে।")}
-        </span>
       </div>
     </div>
   );

@@ -41,7 +41,7 @@ export default function AdminDoctorsPage() {
                       <div className="flex items-start gap-3">
                         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><Stethoscope className="size-5" /></span>
                         <div className="min-w-0 text-sm">
-                          <div className="font-semibold">{d.name} <span className="font-normal text-muted-foreground">(fictional)</span></div>
+                          <div className="font-semibold">{d.name}</div>
                           <div className="text-muted-foreground">{d.detail}</div>
                           <div className="text-muted-foreground">{v?.chamber ?? "Chamber not given"} · submitted {v?.submitted ?? d.joined}</div>
                         </div>
@@ -55,7 +55,7 @@ export default function AdminDoctorsPage() {
                 })}
               </ul>
             )}
-            <p className="mt-4 text-xs text-muted-foreground">In the real service, the BMDC number is checked against the official register. Here, verification is a demo button.</p>
+            <p className="mt-4 text-xs text-muted-foreground">Check the BMDC number against the official register before you verify a doctor.</p>
           </Card>
         </StaggerItem>
 

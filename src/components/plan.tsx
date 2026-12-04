@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { Flag, Stethoscope, PauseCircle } from "lucide-react";
-import { LinkTabs, PageHeader, Pill, Notice } from "@/components/kit";
+import { LinkTabs, PageHeader, Notice } from "@/components/kit";
 import { dayStatus, type DayStatus } from "@/lib/plan";
 import { useDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
@@ -15,18 +15,12 @@ export const PLAN_TABS = [
   { href: "/dashboard/plan/checkup", label: "Day-30 check-up" },
 ];
 
-export function PlanHeader({ subtitle }: { subtitle?: string }) {
+export function PlanHeader() {
   const pathname = usePathname();
   const { state } = useDemo();
   return (
     <>
-      <PageHeader
-        eyebrow="Doctor-guided 30-day breathing plan"
-        title="My Breathing & Progress"
-        subtitle={subtitle}
-      >
-        <Pill tone="outline">Nadia &amp; Dr. Farhana are fictional</Pill>
-      </PageHeader>
+      <PageHeader title="My Breathing & Progress" subtitle="Your 30-day breathing plan from Dr. Farhana." />
       <LinkTabs tabs={PLAN_TABS} active={pathname} />
       {state.emergency && (
         <Notice tone="danger" icon={PauseCircle} className="mb-5">

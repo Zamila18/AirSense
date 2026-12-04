@@ -14,13 +14,15 @@
   "missedReasons": ["Forgot", "No time", "Felt unwell", "Didn't have my meter", "Other"],
   "carryReminders": [
     "Air quality near campus is poor this morning (AQI 165). Before leaving for class, check that your prescribed inhaler is in your bag.",
-    "Tomorrow morning looks High for you (forecast AQI 160–185). Pack your mask and reliever tonight."
+    "Tomorrow looks Very risky for you (forecast AQI 150–175). Pack your mask and reliever tonight."
   ],
   "aiSuggestion": {
-    "title": "Care check for your sapling",
-    "detail": "Water the sapling you planted on Day 13 and send a photo.",
-    "outdoorWindow": "Cleaner air 1–3 PM today",
-    "indoorAlternative": "Send a care photo of a potted plant at home instead (same points).",
-    "points": 10
+    "_note": "Pre-written; no AI runs in this mockup. The plan has the sapling on Day 13 (tomorrow); the suggestion moves it to today's cleaner afternoon. Levels and AQI on the card are computed from forecast.json and the person's profile.",
+    "activity": "sapling",
+    "title": "Plant your sapling this afternoon",
+    "window": { "from": "1 PM", "to": "3 PM", "label": "1–3 PM" },
+    "minutes": 20,
+    "outdoor": { "label": "Outdoors", "detail": "1–3 PM · about 20 min", "safety": "Wear your fitted N95 and keep your reliever with you." },
+    "indoor": { "label": "From home", "detail": "Order a sapling delivery", "safety": "Plant it later on a day that is safer for you." }
   }
 }

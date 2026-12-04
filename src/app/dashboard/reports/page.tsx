@@ -10,11 +10,11 @@ export default function ReportsPage() {
   const { state } = useDemo();
   return (
     <>
-      <PageHeader title="My reports" subtitle="Report dust, burning or smoke so the right team can clean it up, and follow what happens next.">
+      <PageHeader title="My reports" subtitle="Report dust, burning or smoke, and follow what happens next.">
         <BtnLink href="/dashboard/report/new"><Plus /> New report</BtnLink>
       </PageHeader>
 
-      <Stagger className="grid gap-5 lg:grid-cols-2">
+      <Stagger className="grid gap-5">
         {state.myReports.map((r) => (
           <StaggerItem key={r.id}>
             <Card className="h-full">
@@ -29,7 +29,7 @@ export default function ReportsPage() {
         ))}
 
         {reports.reports.map((r) => (
-          <StaggerItem key={r.id} className={r.resolved ? "lg:col-span-2" : ""}>
+          <StaggerItem key={r.id}>
             <Card className="h-full">
               <CardTitle
                 icon={r.resolved ? BadgeCheck : Megaphone}
@@ -37,25 +37,23 @@ export default function ReportsPage() {
               >
                 {r.category}
               </CardTitle>
-              <div className={r.resolved ? "grid gap-6 md:grid-cols-2" : ""}>
-                <div>
-                  <div className="mb-4 flex flex-col gap-1 text-sm text-muted-foreground">
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-1 text-sm text-muted-foreground">
                     <span className="font-mono text-foreground">{r.id}</span>
                     <span className="flex items-center gap-1.5"><MapPin className="size-4" /> {r.location}</span>
-                    <span className="flex items-center gap-1.5"><Users className="size-4" /> {r.meToo} “me too” confirmations</span>
-                    <span className="font-medium text-foreground">Status: {r.status}</span>
+                    <span className="flex items-center gap-1.5"><Users className="size-4" /> {r.meToo} neighbours said “me too”</span>
                   </div>
-                  <ReportTimeline step={r.step} events={r.timeline} />
-                </div>
-                {r.resolved && (
-                  <div className="flex flex-col gap-3">
+                  {r.resolved ? (
                     <div className="grid grid-cols-2 gap-3">
                       <SitePhotoMock label="Before · 24 Nov" />
                       <SitePhotoMock after label="After · 28 Nov" />
                     </div>
-                    <p className="text-xs text-muted-foreground">Drawn placeholders, not real photos. The authority must add an after photo to mark a report resolved.</p>
-                  </div>
-                )}
+                  ) : (
+                    <p className="rounded-2xl bg-muted p-4 text-sm font-medium">{r.status}</p>
+                  )}
+                </div>
+                <ReportTimeline step={r.step} events={r.timeline} />
               </div>
             </Card>
           </StaggerItem>

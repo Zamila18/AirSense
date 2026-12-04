@@ -78,11 +78,11 @@ function LevelVisual() {
   const n = useNum();
   return (
     <div className="w-full max-w-sm rounded-[1.5rem] bg-card p-6 shadow-[0_24px_60px_-28px_rgb(31_32_37/0.35)]">
-      <DangerMeter value={ME.effectiveAqi} level={ME.level} />
+      <DangerMeter value={ME.score} level={ME.level} />
       <div className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground tabular-nums">
-        <span className="rounded-full bg-muted px-2.5 py-1">{l("AQI", "একিউআই")} {n(AQI)}</span>×
-        <span className="rounded-full bg-muted px-2.5 py-1">{l("asthma", "হাঁপানি")} {n(ASTHMA)}</span>=
-        <span className="rounded-full bg-ink px-2.5 py-1 font-semibold text-ink-foreground">{n(ME.effectiveAqi)}</span>
+        <span className="rounded-full bg-muted px-2.5 py-1">{l("AQI", "একিউআই")} {n(AQI)}</span>+
+        <span className="rounded-full bg-muted px-2.5 py-1">{l("Asthma", "হাঁপানি")}</span>→
+        <span className="rounded-full bg-card px-2.5 py-1 font-semibold text-foreground ring-2 ring-foreground">{n(ME.score)}/{n(100)}</span>
       </div>
     </div>
   );

@@ -6,13 +6,13 @@
   "triggers": ["Dust", "Smoke", "Cold air", "Exercise", "Pollen", "Strong smells"],
   "symptoms": ["Cough", "Wheeze", "Chest tightness", "Short of breath", "Itchy eyes", "Runny nose", "Headache"],
   "hospitals": [
-    { "name": "Mohammadpur General Hospital (sample)", "distance": "1.2 km" },
-    { "name": "Shyamoli Chest Hospital (sample)", "distance": "2.8 km" },
-    { "name": "Dhanmondi City Clinic (sample)", "distance": "3.5 km" }
+    { "name": "Mohammadpur General Hospital", "distance": "1.2 km" },
+    { "name": "Shyamoli Chest Hospital", "distance": "2.8 km" },
+    { "name": "Dhanmondi City Clinic", "distance": "3.5 km" }
   ],
   "messages": {
     "carry": "Air quality near campus is poor this morning (AQI 165). Before leaving for class, check that your prescribed inhaler is in your bag.",
-    "tomorrow": "Tomorrow morning looks High for you (forecast AQI 160–185). Pack your mask and reliever tonight.",
+    "tomorrow": "Tomorrow looks Very risky for you (forecast AQI 150–175). Pack your mask and reliever tonight.",
     "weekly": "You reported comfortable breathing on 3 of 6 check-in days in the first week and 5 of 6 in the last week.",
     "points": "You earned 110 green points this month by planting two saplings, sending three care photos and leading one family air-safety talk. Your next follow-up with Dr. Farhana is free.",
     "emergency": "This may be an emergency. Follow the red-zone step in your action plan and call 999 or go to the nearest hospital now. This app cannot treat emergencies."

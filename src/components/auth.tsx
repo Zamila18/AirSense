@@ -1,6 +1,6 @@
 "use client";
 
-import { User, Stethoscope, Building2, Info } from "lucide-react";
+import { User, Stethoscope, Building2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Segmented } from "@/components/kit";
 import { HeroPanel, DarkCard } from "@/components/site";
@@ -51,16 +51,6 @@ export function RoleSubChoice({ value, onChange }: { value: PublicRole; onChange
     );
   }
   return null;
-}
-
-/** Required on every sign-in form: CLAUDE.md 0.4 allows no auth logic in Round 1. */
-export function DemoAuthNote() {
-  return (
-    <div className="flex items-start gap-2 rounded-xl bg-secondary p-3 text-xs text-secondary-foreground">
-      <Info className="mt-0.5 size-3.5 shrink-0" />
-      Demo: no real account is created and no password is checked or saved. Any details will open the demo dashboard.
-    </div>
-  );
 }
 
 export function RoleTabs({ value, onChange }: { value: RoleTab; onChange: (r: RoleTab) => void }) {

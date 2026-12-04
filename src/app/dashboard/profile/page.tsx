@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { User, Pill as PillIcon, Bell, Languages, Link2, Trash2, Plus, RotateCcw, Moon, ShieldAlert } from "lucide-react";
-import { Card, CardTitle, PageHeader, Pill, Btn, Chip, Field, inputClass, Notice, Stagger, StaggerItem } from "@/components/kit";
+import { Card, CardTitle, PageHeader, Btn, Chip, inputClass, Notice, Stagger, StaggerItem } from "@/components/kit";
 import { useI18n } from "@/lib/i18n";
 import { useDemo, INITIAL_STATE } from "@/lib/demo-store";
 import { emptyProfile } from "@/lib/profile";
 import { HealthProfileCard } from "@/components/health";
+import { MedicalReportsCard } from "@/components/report-scan";
+import { LocationPicker } from "@/components/LocationPicker";
 import misc from "@/data/misc.json";
 
 const NOTIFICATIONS: { id: string; label: string; sub: string }[] = [
@@ -45,30 +47,28 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="Profile & settings" subtitle="Everything here is optional and stays on this device in the demo.">
-        <Pill tone="outline">{p.name || "Profile"} · fictional</Pill>
-      </PageHeader>
+      <PageHeader title="Profile & settings" subtitle="Everything here is optional." />
       <Stagger className="grid gap-5 lg:grid-cols-2">
         {/* The completion ring and each section's answers (build step 3, owner, 3 Dec 2026) */}
         <StaggerItem className="lg:col-span-2">
           <HealthProfileCard />
         </StaggerItem>
+        {/* Scan a check-up report (simulated, owner, 4 Dec 2026) */}
+        <StaggerItem className="lg:col-span-2">
+          <MedicalReportsCard />
+        </StaggerItem>
         <StaggerItem>
           <Card className="h-full">
             <CardTitle icon={User}>About you</CardTitle>
             <div className="flex flex-col gap-4">
-              <Field label="Area">
-                <select className={inputClass} value={p.area} onChange={(e) => setProfile({ area: e.target.value })}>
-                  {misc.areas.map((a) => <option key={a}>{a}</option>)}
-                </select>
-              </Field>
+              {/* Any district or city area in Bangladesh (owner, 4 Dec 2026). It is the home area the meter uses. Age and conditions are changed with the health answers above. */}
               <div className="flex flex-col gap-2">
-                <span className="text-sm font-medium">Age group</span>
-                <div className="flex flex-wrap gap-2">{misc.ageBands.map((b) => <Chip key={b} active={p.ageBand === b} onClick={() => setProfile({ ageBand: b })}>{b}</Chip>)}</div>
-              </div>
-              <div className="flex flex-col gap-2">
-                <span className="text-sm font-medium">Conditions</span>
-                <div className="flex flex-wrap gap-2">{misc.conditions.map((c) => <Chip key={c} active={p.conditions.includes(c)} onClick={() => setProfile({ conditions: toggle(p.conditions, c) })}>{c}</Chip>)}</div>
+                <span className="text-sm font-medium">Home area</span>
+                <LocationPicker
+                  value={state.health.homeArea ?? p.area}
+                  onChange={(name) => update((s) => ({ ...s, profile: { ...s.profile, area: name }, health: { ...s.health, homeArea: name } }))}
+                  label="Home area"
+                />
               </div>
               <div className="flex flex-col gap-2">
                 <span className="text-sm font-medium">Triggers</span>
@@ -135,17 +135,17 @@ export default function ProfilePage() {
           <Card>
             <CardTitle icon={Link2}>Linked doctor</CardTitle>
             <div className="flex items-center justify-between rounded-xl bg-muted p-3 text-sm">
-              <span>Dr. Farhana Islam <span className="text-muted-foreground">(demo)</span></span>
+              <span>Dr. Farhana Islam</span>
               <span className="font-mono">FARHANA-2026</span>
             </div>
           </Card>
           <Card>
             <CardTitle icon={ShieldAlert}>Your data</CardTitle>
             {deleted ? (
-              <Notice tone="leaf">Demo: your data has been deleted from this device.</Notice>
+              <Notice tone="leaf">Your data has been deleted.</Notice>
             ) : confirmDelete ? (
               <div className="flex flex-col gap-3">
-                <Notice tone="danger">This removes your profile, check-ins and reports. (Demo: resets this device&apos;s sample state.)</Notice>
+                <Notice tone="danger">This removes your profile, check-ins and reports.</Notice>
                 <div className="flex gap-2">
                   <Btn variant="danger" onClick={() => { update((s) => ({ ...INITIAL_STATE, session: s.session, profile: { ...INITIAL_STATE.profile, name: s.profile.name, conditions: [], triggers: [], medicines: [] }, health: emptyProfile(), onboarding: null })); setDeleted(true); }}>Yes, delete</Btn>
                   <Btn variant="ghost" onClick={() => setConfirmDelete(false)}>Cancel</Btn>
@@ -154,7 +154,7 @@ export default function ProfilePage() {
             ) : (
               <div className="flex flex-wrap gap-2">
                 <Btn variant="outline" onClick={() => setConfirmDelete(true)}><Trash2 /> Delete my data</Btn>
-                <Btn variant="ghost" onClick={() => { reset(); setDeleted(false); }}><RotateCcw /> Reset demo</Btn>
+                <Btn variant="ghost" onClick={() => { reset(); setDeleted(false); }}><RotateCcw /> Restore profile</Btn>
               </div>
             )}
           </Card>

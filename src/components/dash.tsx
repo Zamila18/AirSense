@@ -409,7 +409,7 @@ export function TipsCard({ title, tips, action }: { title?: string; tips: React.
   const bn = lang === "bn";
   return (
     <Panel>
-      <PanelTitle sub={bn ? "এই পাতার নমুনা তথ্য থেকে লেখা। AI নয়।" : "Written from the sample data on this page. Not AI."}>{title ?? (bn ? "নমুনা তথ্য থেকে টিপস" : "Sample insights")}</PanelTitle>
+      <PanelTitle sub={bn ? "এই পাতার তথ্য থেকে লেখা।" : "Written from the data on this page."}>{title ?? (bn ? "টিপস" : "Insights")}</PanelTitle>
       <ol className="flex flex-col gap-2">
         {tips.map((t, i) => (
           <motion.li

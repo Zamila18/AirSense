@@ -8,7 +8,7 @@ import { School, Timer, ChevronDown, CalendarPlus } from "lucide-react";
 import { PageHeader, Pill, Stagger, StaggerItem, BtnLink } from "@/components/kit";
 import { Panel, PanelTitle } from "@/components/dash";
 import { AqiChip } from "@/components/org";
-import { SocialOrgBar, IntegrationNote, WARDS, SLA_HOURS, hoursOpen } from "@/components/social";
+import { useSocialOrg, WARDS, SLA_HOURS, hoursOpen } from "@/components/social";
 import { useAllEvents } from "@/components/events";
 import { useDemo } from "@/lib/demo-store";
 import { useL, useNum, useTx } from "@/lib/i18n";
@@ -26,7 +26,7 @@ export default function AreasPage() {
   const num = useNum();
   const t = useTx();
   const events = useAllEvents();
-  const org = state.community.socialOrg;
+  const { id: org, name: orgName } = useSocialOrg();
   const [open, setOpen] = useState<string | null>(null);
 
   const rows = WARDS.filter((w) => w.org === org)
@@ -40,10 +40,8 @@ export default function AreasPage() {
 
   return (
     <>
-      <PageHeader eyebrow={l("Area-wise", "এলাকাভিত্তিক")} title={l("Areas you cover", "আপনার এলাকা")} subtitle={l("Air, reports and hotspots in each area, highest priority first.", "প্রতিটি এলাকার বাতাস, রিপোর্ট আর হটস্পট, সবচেয়ে জরুরি আগে।")}>
-        <Pill tone="outline">{l("Demo team", "ডেমো দল")}</Pill>
+      <PageHeader eyebrow={`${orgName} · ${l("Area-wise", "এলাকাভিত্তিক")}`} title={l("Areas you cover", "আপনার এলাকা")} subtitle={l("Air, reports and hotspots in each area, highest priority first.", "প্রতিটি এলাকার বাতাস, রিপোর্ট আর হটস্পট, সবচেয়ে জরুরি আগে।")}>
       </PageHeader>
-      <SocialOrgBar />
 
       <Stagger className="flex flex-col gap-4">
         <StaggerItem>
@@ -86,7 +84,7 @@ export default function AreasPage() {
                                 {hrs != null && (
                                   <Pill tone={late ? "danger" : "default"}><Timer className="size-3.5" /> {late ? l(`${hrs} h open · past ${SLA_HOURS} h, escalated`, `${num(hrs)} ঘণ্টা খোলা · ${num(SLA_HOURS)} ঘণ্টা পার, উপরে জানানো হয়েছে`) : l(`${hrs} h of ${SLA_HOURS} h`, `${num(SLA_HOURS)} ঘণ্টার মধ্যে ${num(hrs)}`)}</Pill>
                                 )}
-                                <BtnLink size="sm" variant="outline" href={`/org/events?hotspot=${h.id}`}><CalendarPlus /> {l("Post an event", "ইভেন্ট দিন")}</BtnLink>
+                                <BtnLink size="sm" variant="outline" href={`/org/events/new?hotspot=${h.id}`}><CalendarPlus /> {l("Post an event", "ইভেন্ট দিন")}</BtnLink>
                               </span>
                             </div>
                           );
@@ -103,11 +101,10 @@ export default function AreasPage() {
         <StaggerItem>
           <Panel>
             <PanelTitle sub={l("Public numbers need at least 20 people or reports behind them", "জনসমক্ষে সংখ্যা দেখাতে কমপক্ষে ২০ জন বা রিপোর্ট লাগে")}>{l("How these numbers are made", "এই সংখ্যাগুলো কীভাবে")}</PanelTitle>
-            <p className="text-sm text-muted-foreground">{l("Air from the nearest sample station. Reports' exact locations are visible only to the organization responsible for the area; the public map shows about 50 m precision.", "বাতাস কাছের নমুনা স্টেশন থেকে। রিপোর্টের সঠিক অবস্থান শুধু ওই এলাকার দায়িত্বে থাকা সংস্থা দেখে; জনসাধারণের ম্যাপে প্রায় ৫০ মিটার পর্যন্ত দেখায়।")}</p>
+            <p className="text-sm text-muted-foreground">{l("Air from the nearest monitoring station. Reports' exact locations are visible only to the organization responsible for the area; the public map shows about 50 m precision.", "বাতাস কাছের পর্যবেক্ষণ স্টেশন থেকে। রিপোর্টের সঠিক অবস্থান শুধু ওই এলাকার দায়িত্বে থাকা সংস্থা দেখে; জনসাধারণের ম্যাপে প্রায় ৫০ মিটার পর্যন্ত দেখায়।")}</p>
           </Panel>
         </StaggerItem>
       </Stagger>
-      <IntegrationNote />
     </>
   );
 }

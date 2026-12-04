@@ -159,7 +159,7 @@ describe("the demo institutions", () => {
     expect(e.slots.map((s) => s.date)).not.toContain("2026-12-09");
     expect(e.slots.map((s) => s.date)).not.toContain("2026-12-08");
   });
-  it("Demo Garments moves heavy loading to the afternoon and changes the canteen walk (O6)", () => {
+  it("Nilachol Garments moves heavy loading to the afternoon and changes the canteen walk (O6)", () => {
     const e = evaluateActivity(dg, dg.activities.find((a) => a.id === "dg-loading-day")!);
     expect(e.result.decision).toBe("reschedule");
     expect(e.slots[0]).toMatchObject({ date: "2026-12-03", start: 900, decision: "continue" });

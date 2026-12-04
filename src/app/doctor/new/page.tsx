@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ClipboardPlus, CheckCircle2, ArrowLeft } from "lucide-react";
-import { Card, CardTitle, PageHeader, Field, inputClass, Btn, Chip, Pill, Notice } from "@/components/kit";
+import { Card, CardTitle, PageHeader, Field, inputClass, Btn, Chip } from "@/components/kit";
 import { useDemo } from "@/lib/demo-store";
 import patients from "@/data/patients.json";
 
@@ -36,9 +36,7 @@ export default function StartPlanPage() {
   return (
     <>
       <Link href="/doctor" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-primary"><ArrowLeft className="size-4" /> Patients</Link>
-      <PageHeader eyebrow="Doctor view · first consultation" title="Start a 30-day breathing plan" subtitle="Prefilled with Nadia's Day 0 sample record.">
-        <Pill tone="outline">Demo doctor · fictional patient</Pill>
-      </PageHeader>
+      <PageHeader eyebrow="Doctor view · first consultation" title="Start a 30-day breathing plan" subtitle="Prefilled with Nadia's Day 0 record." />
 
       {saved ? (
         <Card className="flex flex-col items-center gap-3 py-12 text-center">
@@ -64,7 +62,7 @@ export default function StartPlanPage() {
           <Card>
             <CardTitle icon={ClipboardPlus}>Condition and findings</CardTitle>
             <div className="flex flex-col gap-4">
-              <Field label="Patient"><input className={inputClass} value={`${nadia.name} (fictional) · ${nadia.age} · ${nadia.condition}`} readOnly /></Field>
+              <Field label="Patient"><input className={inputClass} value={`${nadia.name} · ${nadia.age} · ${nadia.condition}`} readOnly /></Field>
               <Field label="Current breathing condition"><textarea className={inputClass} rows={2} value={breathing} onChange={(e) => setBreathing(e.target.value)} /></Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Asthma Control Test"><input className={inputClass} inputMode="numeric" value={act} onChange={(e) => setAct(e.target.value)} /></Field>
@@ -98,9 +96,8 @@ export default function StartPlanPage() {
                 </div>
                 <span className="text-xs text-muted-foreground">Doctor review is always on Day 30.</span>
               </div>
-              <Notice>Medicine instructions stay exactly as prescribed. The plan never adds medicine because of air quality.</Notice>
               <Btn type="submit" size="lg">Start plan</Btn>
-              {state.startedPlan && <span className="text-xs text-muted-foreground">A plan was already started in this demo; saving again replaces it.</span>}
+              {state.startedPlan && <span className="text-xs text-muted-foreground">A plan was already started; saving again replaces it.</span>}
             </div>
           </Card>
         </form>

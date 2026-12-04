@@ -8,12 +8,14 @@ import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, BadgeCheck, Bell, BellOff, CalendarDays, CalendarPlus, Check, ChevronDown, Clock, Copy, Droplets, Forward, Globe, Heart, Info, Lightbulb, MapPin, Megaphone, Navigation, Send, Shield, ShieldAlert, Sprout, Star, Thermometer, Trash2, User, UserPlus, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Bell, BellOff, CalendarDays, CalendarPlus, Check, ChevronDown, Clock, Copy, Droplets, Eye, Forward, Globe, Heart, Lightbulb, MapPin, Megaphone, Navigation, Pin, Send, Shield, ShieldAlert, Sprout, Star, Thermometer, Trash2, User, UserPlus, Users } from "lucide-react";
 import { PageHeader, Pill, Btn, Notice, Chip, HAIRLINE, inputClass, btnClass, Stagger, StaggerItem } from "@/components/kit";
 import { Panel, PanelTitle, useToast } from "@/components/dash";
 import { LevelPill } from "@/components/DangerMeter";
 import { ReasonList, tx } from "@/components/org";
 import { CoverArt, COVER_PALETTE } from "@/components/event-art";
+import { CoverEditor, HostActions, PostMenu, UpdateComposer } from "@/components/event-host";
+import { useSocialOrg } from "@/components/social";
 import { useDemo } from "@/lib/demo-store";
 import { useI18n, useL, useNum, useTx } from "@/lib/i18n";
 import { evaluateMeter } from "@/lib/meter";
@@ -38,21 +40,40 @@ export const TYPE_ICON: Record<EventType, React.ComponentType<{ className?: stri
 
 const TODAY = DEMO_NOW.slice(0, 10);
 
-/** Sample events plus anything posted, postponed or cancelled by an organization in this browser */
+const JUST_NOW: Localized = { en: "Just now", bn: "এইমাত্র" };
+
+/**
+ * Sample events plus everything an organization did in this browser: events it posted or edited,
+ * cover photos, its own posts (pinned ones first) and postponing or cancelling.
+ */
 export function useAllEvents(): OrgEvent[] {
   const { state } = useDemo();
-  const { posted, eventChanges } = state.community;
+  const { posted, eventChanges, eventEdits, eventCovers, eventPosts } = state.community;
   return useMemo(
     () =>
-      [...SAMPLE_EVENTS, ...posted].map((ev) => {
+      [...SAMPLE_EVENTS, ...posted].map((base) => {
+        const ev: OrgEvent = { ...base, ...eventEdits[base.id] };
+        const mine = (eventPosts[ev.id] ?? []).map((p) => ({ id: p.id, ago: JUST_NOW, text: { en: p.text, bn: p.text }, photo: p.photo, pinned: p.pinned }));
+        const updates = [...mine, ...(ev.updates ?? [])];
+        updates.sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
         const ch = eventChanges[ev.id];
-        return ch ? { ...ev, status: ch.status, statusReason: { en: ch.reason, bn: ch.reason } } : ev;
+        // A host's upload wins; "" means the host removed the photo, even one the event came with
+        const cover = ev.id in eventCovers ? eventCovers[ev.id] || undefined : ev.cover;
+        return { ...ev, updates, cover, ...(ch ? { status: ch.status, statusReason: { en: ch.reason, bn: ch.reason } } : {}) };
       }),
-    [posted, eventChanges],
+    [posted, eventChanges, eventEdits, eventCovers, eventPosts],
   );
 }
 
-export const eventHref = (base: string, ev: OrgEvent) => (SAMPLE_EVENTS.some((s) => s.id === ev.id) ? `${base}/events/${ev.id}` : `${base}/events/new?e=${ev.id}`);
+/** Citizens and parents open an event under their own dashboard; the host opens its manage view. */
+export const eventHref = (base: string, ev: OrgEvent) =>
+  base === "/org" ? `/org/events/view?e=${ev.id}` : SAMPLE_EVENTS.some((s) => s.id === ev.id) ? `${base}/events/${ev.id}` : `${base}/events/new?e=${ev.id}`;
+
+/** A photo instead of the drawn scene: the event's own, or one the host uploaded */
+function CoverPhoto({ src, className }: { src: string; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- static export (no image optimizer), and uploads are data URLs
+  return <img src={src} alt="" className={cn("absolute inset-0 size-full object-cover", className)} />;
+}
 
 const STATUS: Record<EventStatus, Localized> = {
   upcoming: { en: "Upcoming", bn: "আসন্ন" },
@@ -126,7 +147,7 @@ const MONTH_SHORT = {
 };
 
 /** A small calendar page: the month on an ink band, the day below */
-function DateTile({ date, size = "sm", className }: { date: string; size?: "sm" | "lg"; className?: string }) {
+export function DateTile({ date, size = "sm", className }: { date: string; size?: "sm" | "lg"; className?: string }) {
   const { lang } = useI18n();
   const num = useNum();
   const month = MONTH_SHORT[lang][Number(date.slice(5, 7)) - 1];
@@ -148,7 +169,7 @@ const orgInitials = (id: string) =>
     .map((w) => w[0])
     .join("") ?? "?";
 
-function OrgAvatar({ id, size = "sm" }: { id: string; size?: "xs" | "sm" | "lg" }) {
+export function OrgAvatar({ id, size = "sm" }: { id: string; size?: "xs" | "sm" | "lg" }) {
   return (
     <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-ink font-semibold text-white", size === "xs" && "size-5 text-[8px]", size === "sm" && "size-9 text-xs", size === "lg" && "size-14 text-base")}>
       {orgInitials(id)}
@@ -156,7 +177,7 @@ function OrgAvatar({ id, size = "sm" }: { id: string; size?: "xs" | "sm" | "lg" 
   );
 }
 
-function OrgName({ id, className }: { id: string; className?: string }) {
+export function OrgName({ id, className }: { id: string; className?: string }) {
   const l = useL();
   const org = EVENT_ORGS[id];
   if (!org) return null;
@@ -189,7 +210,11 @@ function useInterested(ev: OrgEvent) {
   const num = useNum();
   const going = state.community.going.includes(ev.id);
   const others = ev.interested;
-  const text = going ? l(`You and ${others} neighbours`, `আপনি আর আরও ${num(others)} জন`) : l(`${others} neighbours interested`, `${num(others)} জন প্রতিবেশী আগ্রহী`);
+  const who = others === 1 ? "neighbour" : "neighbours";
+  const text =
+    others === 0
+      ? going ? l("You're the first to go", "আপনিই প্রথম যাচ্ছেন") : l("Be the first to go", "প্রথম আপনিই যান")
+      : going ? l(`You and ${others} ${who}`, `আপনি আর আরও ${num(others)} জন`) : l(`${others} ${who} interested`, `${num(others)} জন প্রতিবেশী আগ্রহী`);
   return { going, count: others + (going ? 1 : 0), text };
 }
 
@@ -284,7 +309,7 @@ export function EventCover({ ev, status, variant = "card", className }: { ev: Or
   if (variant === "thumb") {
     return (
       <span className={cn("relative block aspect-square overflow-hidden rounded-2xl", className)} style={{ background: COVER_PALETTE[ev.type].sky }}>
-        <CoverArt type={ev.type} view="100 0 200 200" className={cn("absolute inset-0 size-full", art)} />
+        {ev.cover ? <CoverPhoto src={ev.cover} className={art} /> : <CoverArt type={ev.type} view="100 0 200 200" className={cn("absolute inset-0 size-full", art)} />}
       </span>
     );
   }
@@ -292,13 +317,19 @@ export function EventCover({ ev, status, variant = "card", className }: { ev: Or
   if (variant === "hero") {
     return (
       <div className={cn("relative aspect-[2/1] overflow-hidden sm:aspect-[3/1]", className)} style={{ background: COVER_PALETTE[ev.type].sky }}>
-        <CoverArt type={ev.type} className="absolute inset-0 size-full sm:hidden" />
-        <CoverArt type={ev.type} view="-250 0 650 200" className="absolute inset-0 hidden size-full sm:block" />
-        <div className="absolute inset-y-0 left-0 hidden w-[36%] flex-col justify-center gap-2 pl-8 lg:pl-10 sm:flex">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.18em] uppercase"><Icon className="size-3.5" /> {tx(l, EVENT_TYPES[ev.type])}</span>
-          <span className="text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.02] font-semibold tracking-tight">{t(ev.area)}</span>
-          <span className="text-sm font-medium text-foreground/70">#CleanAirDhaka</span>
-        </div>
+        {ev.cover ? (
+          <CoverPhoto src={ev.cover} />
+        ) : (
+          <>
+            <CoverArt type={ev.type} className="absolute inset-0 size-full sm:hidden" />
+            <CoverArt type={ev.type} view="-250 0 650 200" className="absolute inset-0 hidden size-full sm:block" />
+            <div className="absolute inset-y-0 left-0 hidden w-[36%] flex-col justify-center gap-2 pl-8 lg:pl-10 sm:flex">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.18em] uppercase"><Icon className="size-3.5" /> {tx(l, EVENT_TYPES[ev.type])}</span>
+              <span className="text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.02] font-semibold tracking-tight">{t(ev.area)}</span>
+              <span className="text-sm font-medium text-foreground/70">#CleanAirDhaka</span>
+            </div>
+          </>
+        )}
         <span className="absolute top-4 right-4">{statusChip}</span>
         {off && <span aria-hidden className="absolute inset-0 bg-white/35" />}
       </div>
@@ -307,7 +338,7 @@ export function EventCover({ ev, status, variant = "card", className }: { ev: Or
 
   return (
     <div className={cn("relative aspect-[2/1] overflow-hidden", className)} style={{ background: COVER_PALETTE[ev.type].sky }}>
-      <CoverArt type={ev.type} className={cn("absolute inset-0 size-full", art)} />
+      {ev.cover ? <CoverPhoto src={ev.cover} className={art} /> : <CoverArt type={ev.type} className={cn("absolute inset-0 size-full", art)} />}
       {off && <span aria-hidden className="absolute inset-0 bg-white/45" />}
       <DateTile date={ev.date} className="absolute top-3 left-3" />
       <span className="absolute top-3 right-3">{statusChip}</span>
@@ -391,7 +422,7 @@ function GoalBar({ ev, count }: { ev: OrgEvent; count: number }) {
         <motion.span className="block h-full rounded-full bg-foreground" initial={reduce ? false : { width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} />
       </span>
       <span className="text-xs text-muted-foreground">
-        {left > 0 ? l(`${left} more helpers to reach the goal of ${ev.goal}`, `${num(ev.goal)} জনের লক্ষ্যে পৌঁছাতে আরও ${num(left)} জন দরকার`) : l(`Goal of ${ev.goal} helpers reached. Thank you!`, `${num(ev.goal)} জনের লক্ষ্য পূরণ। ধন্যবাদ!`)}
+        {left > 0 ? l(`${left} more ${left === 1 ? "helper" : "helpers"} to reach the goal of ${ev.goal}`, `${num(ev.goal)} জনের লক্ষ্যে পৌঁছাতে আরও ${num(left)} জন দরকার`) : l(`Goal of ${ev.goal} helpers reached. Thank you!`, `${num(ev.goal)} জনের লক্ষ্য পূরণ। ধন্যবাদ!`)}
       </span>
     </span>
   );
@@ -575,7 +606,6 @@ export function EventsScreen({ base, personal }: { base: string; personal: boole
         )}
       </section>
 
-      <Notice icon={Info}>{l("Events are posted by organizations. Joining is up to you: AirSense doesn't run events, keep a list of who goes, or give points for them.", "ইভেন্ট দেয় বিভিন্ন সংস্থা। যোগ দেবেন কি না, আপনার ইচ্ছা: AirSense ইভেন্ট চালায় না, কে যায় তার তালিকা রাখে না, এর জন্য পয়েন্টও দেয় না।")}</Notice>
     </div>
   );
 }
@@ -630,7 +660,7 @@ function AskOrganizer({ ev }: { ev: OrgEvent }) {
         disabled={!text.trim()}
         onClick={() => {
           setText("");
-          toast(l("Question sent (simulation)", "প্রশ্ন পাঠানো হয়েছে (সিমুলেশন)"), l("The organizer usually replies here within a day", "আয়োজক সাধারণত এক দিনের মধ্যে এখানে উত্তর দেন"));
+          toast(l("Question sent", "প্রশ্ন পাঠানো হয়েছে"), l("The organizer usually replies here within a day", "আয়োজক সাধারণত এক দিনের মধ্যে এখানে উত্তর দেন"));
         }}
       >
         <Send /> {l("Send", "পাঠান")}
@@ -639,22 +669,27 @@ function AskOrganizer({ ev }: { ev: OrgEvent }) {
   );
 }
 
-export function EventDetail({ id, base, personal }: { id: string; base: string; personal: boolean }) {
+export function EventDetail({ id, base, personal, host }: { id: string; base: string; personal: boolean; host?: boolean }) {
   const l = useL();
   const events = useAllEvents();
   const ev = events.find((e) => e.id === id);
-  if (!ev) return <Panel className="text-sm text-muted-foreground">{l("This event isn't in this browser's demo.", "এই ইভেন্টটি এই ব্রাউজারের ডেমোতে নেই।")} <Link href={`${base}/events`} className="underline">{l("All events", "সব ইভেন্ট")}</Link></Panel>;
-  return <EventDetailBody key={ev.id} ev={ev} events={events} base={base} personal={personal} />;
+  if (!ev) return <Panel className="text-sm text-muted-foreground">{l("This event is no longer available.", "এই ইভেন্টটি আর নেই।")} <Link href={`${base}/events`} className="underline">{l("All events", "সব ইভেন্ট")}</Link></Panel>;
+  return <EventDetailBody key={ev.id} ev={ev} events={events} base={base} personal={personal} host={host} />;
 }
 
-function EventDetailBody({ ev, events, base, personal }: { ev: OrgEvent; events: OrgEvent[]; base: string; personal: boolean }) {
+function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; events: OrgEvent[]; base: string; personal: boolean; host?: boolean }) {
   const { state, update } = useDemo();
   const l = useL();
   const t = useTx();
   const num = useNum();
   const home = useHome(base);
+  const myOrg = useSocialOrg().id;
+  const owner = Boolean(host) && ev.org === myOrg;
+  const [preview, setPreview] = useState(false);
+  // The host edits and posts; "See as a guest" shows the page as everyone else sees it
+  const hosting = owner && !preview;
   const [sharing, setSharing] = useState(false);
-  const [tab, setTab] = useState<"about" | "updates">("about");
+  const [tab, setTab] = useState<"about" | "updates">(owner ? "updates" : "about");
   const level = useForYou(ev, personal);
   const reminderOff = state.community.reminderOff;
   const { lang } = useI18n();
@@ -697,15 +732,27 @@ function EventDetailBody({ ev, events, base, personal }: { ev: OrgEvent; events:
   return (
     <div className="flex flex-col gap-5">
       <Link href={`${base}/events`} className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-        <ArrowLeft className="size-4" /> {l("All events", "সব ইভেন্ট")}
+        <ArrowLeft className="size-4" /> {owner ? l("Your events", "আপনার ইভেন্ট") : l("All events", "সব ইভেন্ট")}
       </Link>
 
-      <section className="overflow-hidden rounded-[2rem] bg-card shadow-card">
-        <EventCover ev={ev} status={status} variant="hero" />
+      {owner && preview && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.25rem] bg-ink px-5 py-3 text-sm text-white">
+          <span className="inline-flex items-center gap-2"><Eye className="size-4" /> {l("You're seeing this page as a guest.", "আপনি পাতাটি অতিথির চোখে দেখছেন।")}</span>
+          <button type="button" onClick={() => setPreview(false)} className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-foreground">{l("Back to host view", "হোস্ট ভিউতে ফিরুন")}</button>
+        </div>
+      )}
+
+      {/* No overflow-hidden here: the host's menus open past the card's edge */}
+      <section className="rounded-[2rem] bg-card shadow-card">
+        <div className="relative">
+          <EventCover ev={ev} status={status} variant="hero" className="rounded-t-[2rem]" />
+          {hosting && <CoverEditor ev={ev} className="absolute right-4 bottom-4 z-10" />}
+        </div>
         <div className="px-5 sm:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
             <DateTile date={ev.date} size="lg" className="relative -mt-9 shrink-0 sm:-mt-11" />
             <div className="min-w-0 sm:pt-4">
+              {hosting && <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold text-white"><Star className="size-3" /> {l("You're hosting", "আপনি আয়োজক")}</span>}
               <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase sm:text-[13px]">{tx(l, fullWhen(ev))}</p>
               <h1 className="mt-1 text-2xl leading-tight font-semibold tracking-tight sm:text-[2rem]">{tx(l, ev.title)}</h1>
               <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
@@ -729,11 +776,18 @@ function EventDetailBody({ ev, events, base, personal }: { ev: OrgEvent; events:
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <GoingButton ev={ev} closed={closed} strong className="flex-1 sm:flex-none" />
-              <Btn variant="secondary" onClick={share}><UserPlus /> {l("Invite", "আমন্ত্রণ")}</Btn>
-              <Btn variant="secondary" onClick={calendar} disabled={closed} aria-label={l("Add to calendar", "ক্যালেন্ডারে যোগ")}><CalendarPlus /> <span className="hidden sm:inline">{l("Calendar", "ক্যালেন্ডার")}</span></Btn>
-            </div>
+            {hosting ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Btn variant="secondary" onClick={share}><UserPlus /> {l("Invite", "আমন্ত্রণ")}</Btn>
+                <HostActions ev={ev} status={status} onPreview={() => setPreview(true)} />
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                <GoingButton ev={ev} closed={closed} strong className="flex-1 sm:flex-none" />
+                <Btn variant="secondary" onClick={share}><UserPlus /> {l("Invite", "আমন্ত্রণ")}</Btn>
+                <Btn variant="secondary" onClick={calendar} disabled={closed} aria-label={l("Add to calendar", "ক্যালেন্ডারে যোগ")}><CalendarPlus /> <span className="hidden sm:inline">{l("Calendar", "ক্যালেন্ডার")}</span></Btn>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -801,37 +855,46 @@ function EventDetailBody({ ev, events, base, personal }: { ev: OrgEvent; events:
                 </div>
                 <p className="text-sm text-muted-foreground">{tx(l, org.about)}</p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Btn variant="secondary" onClick={() => setTab("updates")}><Send /> {l("Ask a question", "প্রশ্ন করুন")}</Btn>
+                  {!hosting && <Btn variant="secondary" onClick={() => setTab("updates")}><Send /> {l("Ask a question", "প্রশ্ন করুন")}</Btn>}
                   <span className="text-xs text-muted-foreground">{l("Contact", "যোগাযোগ")}: {org.contact}</span>
                 </div>
               </Panel>
             </>
           ) : (
             <>
-              {updates.length === 0 && <Panel className="text-sm text-muted-foreground">{l("No updates yet. The organizer posts news here.", "এখনো কোনো আপডেট নেই। আয়োজক এখানে খবর দেন।")}</Panel>}
+              {hosting && <UpdateComposer ev={ev} avatar={<OrgAvatar id={ev.org} />} />}
+              {updates.length === 0 && <Panel className="text-sm text-muted-foreground">{hosting ? l("Nothing posted yet. Share news, reminders or photos with the people coming.", "এখনো কিছু দেওয়া হয়নি। যারা আসছেন তাদের সাথে খবর, রিমাইন্ডার বা ছবি শেয়ার করুন।") : l("No updates yet. The organizer posts news here.", "এখনো কোনো আপডেট নেই। আয়োজক এখানে খবর দেন।")}</Panel>}
               {updates.map((u) => (
-                <article key={u.text.en} className="rounded-[1.5rem] bg-card p-5 shadow-card">
-                  <header className="flex items-center gap-3">
-                    <OrgAvatar id={ev.org} />
-                    <div className="min-w-0">
-                      <OrgName id={ev.org} className="text-sm font-semibold" />
-                      <p className="text-xs text-muted-foreground">{l("Organizer", "আয়োজক")} · {tx(l, u.ago)}</p>
-                    </div>
-                  </header>
-                  <p className="mt-3 text-[15px] leading-relaxed">{tx(l, u.text)}</p>
-                  <footer className="mt-3 border-t border-foreground/[0.07] pt-2">
+                <motion.article layout key={u.id ?? u.text.en} className="overflow-hidden rounded-[1.5rem] bg-card shadow-card">
+                  <div className="p-5 pb-0">
+                    <header className="flex items-center gap-3">
+                      <OrgAvatar id={ev.org} />
+                      <div className="min-w-0 flex-1">
+                        <OrgName id={ev.org} className="text-sm font-semibold" />
+                        <p className="text-xs text-muted-foreground">{l("Organizer", "আয়োজক")} · {tx(l, u.ago)}</p>
+                      </div>
+                      {u.pinned && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold"><Pin className="size-3" /> {l("Pinned", "পিন করা")}</span>}
+                      {hosting && u.id && <PostMenu evId={ev.id} postId={u.id} pinned={u.pinned} />}
+                    </header>
+                    <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-line">{tx(l, u.text)}</p>
+                  </div>
+                  {u.photo && (
+                    // eslint-disable-next-line @next/next/no-img-element -- a local data URL, not a served image
+                    <img src={u.photo} alt={l("Photo from the organizer", "আয়োজকের দেওয়া ছবি")} className="mt-3 max-h-[28rem] w-full object-cover" />
+                  )}
+                  <footer className="mx-5 mt-3 mb-3 border-t border-foreground/[0.07] pt-2">
                     <ThanksButton />
                   </footer>
-                </article>
+                </motion.article>
               ))}
-              <AskOrganizer ev={ev} />
+              {!hosting && <AskOrganizer ev={ev} />}
             </>
           )}
         </div>
 
         <div className="flex flex-col gap-5 lg:col-span-5">
           <Panel className="flex flex-col gap-4">
-            <PanelTitle className="mb-0" sub={l(`Forecast for ${shortWhen(ev).en} (sample)`, `${shortWhen(ev).bn}-এর পূর্বাভাস (নমুনা)`)}>{l("Air at that time", "সে সময়ের বাতাস")}</PanelTitle>
+            <PanelTitle className="mb-0" sub={l(`Forecast for ${shortWhen(ev).en}`, `${shortWhen(ev).bn}-এর পূর্বাভাস`)}>{l("Air at that time", "সে সময়ের বাতাস")}</PanelTitle>
             <div className="flex items-end gap-4">
               <span className="flex items-baseline gap-1.5">
                 <span className="text-5xl font-semibold tracking-tight">{num(ev.forecast.aqi)}</span>
@@ -855,7 +918,6 @@ function EventDetailBody({ ev, events, base, personal }: { ev: OrgEvent; events:
                 )}
               </div>
             )}
-            <p className="text-xs text-muted-foreground">{l("Health information, not a diagnosis. Joining is always your choice.", "স্বাস্থ্যতথ্য, রোগ নির্ণয় নয়। যোগ দেওয়া সবসময় আপনার ইচ্ছা।")}</p>
           </Panel>
 
           <Panel className="flex flex-col gap-4">
@@ -884,14 +946,14 @@ function EventDetailBody({ ev, events, base, personal }: { ev: OrgEvent; events:
             <MiniMap />
             <div className="flex flex-col gap-1 p-5">
               <p className="font-semibold">{tx(l, ev.place)}</p>
-              <p className="text-xs text-muted-foreground">{l(`${t(ev.area)} · ${km.toFixed(1)} km away · drawn map, not to scale`, `${t(ev.area)} · ${num(km.toFixed(1))} কিমি দূরে · আঁকা ম্যাপ, মাপমতো নয়`)}</p>
+              <p className="text-xs text-muted-foreground">{l(`${t(ev.area)} · ${km.toFixed(1)} km away`, `${t(ev.area)} · ${num(km.toFixed(1))} কিমি দূরে`)}</p>
               <a href={`https://www.google.com/maps/search/?api=1&query=${ev.position[0]},${ev.position[1]}`} target="_blank" rel="noopener noreferrer" className={cn(btnClass("secondary", "sm"), "mt-3 self-start")}>
                 <Navigation /> {l("Directions", "পথ দেখুন")}
               </a>
             </div>
           </Panel>
 
-          {more.length > 0 && (
+          {more.length > 0 && !owner && (
             <Panel className="flex flex-col gap-3">
               <PanelTitle className="mb-1">{l("More events near you", "কাছের আরও ইভেন্ট")}</PanelTitle>
               <ul className="flex flex-col gap-3">
@@ -983,18 +1045,18 @@ function NearbyEvent({ item, className }: { item: ListedEvent; className?: strin
 }
 
 /** A whole event page; events posted in this browser open as /events/new?e=<id> (static export). */
-export function EventPage({ id, base, personal }: { id: string; base: string; personal: boolean }) {
+export function EventPage({ id, base, personal, host }: { id: string; base: string; personal: boolean; host?: boolean }) {
   return (
     <Suspense>
-      <EventPageInner id={id} base={base} personal={personal} />
+      <EventPageInner id={id} base={base} personal={personal} host={host} />
     </Suspense>
   );
 }
 
-function EventPageInner({ id, base, personal }: { id: string; base: string; personal: boolean }) {
+function EventPageInner({ id, base, personal, host }: { id: string; base: string; personal: boolean; host?: boolean }) {
   const params = useSearchParams();
   const realId = id === "new" ? (params.get("e") ?? "") : id;
-  return <EventDetail id={realId} base={base} personal={personal} />;
+  return <EventDetail id={realId} base={base} personal={personal} host={host} />;
 }
 
 /** The list page */
@@ -1002,7 +1064,7 @@ export function EventsPage({ base, personal }: { base: string; personal: boolean
   const l = useL();
   return (
     <>
-      <PageHeader eyebrow={l("Thursday 3 December", "বৃহস্পতিবার, ৩ ডিসেম্বর")} title={l("Discover events", "ইভেন্ট খুঁজুন")} subtitle={l("Clean-ups, tree planting and clean-air walks near you, posted by city teams and NGOs. Bring a friend.", "আপনার কাছে পরিচ্ছন্নতা, বৃক্ষরোপণ আর নির্মল বাতাসের হাঁটা, দিচ্ছে সিটি দল আর এনজিও। একজন বন্ধুকেও আনুন।")} />
+      <PageHeader eyebrow={l("Thursday 3 December", "বৃহস্পতিবার, ৩ ডিসেম্বর")} title={l("Discover events", "ইভেন্ট খুঁজুন")} subtitle={l("Clean-ups, tree planting and clean-air walks near you.", "আপনার কাছে পরিচ্ছন্নতা, বৃক্ষরোপণ আর নির্মল বাতাসের হাঁটা।")} />
       <EventsScreen base={base} personal={personal} />
     </>
   );

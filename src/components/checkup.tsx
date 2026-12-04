@@ -21,7 +21,11 @@ export function DayZeroVsThirty({ factor }: { factor: number | null }) {
       b: `${nadia.dayThirty.morningPeakFlow} L/min (${nadia.dayThirty.morningPeakFlowPercent}%)`,
     },
     { label: "Breathing", a: nadia.dayZero.breathing, b: "Comfortable on 5 of 6 check-in days in the last week" },
-    { label: "Health factor", a: nadia.healthFactor.start.toFixed(2), b: factor === null ? "Waiting for approval" : `${factor.toFixed(2)} (approved)` },
+    {
+      label: `Risk score on a day of AQI ${CHECKUP_AQI}`,
+      a: `${computeEffectiveAqi({ aqi: CHECKUP_AQI, healthFactor: nadia.healthFactor.start }).score}/100`,
+      b: factor === null ? "Waiting for your doctor" : `${computeEffectiveAqi({ aqi: CHECKUP_AQI, healthFactor: factor }).score}/100 (approved)`,
+    },
   ];
   return (
     <div className="overflow-hidden rounded-2xl border">
@@ -39,7 +43,7 @@ export function DayZeroVsThirty({ factor }: { factor: number | null }) {
           <span className="font-semibold">{r.b}</span>
         </div>
       ))}
-      <div className="border-t px-4 py-2 text-xs text-muted-foreground">Entered by Dr. Farhana Islam (fictional). Peak-flow personal best: {nadia.peakFlowPersonalBest} L/min.</div>
+      <div className="border-t px-4 py-2 text-xs text-muted-foreground">Entered by Dr. Farhana Islam. Peak-flow personal best: {nadia.peakFlowPersonalBest} L/min.</div>
     </div>
   );
 }
@@ -113,23 +117,21 @@ export function DailyEntries() {
   );
 }
 
-export function ThreeMeters() {
+/** The same air on Day 0 and Day 30: what the doctor-approved results change. No sums on screen (owner, 4 Dec 2026). */
+export function MeterChange({ factor }: { factor: number }) {
   const day0 = computeEffectiveAqi({ aqi: CHECKUP_AQI, healthFactor: 1.5 });
-  const day30 = computeEffectiveAqi({ aqi: CHECKUP_AQI, healthFactor: 1.35 });
-  const alt = computeEffectiveAqi({ aqi: CHECKUP_AQI, healthFactor: 1.7 });
+  const day30 = computeEffectiveAqi({ aqi: CHECKUP_AQI, healthFactor: factor });
   const items = [
-    { title: "Day 0", sub: `AQI ${CHECKUP_AQI} × 1.50`, r: day0 },
-    { title: "Day 30 · improved", sub: `AQI ${CHECKUP_AQI} × 1.35`, r: day30, highlight: true },
-    { title: "Alternative: worse", sub: `AQI ${CHECKUP_AQI} × 1.70`, r: alt, note: "Only if symptoms and follow-up findings got worse. Missed tasks alone would not cause this." },
+    { title: "Day 0", sub: `Same air: AQI ${CHECKUP_AQI}`, r: day0 },
+    { title: "Day 30", sub: `Same air: AQI ${CHECKUP_AQI}`, r: day30, highlight: true },
   ];
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3">
       {items.map((i) => (
-        <div key={i.title} className={cn("flex flex-col items-center gap-2 rounded-2xl border p-4 text-center", i.highlight && "border-primary bg-secondary/50")}>
+        <div key={i.title} className={cn("flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center", i.highlight && "border-primary bg-secondary/50")}>
           <div className="text-sm font-semibold">{i.title}</div>
           <div className="text-xs text-muted-foreground">{i.sub}</div>
-          <DangerMeter value={i.r.effectiveAqi} level={i.r.level} compact />
-          {i.note && <p className="text-xs text-muted-foreground">{i.note}</p>}
+          <DangerMeter value={i.r.score} level={i.r.level} compact />
         </div>
       ))}
     </div>

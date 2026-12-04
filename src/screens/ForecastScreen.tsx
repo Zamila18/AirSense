@@ -2,7 +2,7 @@
 
 // Dashboard › Forecast. The seven-day cards are the homepage's own (owner, 3 Dec 2026: "use it
 // in the dashboard too"); below them, the 30-day risk calendar and the best times to go out.
-import { CalendarRange, Sun, Info } from "lucide-react";
+import { CalendarRange, Sun } from "lucide-react";
 import { Card, CardTitle, PageHeader, Pill, Stagger, StaggerItem } from "@/components/kit";
 import { ForecastCards } from "@/components/ForecastCards";
 import { LEVEL_STYLE } from "@/lib/levels";
@@ -41,8 +41,8 @@ export default function ForecastPage() {
       <PageHeader
         title={l("Forecast", "পূর্বাভাস")}
         subtitle={l(
-          "The week ahead for Mohammadpur, and the chance of an unhealthy day over the next 30 days.",
-          "মোহাম্মদপুরে এ সপ্তাহের বাতাস কেমন থাকবে, আর সামনের ৩০ দিনে অস্বাস্থ্যকর দিনের সম্ভাবনা কতটা।",
+          "The week ahead for Mohammadpur, and the next 30 days.",
+          "মোহাম্মদপুরে এ সপ্তাহ, আর সামনের ৩০ দিন।",
         )}
       />
       {/* grid-cols-1 = minmax(0, 1fr): keeps the swipeable row from widening the page on phones */}
@@ -77,7 +77,6 @@ export default function ForecastPage() {
                   >
                     <span className="font-semibold">{date.getDate() === 1 ? dates.date(`1 ${MONTHS[date.getMonth()]}`) : n(date.getDate())}</span>
                     <span className="tabular-nums">{n(chance)}%</span>
-                    <span className="hidden text-[9px] text-muted-foreground sm:block">{l(conf.en, conf.bn)}</span>
                   </div>
                 ))}
               </div>
@@ -111,13 +110,6 @@ export default function ForecastPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 flex items-start gap-2 text-xs text-muted-foreground">
-                <Info className="mt-0.5 size-3.5 shrink-0" />
-                {l(
-                  "Sample forecast. Real forecasts come with uncertainty, shown as a range.",
-                  "নমুনা পূর্বাভাস। আসল পূর্বাভাসে অনিশ্চয়তা থাকে, তাই একিউআই একটা পরিসর হিসেবে দেখানো হয়।",
-                )}
-              </p>
             </Card>
           </StaggerItem>
         </div>

@@ -1,7 +1,7 @@
 {
   "_note": "Scripted demo. Every answer is pre-written. No AI runs in this mockup. The bn block holds the same script in everyday Bangla.",
   "greeting": "Hi Nadia! I can explain today's air and your Danger Meter. I share health information, not a diagnosis.",
-  "fallback": "This demo assistant only has pre-written answers. Please pick one of the questions below.",
+  "fallback": "I can help with the questions below. Please pick one.",
   "quick": [
     {
       "id": "today",
@@ -40,7 +40,7 @@
   },
   "bn": {
     "greeting": "হ্যালো নাদিয়া! আজকের বাতাস আর আপনার ঝুঁকি মিটার বুঝিয়ে বলতে পারি। আমি স্বাস্থ্যবিষয়ক তথ্য দিই, রোগ নির্ণয় করি না।",
-    "fallback": "এই ডেমো সহকারীর কাছে শুধু আগে থেকে লেখা উত্তর আছে। নিচের প্রশ্নগুলো থেকে একটা বেছে নিন।",
+    "fallback": "নিচের প্রশ্নগুলোতে আমি সাহায্য করতে পারি। একটা বেছে নিন।",
     "quick": {
       "today": {
         "question": "আজ হেঁটে ক্লাসে যাওয়া কি নিরাপদ?",

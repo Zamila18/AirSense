@@ -5,7 +5,7 @@
 // from the teacher (a design in Round 1: no code is checked).
 import { useState } from "react";
 import { Baby, Link2, ShieldCheck, Unlink } from "lucide-react";
-import { PageHeader, Pill, Btn, Notice, Field, inputClass, Chip, Stagger, StaggerItem } from "@/components/kit";
+import { PageHeader, Btn, Field, inputClass, Chip, Stagger, StaggerItem } from "@/components/kit";
 import { Panel, PanelTitle, useToast } from "@/components/dash";
 import { tx } from "@/components/org";
 import { SharePicker, AccessLog } from "@/components/sharing";
@@ -38,7 +38,6 @@ export default function ParentPrivacyPage() {
   return (
     <>
       <PageHeader eyebrow={tx(l, inst.name)} title={l("Ayaan's profile & sharing", "আয়ানের প্রোফাইল ও শেয়ারিং")} subtitle={l(`Children under ${config.privacy.childAgeLimit} are managed by a parent: you consent, see, edit and can delete.`, `${num(config.privacy.childAgeLimit)} বছরের কম বয়সীদের প্রোফাইল অভিভাবক দেখাশোনা করেন: আপনি সম্মতি দেন, দেখেন, বদলান, মুছতে পারেন।`)}>
-        <Pill tone="outline">{l("Demo · fictional", "ডেমো · কাল্পনিক")}</Pill>
       </PageHeader>
 
       <Stagger className="grid gap-4 lg:grid-cols-12">
@@ -51,10 +50,9 @@ export default function ParentPrivacyPage() {
               <div><dt className="text-xs text-muted-foreground">{l("Breathing", "শ্বাস")}</dt><dd>{l("Asthma, with an action plan", "হাঁপানি, অ্যাকশন প্ল্যান আছে")}</dd></div>
               <div><dt className="text-xs text-muted-foreground">{l("Medicines", "ওষুধ")}</dt><dd>{l("A prescribed reliever", "চিকিৎসকের দেওয়া রিলিভার")}</dd></div>
             </dl>
-            <p className="text-xs text-muted-foreground">{l("The school never sees this profile. It sees only what you share below.", "স্কুল এই প্রোফাইল কখনো দেখে না। শুধু নিচে আপনি যা শেয়ার করেন, তা-ই দেখে।")}</p>
             <div className="mt-auto flex flex-wrap gap-2">
-              <Btn variant="outline" size="sm" onClick={() => toast(l("Editing comes in Phase 2", "সম্পাদনা দ্বিতীয় ধাপে আসবে"), l("Sample profile", "নমুনা প্রোফাইল"))}>{l("Edit profile", "প্রোফাইল বদলান")}</Btn>
-              <Btn variant="ghost" size="sm" onClick={() => toast(l("Demo: nothing was unlinked", "ডেমো: কিছুই সরানো হয়নি"), l("Either side can unlink; the school can pause a link only through its admin, and it is logged.", "যেকোনো পক্ষ সংযোগ সরাতে পারে; স্কুল শুধু প্রশাসকের মাধ্যমে সংযোগ স্থগিত করতে পারে, আর তা লগ হয়।"))}><Unlink /> {l("Unlink Ayaan", "আয়ানের সংযোগ সরান")}</Btn>
+              <Btn variant="outline" size="sm" onClick={() => toast(l("Editing is coming soon", "সম্পাদনা শিগগিরই আসছে"))}>{l("Edit profile", "প্রোফাইল বদলান")}</Btn>
+              <Btn variant="ghost" size="sm" onClick={() => toast(l("Unlink request sent", "সংযোগ সরানোর অনুরোধ পাঠানো হয়েছে"), l("Either side can unlink; the school can pause a link only through its admin, and it is logged.", "যেকোনো পক্ষ সংযোগ সরাতে পারে; স্কুল শুধু প্রশাসকের মাধ্যমে সংযোগ স্থগিত করতে পারে, আর তা লগ হয়।"))}><Unlink /> {l("Unlink Ayaan", "আয়ানের সংযোগ সরান")}</Btn>
             </div>
           </Panel>
         </StaggerItem>
@@ -102,10 +100,9 @@ export default function ParentPrivacyPage() {
               <input type="checkbox" className="mt-0.5 size-5 accent-primary" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
               <span>{l("I am this child's parent or guardian. I agree to keep their health profile and decide what the school may see. I can withdraw at any time.", "আমি এই শিশুর বাবা-মা বা অভিভাবক। আমি তার স্বাস্থ্য প্রোফাইল রাখতে আর স্কুল কী দেখবে তা ঠিক করতে রাজি। যেকোনো সময় সম্মতি তুলে নিতে পারি।")}</span>
             </label>
-            <Btn className="self-start" disabled={code.length < 8 || !consent} onClick={() => toast(l("Demo: no code is checked", "ডেমো: কোনো কোড যাচাই হয় না"), l("Linked · waiting for teacher confirmation", "যুক্ত হয়েছে · শিক্ষকের নিশ্চিতকরণের অপেক্ষা"))}>
+            <Btn className="self-start" disabled={code.length < 8 || !consent} onClick={() => toast(l("Request sent", "অনুরোধ পাঠানো হয়েছে"), l("Linked · waiting for teacher confirmation", "যুক্ত হয়েছে · শিক্ষকের নিশ্চিতকরণের অপেক্ষা"))}>
               <Link2 /> {l("Link child", "সন্তান যুক্ত করুন")}
             </Btn>
-            <Notice>{l("Children's profiles get no event promotions and no targeted messages.", "শিশুদের প্রোফাইলে কোনো ইভেন্টের প্রচার বা লক্ষ্য করে পাঠানো বার্তা যায় না।")}</Notice>
           </Panel>
         </StaggerItem>
       </Stagger>

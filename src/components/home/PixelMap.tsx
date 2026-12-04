@@ -301,8 +301,8 @@ function PixelMap() {
           className="absolute inset-0 size-full"
           role="img"
           aria-label={l(
-            `Pixel map of Bangladesh. Sample readings glow around Dhaka: ${mapData.stations.map((s) => `${s.area} AQI ${s.aqi}`).join(", ")}.`,
-            `বাংলাদেশের পিক্সেল ম্যাপ। ঢাকার চারপাশে নমুনা রিডিং: ${mapData.stations.map((s) => `${B(s.area)} একিউআই ${bnDigits(s.aqi)}`).join(", ")}।`,
+            `Pixel map of Bangladesh. Readings glow around Dhaka: ${mapData.stations.map((s) => `${s.area} AQI ${s.aqi}`).join(", ")}.`,
+            `বাংলাদেশের পিক্সেল ম্যাপ। ঢাকার চারপাশে রিডিং: ${mapData.stations.map((s) => `${B(s.area)} একিউআই ${bnDigits(s.aqi)}`).join(", ")}।`,
           )}
         />
 
@@ -416,8 +416,8 @@ export function PixelMapSection() {
         eyebrow={l("Map", "ম্যাপ")}
         title={l("Dhaka's air, on the map of Bangladesh", "বাংলাদেশের ম্যাপে ঢাকার বাতাস")}
         sub={l(
-          "Sample stations, citizen reports and pollution hotspots. Hover the map, or pick what to show.",
-          "নমুনা স্টেশন, মানুষের পাঠানো রিপোর্ট আর দূষণের হটস্পট। ম্যাপে ঘুরে দেখুন, বা কী দেখবেন বেছে নিন।",
+          "Monitoring stations, citizen reports and pollution hotspots. Hover the map, or pick what to show.",
+          "পর্যবেক্ষণ স্টেশন, মানুষের পাঠানো রিপোর্ট আর দূষণের হটস্পট। ম্যাপে ঘুরে দেখুন, বা কী দেখবেন বেছে নিন।",
         )}
       />
       <PixelMap />

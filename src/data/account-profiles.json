@@ -1,0 +1,51 @@
+{
+  "_note": "Sample data. The profile answers of the demo doctor, school, employer and social-service organizations, so their Profile pages are filled in and no setup popup opens for them. Keyed by role and account name. Accounts signed up in this browser start empty and answer the setup popup.",
+  "doctor:Dr. Farhana Islam": {
+    "specialty": "pulmonologist",
+    "practice": "Nirmal Chest Clinic",
+    "area": "Dhanmondi",
+    "consult": ["video", "chamber"],
+    "days": ["sat", "sun", "tue", "thu"],
+    "hours": { "from": "16:00", "to": "21:00" },
+    "fee": 800,
+    "languages": ["bn", "en"],
+    "greenPoints": "yes",
+    "bio": "Breathing and lung care for adults. Leads Nadia's 30-day breathing plan."
+  },
+  "institution:Green Valley School": {
+    "type": "school",
+    "area": "Mohammadpur",
+    "address": "Road 3, Block C, Mohammadpur",
+    "people": 640,
+    "hours": { "from": "07:30", "to": "13:00" },
+    "outdoor": ["assembly", "pe", "breaks", "travel"],
+    "healthContact": { "name": "Shirin Akter, school nurse", "phone": "01700-000000" },
+    "alerts": ["leads", "staff", "parents", "health"]
+  },
+  "institution:Nilachol Garments Ltd": {
+    "type": "factory",
+    "area": "Mirpur",
+    "address": "Plot 12, Section 7, Mirpur",
+    "people": 1200,
+    "hours": { "from": "06:00", "to": "18:00" },
+    "outdoor": ["shift", "breaks", "siteWork", "travel"],
+    "healthContact": { "name": "Dr. Rubel, medical officer", "phone": "01800-000000" },
+    "alerts": ["leads", "staff", "members", "health"]
+  },
+  "org:Dhaka City Waste Team": {
+    "kind": "city",
+    "work": ["cleanup", "watering"],
+    "areas": ["Mohammadpur", "Farmgate", "Motijheel"],
+    "volunteers": 610,
+    "contact": { "name": "West zone field office", "phone": "01900-000001" },
+    "about": "Clears waste points and stops burning in the west zone."
+  },
+  "org:Green Dhaka Volunteers": {
+    "kind": "ngo",
+    "work": ["trees", "awareness", "masks"],
+    "areas": ["Mirpur", "Dhanmondi", "Shyamoli", "Mohammadpur"],
+    "volunteers": 1280,
+    "contact": { "name": "Volunteer desk", "phone": "01900-000002" },
+    "about": "Volunteers planting trees and running clean-air walks across Dhaka."
+  }
+}

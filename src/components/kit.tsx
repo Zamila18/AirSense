@@ -2,8 +2,11 @@
 
 // Shared building blocks. DESIGN.md #1 calm medical, #7 rounded (cards 1.5rem) + soft
 // shadow + spacious, #11 rich animation (staggered entrances), #22 bevel.health style.
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { motion, type HTMLMotionProps } from "motion/react";
+import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
+import { MoreHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -84,11 +87,6 @@ export function Pill({ tone = "default", className, children }: {
       {children}
     </span>
   );
-}
-
-/** "Fictional" / "Demo doctor" labels required on every person. */
-export function FictionalTag({ label = "Fictional" }: { label?: string }) {
-  return <Pill tone="outline">{label}</Pill>;
 }
 
 const BTN = {
@@ -259,3 +257,175 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 
 export const inputClass =
   "w-full rounded-[0.5rem] border bg-background px-3.5 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-3 focus:ring-ring/30";
+
+export interface MenuItem {
+  label: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  onSelect: () => void;
+  disabled?: boolean;
+  /** Destructive actions (delete, cancel) */
+  danger?: boolean;
+}
+
+/**
+ * A small pop-up menu: the "⋯" on a task row or a post, or a labelled "Manage" button. Closes on a
+ * pick, an outside click or Escape. No library (rules: no new packages).
+ */
+export function Menu({ label, items, trigger, triggerClassName, align = "right", className }: {
+  /** Accessible name of the button */
+  label: string;
+  items: MenuItem[];
+  /** Button content; a "⋯" icon by default */
+  trigger?: React.ReactNode;
+  triggerClassName?: string;
+  align?: "left" | "right";
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <div ref={ref} className={cn("relative", className)}>
+      <button
+        type="button"
+        aria-label={trigger ? undefined : label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className={triggerClassName ?? "grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground"}
+      >
+        {trigger ?? <MoreHorizontal className="size-4.5" />}
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="menu"
+            aria-label={label}
+            initial={{ opacity: 0, y: -4, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.97 }}
+            transition={{ duration: 0.14 }}
+            className={cn("absolute top-full z-30 mt-2 flex min-w-48 flex-col rounded-2xl bg-card p-1.5 shadow-card-hover", HAIRLINE, align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left")}
+          >
+            {items.map(({ label: text, icon: Icon, onSelect, disabled, danger }) => (
+              <button
+                key={text}
+                type="button"
+                role="menuitem"
+                disabled={disabled}
+                onClick={() => {
+                  setOpen(false);
+                  onSelect();
+                }}
+                className={cn("flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-45", danger && "text-red-600")}
+              >
+                {Icon && <Icon className="size-4 shrink-0" />}
+                {text}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ---------- Dialog ---------- */
+
+const noSubscribe = () => () => {};
+
+/**
+ * A popup over the page (owner, 4 Dec 2026: "can these things come as a pop up screen when I click
+ * the button?"). Rendered into <body> so animated cards can't clip it; a bottom sheet on phones and
+ * a centred card from `sm` up. Closes on Escape, the × button or a click outside; locks page scroll.
+ */
+export function Dialog({ open, onClose, title, sub, aside, children, footer, closeLabel = "Close", className }: {
+  open: boolean;
+  onClose: () => void;
+  title: React.ReactNode;
+  sub?: React.ReactNode;
+  /** Beside the title, before the × (a live number, a chip) */
+  aside?: React.ReactNode;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  closeLabel?: string;
+  className?: string;
+}) {
+  const titleId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const before = document.activeElement as HTMLElement | null;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    document.addEventListener("keydown", esc);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panel.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", esc);
+      document.body.style.overflow = overflow;
+      before?.focus?.();
+    };
+  }, [open]);
+  if (!mounted) return null;
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="dialog"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-1300 flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
+          onMouseDown={(e) => e.target === e.currentTarget && close.current()}
+        >
+          <motion.div
+            ref={panel}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            initial={{ y: 48, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 48, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 340, damping: 32 }}
+            className={cn("flex max-h-[92dvh] w-full flex-col rounded-t-[1.75rem] bg-card text-card-foreground shadow-card-hover outline-none sm:max-w-lg sm:rounded-[1.75rem]", className)}
+          >
+            <div className="flex items-start gap-3 p-5 pb-3 sm:p-6 sm:pb-3">
+              <div className="min-w-0 flex-1">
+                <h2 id={titleId} className="text-lg font-semibold tracking-tight">{title}</h2>
+                {sub && <p className="mt-1 text-sm text-muted-foreground">{sub}</p>}
+              </div>
+              {aside}
+              <button type="button" onClick={() => close.current()} aria-label={closeLabel} className="grid size-9 shrink-0 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground">
+                <X className="size-4.5" />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 sm:px-6 sm:pb-6">{children}</div>
+            {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-foreground/8 px-5 py-4 sm:px-6">{footer}</div>}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}

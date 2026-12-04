@@ -12,7 +12,7 @@ import rules from "@/data/risk-rules.json";
 import config from "@/data/app-config.json";
 import { SCHEMA, conditionsKnown, hasCondition, isVisible, recentReports, type CheckIn, type HealthProfile, type MedicalReport } from "@/lib/profile";
 import { healthStatus, type HealthStatus } from "@/lib/healthStatus";
-import { computeEffectiveAqi, withFloor, type ActivityId, type Level, type LevelId, type ProtectionId, type RiskInput, type RiskResult } from "@/lib/risk";
+import { computeEffectiveAqi, riskScore, withFloor, type ActivityId, type Level, type LevelId, type ProtectionId, type RiskInput, type RiskResult } from "@/lib/risk";
 
 const HF = rules.healthFactor;
 /** Strips float noise from a product of factors (1.5 × 1.2 = 1.7999999999999998 → 1.8). */
@@ -173,6 +173,7 @@ export function evaluateMeter({ aqi, profile: p, checkIn = null, history = [], a
   return {
     ...result,
     level,
+    score: riskScore(result.effectiveAqi, level),
     rawLevel: result.level,
     floor: level.id !== result.level.id ? (floorId ?? null) : null,
     health,

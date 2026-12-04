@@ -249,14 +249,14 @@
       },
       "reports": {
         "title": "Do you have medical reports from the last 12 months?",
-        "sub": "Breathing or blood test results help the meter. Uploading a report comes later in this demo.",
+        "sub": "Take a photo of a breathing or blood test report. We read the values for you to check.",
         "options": {
           "none": "I don't have any reports"
         }
       },
       "emergencyContact": {
         "title": "Who should we suggest you call in an emergency?",
-        "sub": "Someone close to you. Saved in this browser only.",
+        "sub": "Someone close to you.",
         "name": "Their name",
         "phone": "Their phone number"
       }
@@ -267,8 +267,7 @@
         "title": "Let's set up your health profile",
         "sub": "A few questions so the meter and the advice fit you. About 2 minutes.",
         "language": "Language",
-        "start": "Get started",
-        "note": "Health information, not a diagnosis."
+        "start": "Get started"
       },
       "consent": {
         "title": "Before the health questions",
@@ -276,7 +275,7 @@
         "whyTitle": "Why we ask",
         "why": "So the meter and the advice fit your body. Every question has a 'Prefer not to say' answer.",
         "whoTitle": "Who can see them",
-        "who": "Only you, and a doctor if you choose to share with one. In this demo they stay in this browser.",
+        "who": "Only you, and a doctor if you choose to share with one.",
         "deleteTitle": "Deleting them",
         "delete": "You can delete them any time from Profile.",
         "agree": "I agree, continue",
@@ -290,14 +289,14 @@
         "reading": "Your first reading",
         "today": "Today's AQI {aqi} · {station}",
         "underestimate": "This meter may underestimate your risk. Complete your profile.",
-        "go": "Go to my dashboard"
+        "go": "Go to my dashboard",
+        "scan": "Have a recent check-up report? Scan it"
       },
       "ui": {
         "continue": "Continue",
         "finish": "Finish",
         "back": "Back",
         "urgent": "Urgent help",
-        "saved": "Your answers are saved in this browser",
         "range": "Enter a number from {min} to {max}.",
         "save": "Save",
         "close": "Close"
@@ -319,7 +318,36 @@
       "answered": "{x} of {y} answered",
       "answer": "Answer",
       "done": "Done",
-      "important": "Breathing conditions or medicine instructions missing"
+      "important": "Breathing conditions or medicine instructions missing",
+      "view": "See answers",
+      "edit": "Edit",
+      "notAnswered": "Not answered",
+      "sectionSub": "Change any answer. Your risk score updates straight away.",
+      "short": {
+        "language": "Language",
+        "homeArea": "Home area",
+        "workArea": "Work or study area",
+        "age": "Age",
+        "sex": "Sex",
+        "heightCm": "Height",
+        "weightKg": "Weight",
+        "pregnant": "Pregnant",
+        "conditions": "Conditions",
+        "flareUps": "Bad spells in the last year",
+        "controlCheck": "Last 4 weeks",
+        "mmrc": "Breathlessness",
+        "medicines": "Medicines",
+        "actionPlan": "Written action plan",
+        "personalBestPef": "Personal best peak flow",
+        "smoking": "Smoking",
+        "secondHandSmoke": "Smoke at home",
+        "cookingFuel": "Cooking fuel",
+        "dustyWork": "Dusty or smoky work",
+        "commute": "Getting around",
+        "protectionOwned": "Masks and purifier",
+        "reports": "Medical reports",
+        "emergencyContact": "Emergency contact"
+      }
     },
     "banner": {
       "add": "Add now",
@@ -366,6 +394,21 @@
       "fromProfile": "from your profile",
       "symptoms": "Today's symptoms",
       "effective": "Effective AQI for you",
+      "basis": {
+        "title": "What your score is based on",
+        "air": "Air in {area}",
+        "health": "Your health",
+        "reports": "Test reports",
+        "checkIn": "Today's check-in",
+        "plans": "Your plans",
+        "byDoctor": "checked by your doctor",
+        "noConditions": "No conditions added",
+        "smoker": "Smokes",
+        "reportsNone": "None added yet",
+        "reportsApproved": "Results approved by your doctor",
+        "reportsPending": "New results wait for your doctor",
+        "reportsOnFile": "{n} on file"
+      },
       "floor": "Your breathing isn't settled today, so your level won't go below {level}.",
       "suggestionsTitle": "Suggestions for today",
       "seeAll": "See all {n}",
@@ -431,6 +474,11 @@
     "today": {
       "eyebrow": "Today for you",
       "numbers": "Air quality {aqi} · your risk {risk}",
+      "equation": {
+        "label": "Today's air and your risk",
+        "air": "Air in {area}",
+        "risk": "Your risk score"
+      },
       "levels": {
         "safe": {
           "headline": "Good air for you today",
@@ -467,6 +515,11 @@
       },
       "addDetails": "Add details",
       "hideDetails": "Hide details",
+      "detailsTitle": "Today's breathing details",
+      "detailsDone": "Done",
+      "close": "Close",
+      "reset": "Reset",
+      "beforeLeave": "Before you leave",
       "adjust": "Adjust for your plans",
       "adjustSub": "Going out, exercise or a mask changes your risk.",
       "best": {
@@ -500,7 +553,11 @@
         "allDone": "All of today's tasks are done.",
         "open": "Open today's tasks",
         "points": "{points} green points: your next follow-up is free",
-        "reliever": "You used your reliever on {n} of the last 7 days. Mention it at your next checkpoint."
+        "reliever": "You used your reliever on {n} of the last 7 days. Mention it at your next checkpoint.",
+        "statTasks": "tasks done today",
+        "statPoints": "green points",
+        "statPointsFree": "next follow-up free",
+        "statReliever": "reliever days, last 7"
       },
       "tomorrow": {
         "title": "Tomorrow",
@@ -513,6 +570,7 @@
           "emergency": "Best to stay indoors"
         },
         "range": "AQI {low}–{high}",
+        "aqi": "AQI tomorrow",
         "best": "Best time to go out: {window}.",
         "link": "7-day forecast"
       }

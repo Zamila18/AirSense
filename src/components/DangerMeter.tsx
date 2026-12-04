@@ -1,9 +1,10 @@
 "use client";
 
 // DESIGN.md #6: semicircle gauge with a needle. #11: the needle swings on a spring.
+// 4 Dec 2026, owner: the meter shows a risk score out of 100, not the effective AQI (lib/risk riskScore).
 import { useEffect } from "react";
 import { motion, useSpring, useTransform } from "motion/react";
-import { LEVELS, type Level, type LevelId } from "@/lib/risk";
+import { LEVELS, SCORE_BANDS, type Level, type LevelId } from "@/lib/risk";
 import { LEVEL_STYLE, LEVEL_BN } from "@/lib/levels";
 import { useI18n, useNum } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -25,33 +26,35 @@ function arc(from: number, to: number) {
   return `M ${s.x} ${s.y} A ${R} ${R} 0 0 1 ${e.x} ${e.y}`;
 }
 
-/** Each level gets an equal slice of the dial; position inside the slice is linear. */
-export function needleDegrees(value: number) {
-  const i = LEVELS.findIndex((l) => value <= l.max);
+/** Each level gets an equal slice of the dial and an equal band of the score; position inside is linear. */
+export function needleDegrees(score: number) {
+  const i = LEVELS.findIndex((l) => score <= SCORE_BANDS[l.id][1]);
   const index = i === -1 ? LEVELS.length - 1 : i;
-  const l = LEVELS[index];
-  const f = Math.min(1, Math.max(0, (value - l.min) / Math.max(1, l.max - l.min)));
+  const [lo, hi] = SCORE_BANDS[LEVELS[index].id];
+  const f = Math.min(1, Math.max(0, (score - lo) / Math.max(1, hi - lo)));
   return (index + f) * SEG;
 }
 
+/** The level in the same plain words as Home's headline (Good … Very risky, Stay in), in both languages */
 export function LevelPill({ level, className }: { level: Level | LevelId; className?: string }) {
-  const { lang } = useI18n();
+  const { t } = useI18n();
   const l = typeof level === "string" ? LEVELS.find((x) => x.id === level)! : level;
   const s = LEVEL_STYLE[l.id];
   return (
     <span className={cn("inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold", s.bg, s.text, className)}>
-      {lang === "bn" ? LEVEL_BN[l.id] : l.label}
+      {(t.health.today.words as Record<LevelId, string>)[l.id]}
     </span>
   );
 }
 
 export function DangerMeter({ value, level, caption, className, compact, hideValue }: {
+  /** The risk score, 1–100 (RiskResult.score) */
   value: number;
   level: Level;
   caption?: React.ReactNode;
   className?: string;
   compact?: boolean;
-  /** Leave out the "Effective AQI" line when the card already shows the numbers (Home's Today card). */
+  /** Leave out the "Risk score" line when the card already shows the numbers (Home's Today card). */
   hideValue?: boolean;
 }) {
   const { lang } = useI18n();
@@ -70,7 +73,7 @@ export function DangerMeter({ value, level, caption, className, compact, hideVal
         viewBox="0 0 200 118"
         className={cn("w-full", compact ? "max-w-[180px]" : "max-w-[320px]")}
         role="img"
-        aria-label={lang === "bn" ? `ব্যক্তিগত ঝুঁকি মিটার: ${LEVEL_BN[level.id]}, আপনার জন্য একিউআই ${n(value)}` : `Personal Danger Meter: ${level.label}, effective AQI ${value}`}
+        aria-label={lang === "bn" ? `ব্যক্তিগত ঝুঁকি মিটার: ${LEVEL_BN[level.id]}, ঝুঁকির স্কোর ${n(100)}-এর মধ্যে ${n(value)}` : `Personal Danger Meter: ${level.label}, risk score ${value} out of 100`}
       >
         {LEVELS.map((l, i) => {
           const from = 180 - i * SEG - 1;
@@ -106,7 +109,7 @@ export function DangerMeter({ value, level, caption, className, compact, hideVal
         <LevelPill level={level} className={compact ? "text-xs" : "text-base"} />
         {!hideValue && (
           <span className={cn("text-muted-foreground", compact ? "text-xs" : "text-sm")}>
-            {lang === "bn" ? "আপনার জন্য একিউআই" : "Effective AQI"} <span className="font-semibold text-foreground tabular-nums">{n(value)}</span>
+            {lang === "bn" ? "ঝুঁকির স্কোর" : "Risk score"} <span className="font-semibold text-foreground tabular-nums">{n(value)}</span>/{n(100)}
           </span>
         )}
         {caption}

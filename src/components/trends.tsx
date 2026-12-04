@@ -29,7 +29,7 @@ export function AirBreathingCard({ className }: { className?: string }) {
   return (
     <Panel className={className}>
       <PanelTitle
-        sub={l("Daily AQI near you beside your morning peak flow (% of personal best).", "আপনার এলাকার প্রতিদিনের একিউআই, পাশে সকালের পিক ফ্লো (নিজের সেরার কত %)।")}
+        sub={l("Local AQI beside your morning peak flow.", "এলাকার একিউআই, পাশে সকালের পিক ফ্লো।")}
         action={<PeriodSwitch label={l("Chart range", "চার্টের সময়")} value={range} onChange={setRange} options={[{ value: "7", label: l("7 days", "৭ দিন") }, { value: "all", label: l(`Day 1–${TODAY}`, `দিন ১–${num(TODAY)}`) }]} />}
       >
         {l("Air and your breathing", "বাতাস আর আপনার শ্বাস")}
@@ -52,9 +52,6 @@ export function AirBreathingCard({ className }: { className?: string }) {
         />
       </div>
       <AqiFlowCharts data={chartData} aqiHeight={210} flowHeight={130} />
-      <p className="mt-2 text-xs text-muted-foreground">
-        {l("Gaps are days without a reading. Health information, not a diagnosis.", "ফাঁকা জায়গা মানে সেদিন মাপা হয়নি। এটি স্বাস্থ্য তথ্য, রোগ নির্ণয় নয়।")}
-      </p>
     </Panel>
   );
 }
@@ -68,7 +65,7 @@ export function HourlyTrendCard({ className }: { className?: string }) {
   return (
     <Panel className={className}>
       <PanelTitle
-        sub={l("Past 12 hours and next 12 hours (sample forecast).", "গত ১২ ঘণ্টা আর সামনের ১২ ঘণ্টা (নমুনা পূর্বাভাস)।")}
+        sub={l("Past 12 hours and next 12 hours.", "গত ১২ ঘণ্টা আর সামনের ১২ ঘণ্টা।")}
         action={<Link href="/dashboard/forecast" className="text-xs font-medium text-primary">{l("7-day forecast", "৭ দিনের পূর্বাভাস")}</Link>}
       >
         {l("Today, hour by hour", "আজ, ঘণ্টা ধরে")}

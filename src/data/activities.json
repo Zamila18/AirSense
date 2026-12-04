@@ -1,7 +1,7 @@
 {
   "_note": "Sample data. 'Suggested by AI' items are pre-written; no AI runs in this mockup.",
   "pointsRule": { "pointsPerFreeFollowUp": 100 },
-  "partnerNote": "Free consultations depend on our partner clinic. You can book care any time, whatever your points.",
+  "partnerNote": "Free follow-ups depend on our partner clinic. You can book care any time, whatever your points.",
   "activities": [
     { "id": "sapling", "title": "Plant a sapling", "count": 2, "pointsEach": 30, "day": 13, "confirmedBy": "Photo", "suggestedByAI": true, "outdoor": true, "indoorAlternative": "Arrange a sapling delivery from home" },
     { "id": "familyTalk", "title": "Family air-safety talk", "count": 1, "pointsEach": 20, "day": 15, "confirmedBy": "Short note from you", "suggestedByAI": true, "outdoor": false },

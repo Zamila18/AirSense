@@ -1,0 +1,11 @@
+{
+  "_note": "Sample data. What the simulated report scan 'reads' (owner, 4 Dec 2026: scan a check-up report and fill in the values). No image is analysed and there is no OCR or AI code in Round 1: every photo gives these values, and the person checks and fixes each one before saving. A saved report changes nothing on the meter until a doctor approves it.",
+  "date": "2026-11-18",
+  "values": {
+    "fev1PctPredicted": 58,
+    "fev1Fvc": 0.68,
+    "eosinophilsAboveRange": true,
+    "fenoPpb": 42,
+    "spo2": 96
+  }
+}

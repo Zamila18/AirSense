@@ -55,7 +55,6 @@ export default function OrgDashboardPage() {
   return (
     <>
       <PageHeader eyebrow="Organization view" title="City clean-up" subtitle="Hotspots in your areas, ranked from citizen reports.">
-        <Pill tone="outline">Demo team</Pill>
       </PageHeader>
 
       <Stagger className="grid gap-4 lg:grid-cols-12">
@@ -140,7 +139,7 @@ export default function OrgDashboardPage() {
                   )}
                 </div>
                 {!afterPhoto && !resolved && (
-                  <Btn variant="ghost" size="sm" className="self-start" onClick={() => setAfterPhoto("sample")}>Use a sample after photo</Btn>
+                  <Btn variant="ghost" size="sm" className="self-start" onClick={() => setAfterPhoto("sample")}>Add after photo</Btn>
                 )}
                 {resolved ? (
                   <Notice tone="leaf" icon={BadgeCheck}>Marked resolved. The people who reported it can see the after photo.</Notice>
@@ -167,7 +166,7 @@ export default function OrgDashboardPage() {
               </div>
             )}
             {!resolved && (
-              <BtnLink variant="outline" size="sm" className="mt-4" href={`/org/events?hotspot=${hotspot.id}`}>
+              <BtnLink variant="outline" size="sm" className="mt-4" href={`/org/events/new?hotspot=${hotspot.id}`}>
                 <CalendarPlus /> Post an event about this hotspot
               </BtnLink>
             )}
@@ -176,7 +175,7 @@ export default function OrgDashboardPage() {
 
         <StaggerItem className="flex flex-col gap-4 lg:col-span-5">
           <Panel>
-            <PanelTitle sub="Citizen reports this month (sample)">Reports by area</PanelTitle>
+            <PanelTitle sub="Citizen reports this month">Reports by area</PanelTitle>
             <div className="flex flex-col gap-3.5">
               {areas.map((a, i) => (
                 <BarRow key={a.area} label={a.area} value={a.reports} max={maxArea} color={i === 0 ? "var(--primary)" : "color-mix(in oklch, var(--primary) 55%, transparent)"} delay={i * 0.06} />

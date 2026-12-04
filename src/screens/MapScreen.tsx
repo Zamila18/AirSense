@@ -23,7 +23,7 @@ export default function MapPage() {
 
   return (
     <>
-      <PageHeader title="Map" subtitle="Air-quality stations across Dhaka, citizen reports and pollution hotspots. Tap a marker for details." />
+      <PageHeader title="Map" subtitle="Air quality across Bangladesh, with reports and hotspots near you." />
       <Card className="p-2 sm:p-2.5">
         <div className="relative isolate h-[68dvh] min-h-112 overflow-hidden rounded-[1.1rem]">
           <div className="absolute inset-0 z-0">

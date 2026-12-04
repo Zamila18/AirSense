@@ -21,7 +21,7 @@ const anekBangla = Anek_Bangla({
 export const metadata: Metadata = {
   title: "AirSense",
   description:
-    "Personal air-health for Dhaka: a Personal Danger Meter, action plans and doctor-guided breathing care. Round 1 mockup with sample data.",
+    "Personal air-health for Dhaka: a Personal Danger Meter, action plans and doctor-guided breathing care.",
 };
 
 // Each area (public site, dashboards, admin portal) brings its own layout.

@@ -6,7 +6,7 @@
     "aqi": 140,
     "category": "Unhealthy for sensitive groups",
     "mainPollutant": "PM2.5",
-    "station": "US Embassy Dhaka (sample)",
+    "station": "US Embassy Dhaka",
     "updatedMinutesAgo": 12,
     "pollutants": [
       { "id": "pm25", "label": "PM2.5", "value": 51.6, "unit": "µg/m³" },

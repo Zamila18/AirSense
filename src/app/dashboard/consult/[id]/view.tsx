@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, CalendarClock, ShieldCheck, Gift, CheckCircle2, Video, Mic, MicOff, VideoOff, PhoneOff, Stethoscope, FileHeart } from "lucide-react";
-import { Card, CardTitle, PageHeader, Pill, Btn, Notice } from "@/components/kit";
+import { Card, CardTitle, PageHeader, Pill, Btn } from "@/components/kit";
 import { useDemo } from "@/lib/demo-store";
 import { pointsTotal } from "@/lib/plan";
 import doctors from "@/data/doctors.json";
@@ -52,7 +52,6 @@ export function ConsultView({ id }: { id: string }) {
     <>
       <Link href="/dashboard/doctors" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-primary"><ArrowLeft className="size-4" /> Doctors</Link>
       <PageHeader title={doctor.name} subtitle={`${doctor.specialty} · ${doctor.languages.join(", ")}`}>
-        <Pill tone="outline">Demo doctor</Pill>
         {doctor.participating && <Pill tone="leaf">Participating doctor</Pill>}
       </PageHeader>
 
@@ -63,7 +62,7 @@ export function ConsultView({ id }: { id: string }) {
           </motion.span>
           <div className="text-xl font-semibold">Booked: {slot}</div>
           <p className="max-w-md text-sm text-muted-foreground">
-            {fee === 0 ? "Free follow-up using 100 green points." : `Fee: ৳${fee} (sample).`} {consent ? "Your air-health summary will be shared with the doctor." : "Your air-health summary will not be shared."}
+            {fee === 0 ? "Free follow-up using 100 green points." : `Fee: ৳${fee}.`} {consent ? "Your air-health summary will be shared with the doctor." : "Your air-health summary will not be shared."}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <Btn onClick={() => setInCall(true)}><Video /> Join video call</Btn>
@@ -118,7 +117,6 @@ export function ConsultView({ id }: { id: string }) {
                 </motion.span>
               </AnimatePresence>
             </div>
-            <Notice>{activities.partnerNote}</Notice>
             <Btn
               size="lg"
               disabled={!slot}

@@ -37,7 +37,6 @@ export function SharePicker({ subject, current, seenBy, why }: { subject: string
         <div><dt className="text-xs text-muted-foreground">{l("Why", "কেন")}</dt><dd>{tx(l, why)}</dd></div>
         <div><dt className="text-xs text-muted-foreground">{l("Until", "কত দিন")}</dt><dd>{l("30 November 2027, or until you change it", "৩০ নভেম্বর ২০২৭, বা আপনি বদলানো পর্যন্ত")}</dd></div>
       </dl>
-      <p className="text-xs text-muted-foreground">{l("Changing to “Share nothing” takes effect at once.", "“কিছুই শেয়ার নয়” বাছলে সাথে সাথে কার্যকর হয়।")}</p>
     </div>
   );
 }

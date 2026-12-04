@@ -1,0 +1,89 @@
+{
+  "_note": "Owner, 4 Dec 2026: doctors, schools and employers, and social-service organizations get the same kind of popup as general users after signing up: one question per screen, each one skippable. The sign-up form asks only for name, email and password (plus the BMDC number for doctors). Every answer can be changed later on the account's Profile page.",
+  "doctor": {
+    "intro": {
+      "sub": { "en": "A few questions to set up the profile patients see. One at a time, and you can skip any of them.", "bn": "রোগীরা যে প্রোফাইল দেখবেন, তা সাজাতে কয়েকটি প্রশ্ন। একটা একটা করে, যেকোনোটি বাদ দিতে পারেন।" }
+    },
+    "questions": [
+      { "id": "photo", "type": "photo", "optional": true, "short": { "en": "Photo", "bn": "ছবি" }, "title": { "en": "Add a profile photo", "bn": "প্রোফাইল ছবি দিন" }, "sub": { "en": "Patients trust a face. You can skip this.", "bn": "রোগীরা মুখ দেখে ভরসা পান। চাইলে বাদ দিতে পারেন।" } },
+      { "id": "specialty", "type": "single", "short": { "en": "Specialty", "bn": "বিশেষত্ব" }, "title": { "en": "What is your specialty?", "bn": "আপনার বিশেষত্ব কী?" }, "sub": { "en": "Patients see this first.", "bn": "রোগীরা এটাই প্রথমে দেখবেন।" },
+        "options": {
+          "pulmonologist": { "en": "Pulmonologist", "bn": "বক্ষব্যাধি বিশেষজ্ঞ" },
+          "childLung": { "en": "Child lung specialist", "bn": "শিশু বক্ষব্যাধি বিশেষজ্ঞ" },
+          "allergy": { "en": "Allergy specialist", "bn": "অ্যালার্জি বিশেষজ্ঞ" },
+          "medicine": { "en": "Internal medicine", "bn": "মেডিসিন বিশেষজ্ঞ" },
+          "gp": { "en": "General physician", "bn": "সাধারণ চিকিৎসক" }
+        } },
+      { "id": "practice", "type": "text", "short": { "en": "Hospital or chamber", "bn": "হাসপাতাল বা চেম্বার" }, "title": { "en": "Where do you practise?", "bn": "কোথায় রোগী দেখেন?" }, "sub": { "en": "Your hospital or chamber.", "bn": "হাসপাতাল বা চেম্বারের নাম।" }, "placeholder": { "en": "e.g. Nirmal Chest Clinic", "bn": "যেমন: নির্মল চেস্ট ক্লিনিক" } },
+      { "id": "area", "type": "place", "short": { "en": "Area", "bn": "এলাকা" }, "title": { "en": "Which area is it in?", "bn": "এটি কোন এলাকায়?" }, "sub": { "en": "Any district or city area in Bangladesh.", "bn": "বাংলাদেশের যেকোনো জেলা বা শহরের এলাকা।" } },
+      { "id": "consult", "type": "multi", "short": { "en": "Consults", "bn": "যেভাবে দেখেন" }, "title": { "en": "How do you see patients?", "bn": "কীভাবে রোগী দেখেন?" }, "sub": { "en": "Choose all that apply.", "bn": "যা যা প্রযোজ্য বেছে নিন।" },
+        "options": {
+          "video": { "en": "Video consult", "bn": "ভিডিও কনসাল্ট" },
+          "chamber": { "en": "At my chamber", "bn": "চেম্বারে" },
+          "hospital": { "en": "Hospital outpatients", "bn": "হাসপাতালের বহির্বিভাগে" }
+        } },
+      { "id": "days", "type": "multi", "short": { "en": "Days", "bn": "দিন" }, "title": { "en": "Which days do you consult?", "bn": "কোন কোন দিন রোগী দেখেন?" }, "sub": { "en": "Choose all that apply.", "bn": "যা যা প্রযোজ্য বেছে নিন।" },
+        "options": {
+          "sat": { "en": "Sat", "bn": "শনি" }, "sun": { "en": "Sun", "bn": "রবি" }, "mon": { "en": "Mon", "bn": "সোম" }, "tue": { "en": "Tue", "bn": "মঙ্গল" },
+          "wed": { "en": "Wed", "bn": "বুধ" }, "thu": { "en": "Thu", "bn": "বৃহস্পতি" }, "fri": { "en": "Fri", "bn": "শুক্র" }
+        } },
+      { "id": "hours", "type": "hours", "short": { "en": "Hours", "bn": "সময়" }, "title": { "en": "What hours?", "bn": "কোন সময়ে?" }, "sub": { "en": "Patients book within these hours.", "bn": "রোগীরা এই সময়ের মধ্যে বুক করবেন।" } },
+      { "id": "fee", "type": "number", "unit": "৳", "min": 0, "max": 10000, "short": { "en": "Video consult fee", "bn": "ভিডিও কনসাল্ট ফি" }, "title": { "en": "Your video consult fee", "bn": "ভিডিও কনসাল্টের ফি" }, "sub": { "en": "In taka. Patients see it before they book.", "bn": "টাকায়। বুক করার আগে রোগীরা দেখবেন।" } },
+      { "id": "languages", "type": "multi", "short": { "en": "Languages", "bn": "ভাষা" }, "title": { "en": "Which languages do you speak with patients?", "bn": "রোগীদের সাথে কোন ভাষায় কথা বলেন?" }, "sub": { "en": "Choose all that apply.", "bn": "যা যা প্রযোজ্য বেছে নিন।" },
+        "options": { "bn": { "en": "Bangla", "bn": "বাংলা" }, "en": { "en": "English", "bn": "ইংরেজি" } } },
+      { "id": "greenPoints", "type": "single", "short": { "en": "Free follow-ups for green points", "bn": "গ্রিন পয়েন্টে বিনামূল্যে ফলো-আপ" }, "title": { "en": "Give free follow-ups for green points?", "bn": "গ্রিন পয়েন্টে বিনামূল্যে ফলো-আপ দেবেন?" }, "sub": { "en": "A partner clinic pays for the visit. Patients earn the points by following their plan.", "bn": "ভিজিটের খরচ দেয় একটি অংশীদার ক্লিনিক। রোগীরা প্ল্যান মেনে পয়েন্ট পান।" },
+        "options": { "yes": { "en": "Yes, I'll take part", "bn": "হ্যাঁ, অংশ নেব" }, "no": { "en": "Not now", "bn": "এখন না" } } },
+      { "id": "bio", "type": "longText", "optional": true, "max": 200, "short": { "en": "About you", "bn": "পরিচিতি" }, "title": { "en": "A short note for patients", "bn": "রোগীদের জন্য ছোট্ট পরিচিতি" }, "sub": { "en": "Two or three lines, shown on your card.", "bn": "দুই-তিন লাইন, আপনার কার্ডে দেখাবে।" }, "placeholder": { "en": "e.g. Breathing and lung care for adults.", "bn": "যেমন: প্রাপ্তবয়স্কদের শ্বাস ও ফুসফুসের যত্ন।" } }
+    ]
+  },
+  "institution": {
+    "intro": {
+      "sub": { "en": "A few questions so we can plan your days around the air. One at a time, and you can skip any of them.", "bn": "বাতাস দেখে আপনাদের দিনের পরিকল্পনা করতে কয়েকটি প্রশ্ন। একটা একটা করে, যেকোনোটি বাদ দিতে পারেন।" }
+    },
+    "questions": [
+      { "id": "logo", "type": "photo", "optional": true, "short": { "en": "Logo", "bn": "লোগো" }, "title": { "en": "Add your logo", "bn": "আপনাদের লোগো দিন" }, "sub": { "en": "Members and parents see it on alerts. You can skip this.", "bn": "সদস্য ও অভিভাবকেরা সতর্কবার্তায় দেখবেন। চাইলে বাদ দিন।" } },
+      { "id": "type", "type": "single", "short": { "en": "Type", "bn": "ধরন" }, "title": { "en": "What kind of place is it?", "bn": "প্রতিষ্ঠানটি কী ধরনের?" }, "sub": { "en": "Schools and workplaces get different plans.", "bn": "স্কুল আর কর্মস্থলের পরিকল্পনা আলাদা।" },
+        "options": {
+          "school": { "en": "School", "bn": "স্কুল" }, "college": { "en": "College", "bn": "কলেজ" }, "university": { "en": "University", "bn": "বিশ্ববিদ্যালয়" },
+          "office": { "en": "Office", "bn": "অফিস" }, "factory": { "en": "Factory", "bn": "কারখানা" }, "construction": { "en": "Construction site", "bn": "নির্মাণ সাইট" }
+        } },
+      { "id": "area", "type": "place", "short": { "en": "Area", "bn": "এলাকা" }, "title": { "en": "Where is it?", "bn": "এটি কোথায়?" }, "sub": { "en": "Air alerts use this area's AQI.", "bn": "এই এলাকার একিউআই দেখে সতর্কবার্তা যাবে।" } },
+      { "id": "address", "type": "text", "short": { "en": "Address", "bn": "ঠিকানা" }, "title": { "en": "Street address", "bn": "ঠিকানা" }, "sub": { "en": "So health workers can find you.", "bn": "যাতে স্বাস্থ্যকর্মীরা খুঁজে পান।" }, "placeholder": { "en": "House, road, area", "bn": "বাড়ি, রোড, এলাকা" } },
+      { "id": "people", "type": "number", "min": 1, "max": 100000, "short": { "en": "Students or workers", "bn": "শিক্ষার্থী বা কর্মী" }, "title": { "en": "How many students or workers?", "bn": "কতজন শিক্ষার্থী বা কর্মী?" }, "sub": { "en": "A rough number is fine.", "bn": "আনুমানিক সংখ্যা দিলেই চলবে।" } },
+      { "id": "hours", "type": "hours", "short": { "en": "Hours", "bn": "সময়" }, "title": { "en": "Usual hours", "bn": "সাধারণ সময়সূচি" }, "sub": { "en": "When people are usually there.", "bn": "সাধারণত কখন সবাই থাকেন।" } },
+      { "id": "outdoor", "type": "multi", "short": { "en": "Time outside", "bn": "বাইরে থাকার সময়" }, "title": { "en": "When are people outside?", "bn": "কখন সবাই বাইরে থাকেন?" }, "sub": { "en": "We plan these around the air.", "bn": "বাতাস দেখে এগুলোর পরিকল্পনা হবে।" },
+        "options": {
+          "assembly": { "en": "Morning assembly", "bn": "সকালের সমাবেশ" }, "pe": { "en": "PE or sports", "bn": "খেলাধুলা" }, "breaks": { "en": "Breaks", "bn": "বিরতি" },
+          "shift": { "en": "Shift change", "bn": "শিফট বদল" }, "siteWork": { "en": "Outdoor site work", "bn": "বাইরের কাজ" }, "travel": { "en": "Arriving and leaving", "bn": "আসা-যাওয়া" }
+        } },
+      { "id": "healthContact", "type": "contact", "short": { "en": "Health contact", "bn": "স্বাস্থ্য যোগাযোগ" }, "title": { "en": "Who is your health contact?", "bn": "আপনাদের স্বাস্থ্য বিষয়ক যোগাযোগ কে?" }, "sub": { "en": "A nurse, teacher or manager we can reach.", "bn": "নার্স, শিক্ষক বা ম্যানেজার, যাঁর সাথে যোগাযোগ করা যাবে।" } },
+      { "id": "alerts", "type": "multi", "short": { "en": "Air alerts go to", "bn": "সতর্কবার্তা পাবেন" }, "title": { "en": "Who gets air alerts?", "bn": "বাতাসের সতর্কবার্তা কারা পাবেন?" }, "sub": { "en": "Choose all that apply.", "bn": "যা যা প্রযোজ্য বেছে নিন।" },
+        "options": {
+          "leads": { "en": "Heads and managers", "bn": "প্রধান ও ম্যানেজার" }, "staff": { "en": "Teachers and supervisors", "bn": "শিক্ষক ও সুপারভাইজার" },
+          "parents": { "en": "Parents", "bn": "অভিভাবক" }, "members": { "en": "Students and workers", "bn": "শিক্ষার্থী ও কর্মী" }, "health": { "en": "Health contact", "bn": "স্বাস্থ্য যোগাযোগ" }
+        } }
+    ]
+  },
+  "org": {
+    "intro": {
+      "sub": { "en": "A few questions to set up the page people see on your events. One at a time, and you can skip any of them.", "bn": "আপনার ইভেন্টে মানুষ যে পাতা দেখবেন, তা সাজাতে কয়েকটি প্রশ্ন। একটা একটা করে, যেকোনোটি বাদ দিতে পারেন।" }
+    },
+    "questions": [
+      { "id": "logo", "type": "photo", "optional": true, "short": { "en": "Logo", "bn": "লোগো" }, "title": { "en": "Add your logo", "bn": "আপনাদের লোগো দিন" }, "sub": { "en": "People see it on your events. You can skip this.", "bn": "আপনাদের ইভেন্টে সবাই দেখবেন। চাইলে বাদ দিন।" } },
+      { "id": "kind", "type": "single", "short": { "en": "Type", "bn": "ধরন" }, "title": { "en": "What kind of organization are you?", "bn": "আপনারা কী ধরনের সংস্থা?" }, "sub": { "en": "Shown under your name.", "bn": "আপনাদের নামের নিচে দেখাবে।" },
+        "options": {
+          "ngo": { "en": "NGO", "bn": "এনজিও" }, "city": { "en": "City corporation team", "bn": "সিটি কর্পোরেশন দল" },
+          "volunteers": { "en": "Volunteer group", "bn": "স্বেচ্ছাসেবী দল" }, "partner": { "en": "Clean-up partner", "bn": "পরিচ্ছন্নতা অংশীদার" }
+        } },
+      { "id": "work", "type": "multi", "short": { "en": "What you do", "bn": "কাজ" }, "title": { "en": "What do you do?", "bn": "আপনারা কী কাজ করেন?" }, "sub": { "en": "Choose all that apply.", "bn": "যা যা প্রযোজ্য বেছে নিন।" },
+        "options": {
+          "cleanup": { "en": "Clean-ups", "bn": "পরিচ্ছন্নতা" }, "trees": { "en": "Tree planting", "bn": "বৃক্ষরোপণ" }, "watering": { "en": "Dust-control watering", "bn": "ধুলা নিয়ন্ত্রণে পানি" },
+          "awareness": { "en": "Awareness walks", "bn": "সচেতনতা হাঁটা" }, "masks": { "en": "Mask distribution", "bn": "মাস্ক বিতরণ" }
+        } },
+      { "id": "areas", "type": "places", "short": { "en": "Areas", "bn": "এলাকা" }, "title": { "en": "Which areas do you cover?", "bn": "কোন কোন এলাকায় কাজ করেন?" }, "sub": { "en": "Add every district or city area you work in.", "bn": "যেসব জেলা বা এলাকায় কাজ করেন, সব যোগ করুন।" } },
+      { "id": "volunteers", "type": "number", "min": 0, "max": 100000, "short": { "en": "Volunteers", "bn": "স্বেচ্ছাসেবী" }, "title": { "en": "How many volunteers?", "bn": "কতজন স্বেচ্ছাসেবী?" }, "sub": { "en": "A rough number is fine.", "bn": "আনুমানিক সংখ্যা দিলেই চলবে।" } },
+      { "id": "contact", "type": "contact", "short": { "en": "Contact", "bn": "যোগাযোগ" }, "title": { "en": "Who should people contact?", "bn": "মানুষ কার সাথে যোগাযোগ করবেন?" }, "sub": { "en": "Shown on your events.", "bn": "আপনাদের ইভেন্টে দেখাবে।" } },
+      { "id": "about", "type": "longText", "max": 200, "short": { "en": "About", "bn": "পরিচিতি" }, "title": { "en": "About your organization", "bn": "আপনাদের সম্পর্কে" }, "sub": { "en": "Two or three lines. People see it on your events.", "bn": "দুই-তিন লাইন। ইভেন্টে সবাই দেখবেন।" }, "placeholder": { "en": "e.g. We clear waste points so nothing is left to burn.", "bn": "যেমন: আমরা ময়লার স্তূপ সরাই, যাতে পোড়ানোর মতো কিছু না থাকে।" } }
+    ]
+  }
+}

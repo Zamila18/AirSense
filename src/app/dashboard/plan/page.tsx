@@ -1,14 +1,18 @@
 "use client";
 
+// Plan › Today (owner, 4 Dec 2026): tap the circle to tick a task done; "Missed" and "Ask doctor"
+// live in a small ⋯ menu, so each row is one line instead of three buttons.
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  Target, CheckCircle2, XCircle, HelpCircle, Clock, Sparkles, Home as HomeIcon, Sun, Backpack, Pill as PillIcon, Undo2,
+  Target, CheckCircle2, Check, Minus, HelpCircle, Clock, Backpack, Pill as PillIcon, Undo2, XCircle, MessageCircleQuestion,
 } from "lucide-react";
-import { Card, CardTitle, Pill, Btn, Notice, Stagger, StaggerItem, inputClass } from "@/components/kit";
+import { Card, CardTitle, Pill, Btn, Notice, Stagger, StaggerItem, Menu, inputClass, type MenuItem } from "@/components/kit";
 import { PlanHeader } from "@/components/plan";
 import { TaskProgressBar } from "@/components/ProgressBars";
+import { AiSuggestionCard } from "@/components/ai-suggestion";
 import { useDemo, type TaskEntry } from "@/lib/demo-store";
+import { cn } from "@/lib/utils";
 import today from "@/data/plan-today.json";
 import patients from "@/data/patients.json";
 
@@ -20,6 +24,7 @@ function TaskRow({ task, paused }: { task: (typeof today.tasks)[number]; paused:
   const [mode, setMode] = useState<"missed" | "question" | null>(null);
   const [reason, setReason] = useState(today.missedReasons[0]);
   const [text, setText] = useState("");
+  const done = entry?.status === "done";
 
   const save = (e: TaskEntry) => {
     update((s) => ({ ...s, taskEntries: { ...s.taskEntries, [task.id]: e } }));
@@ -33,57 +38,58 @@ function TaskRow({ task, paused }: { task: (typeof today.tasks)[number]; paused:
       return { ...s, taskEntries: next };
     });
 
+  const items: MenuItem[] = [
+    { label: "I missed it", icon: XCircle, onSelect: () => setMode("missed"), disabled: paused || entry?.status === "missed" },
+    { label: "Ask Dr. Farhana", icon: MessageCircleQuestion, onSelect: () => setMode("question"), disabled: paused || entry?.status === "question" },
+    ...(entry ? [{ label: "Undo", icon: Undo2, onSelect: clear, disabled: paused }] : []),
+  ];
+
   return (
-    <motion.li layout className="rounded-2xl border p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          {entry?.status === "done" ? (
-            <CheckCircle2 className="size-6 shrink-0 text-primary" />
-          ) : entry?.status === "missed" ? (
-            <XCircle className="size-6 shrink-0 text-muted-foreground" />
-          ) : entry?.status === "question" ? (
-            <HelpCircle className="size-6 shrink-0 text-primary" />
-          ) : (
-            <span className="size-6 shrink-0 rounded-full border-2" />
+    <motion.li layout className={cn("rounded-2xl border px-3 py-3 transition-colors sm:px-4", done && "bg-muted/50")}>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          aria-pressed={done}
+          aria-label={done ? `Mark “${task.title}” as not done` : `Mark “${task.title}” as done`}
+          disabled={paused}
+          onClick={() => (done ? clear() : save({ status: "done" }))}
+          className={cn(
+            "grid size-8 shrink-0 place-items-center rounded-full border-2 transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-50",
+            done ? "border-foreground bg-foreground text-background" : "border-foreground/25 hover:border-foreground",
           )}
-          <div className="min-w-0">
-            <div className={`font-medium ${entry?.status === "done" ? "text-muted-foreground line-through" : ""}`}>{task.title}</div>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Clock className="size-3" /> {task.time}
-            </div>
+        >
+          <AnimatePresence initial={false}>
+            {done && (
+              <motion.span key="tick" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={{ type: "spring", stiffness: 500, damping: 22 }}>
+                <Check className="size-4" strokeWidth={3} />
+              </motion.span>
+            )}
+            {entry?.status === "missed" && <Minus key="miss" className="size-4 text-muted-foreground" />}
+            {entry?.status === "question" && <HelpCircle key="ask" className="size-4 text-muted-foreground" />}
+          </AnimatePresence>
+        </button>
+        <div className="min-w-0 flex-1">
+          <div className={cn("font-medium transition-colors", done && "text-muted-foreground line-through")}>{task.title}</div>
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Clock className="size-3" /> {task.time}
+            {done && <span>· Done</span>}
+            {entry?.status === "missed" && <span>· Missed</span>}
+            {entry?.status === "question" && <span>· Question sent</span>}
           </div>
         </div>
-        {entry ? (
-          <Btn variant="ghost" size="sm" onClick={clear} disabled={paused}>
-            <Undo2 /> Undo
-          </Btn>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <Btn size="sm" onClick={() => save({ status: "done" })} disabled={paused}>
-              <CheckCircle2 /> Completed
-            </Btn>
-            <Btn size="sm" variant="outline" onClick={() => setMode(mode === "missed" ? null : "missed")} disabled={paused}>
-              Missed
-            </Btn>
-            <Btn size="sm" variant="outline" onClick={() => setMode(mode === "question" ? null : "question")} disabled={paused}>
-              Ask doctor
-            </Btn>
-          </div>
-        )}
+        <Menu label={`More for “${task.title}”`} items={items} />
       </div>
 
-      {entry?.status === "missed" && <p className="mt-3 rounded-xl bg-muted p-3 text-sm">Missed: {entry.reason}. Thanks for telling us; Dr. Farhana will see this.</p>}
-      {entry?.status === "question" && (
-        <p className="mt-3 rounded-xl bg-secondary p-3 text-sm text-secondary-foreground">Your question: “{entry.text}” · Waiting for Dr. Farhana&apos;s reply</p>
-      )}
+      {entry?.status === "missed" && <p className="mt-2 pl-11 text-sm text-muted-foreground">{entry.reason}</p>}
+      {entry?.status === "question" && <p className="mt-2 pl-11 text-sm text-muted-foreground">“{entry.text}”</p>}
 
       <AnimatePresence>
-        {mode && !entry && (
+        {mode && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
             <div className="mt-3 flex flex-col gap-3 rounded-xl bg-muted p-3">
               {mode === "missed" ? (
                 <>
-                  <span className="text-sm font-medium">Why did you miss it? (No judgement; this helps your doctor adjust the plan.)</span>
+                  <span className="text-sm font-medium">What got in the way?</span>
                   <div className="flex flex-wrap gap-2">
                     {today.missedReasons.map((r) => (
                       <button
@@ -96,18 +102,20 @@ function TaskRow({ task, paused }: { task: (typeof today.tasks)[number]; paused:
                       </button>
                     ))}
                   </div>
-                  <input className={inputClass} placeholder="Add a short note (optional)" value={text} onChange={(e) => setText(e.target.value)} />
-                  <Btn size="sm" className="self-start" onClick={() => save({ status: "missed", reason: text ? `${reason}: ${text}` : reason })}>
-                    Save reason
-                  </Btn>
+                  <input className={inputClass} placeholder="Add a note (optional)" value={text} onChange={(e) => setText(e.target.value)} />
+                  <div className="flex gap-2">
+                    <Btn size="sm" onClick={() => save({ status: "missed", reason: text ? `${reason}: ${text}` : reason })}>Save</Btn>
+                    <Btn size="sm" variant="ghost" onClick={() => setMode(null)}>Cancel</Btn>
+                  </div>
                 </>
               ) : (
                 <>
-                  <span className="text-sm font-medium">Leave a question for Dr. Farhana</span>
+                  <span className="text-sm font-medium">Your question for Dr. Farhana</span>
                   <textarea className={inputClass} rows={2} placeholder="e.g. Should I still walk to class when AQI is near 200?" value={text} onChange={(e) => setText(e.target.value)} />
-                  <Btn size="sm" className="self-start" disabled={!text.trim()} onClick={() => save({ status: "question", text: text.trim() })}>
-                    Send question
-                  </Btn>
+                  <div className="flex gap-2">
+                    <Btn size="sm" disabled={!text.trim()} onClick={() => save({ status: "question", text: text.trim() })}>Send</Btn>
+                    <Btn size="sm" variant="ghost" onClick={() => setMode(null)}>Cancel</Btn>
+                  </div>
                 </>
               )}
             </div>
@@ -127,7 +135,7 @@ export default function PlanTodayPage() {
 
   return (
     <>
-      <PlanHeader subtitle="Your tasks for today, set by your doctor. Progress bars count tasks done; only your doctor assesses how your breathing is improving." />
+      <PlanHeader />
       <Stagger className="grid gap-5 lg:grid-cols-3">
         <StaggerItem className="lg:col-span-3">
           <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -136,7 +144,7 @@ export default function PlanTodayPage() {
                 <Target className="size-6" />
               </span>
               <div>
-                <div className="text-sm text-muted-foreground">Your 30-day goal · from Dr. Farhana</div>
+                <div className="text-sm text-muted-foreground">Your goal · from Dr. Farhana</div>
                 <div className="text-lg font-semibold">“{nadia.dayZero.goal}”</div>
               </div>
             </div>
@@ -152,38 +160,17 @@ export default function PlanTodayPage() {
             <CardTitle icon={CheckCircle2} action={<span className="text-sm text-muted-foreground">{doneToday} of {today.tasks.length} done</span>}>
               Today&apos;s tasks
             </CardTitle>
-            <TaskProgressBar
-              className="mb-5"
-              label="Morning check-ins"
-              done={bar.done}
-              total={bar.total}
-              detail={`${bar.done} of ${bar.total} ${bar.label} completed · ${Math.round((bar.done / bar.total) * 100)}%`}
-            />
-            <ul className="flex flex-col gap-3">
+            <TaskProgressBar className="mb-5" label="Morning check-ins" done={bar.done} total={bar.total} />
+            <ul className="flex flex-col gap-2.5">
               {today.tasks.map((t) => (
                 <TaskRow key={t.id} task={t} paused={paused} />
               ))}
             </ul>
-            <p className="mt-4 text-xs text-muted-foreground">
-              A missed task is not a sign your breathing is worse. Only worsening symptoms or medical findings raise concern, and your doctor reviews them.
-            </p>
           </Card>
         </StaggerItem>
 
         <StaggerItem className="flex flex-col gap-5">
-          <Card>
-            <CardTitle icon={Sparkles} action={<Pill><Sparkles className="size-3" /> Suggested by AI</Pill>}>
-              Optional activity
-            </CardTitle>
-            <div className="font-medium">{today.aiSuggestion.title}</div>
-            <p className="mt-1 text-sm text-muted-foreground">{today.aiSuggestion.detail}</p>
-            <div className="mt-3 flex flex-col gap-2 text-sm">
-              <span className="flex items-center gap-2"><Sun className="size-4 text-muted-foreground" /> Outdoor: {today.aiSuggestion.outdoorWindow}</span>
-              <span className="flex items-center gap-2"><HomeIcon className="size-4 text-muted-foreground" /> Indoor: {today.aiSuggestion.indoorAlternative}</span>
-            </div>
-            <div className="mt-3"><Pill>+{today.aiSuggestion.points} points either way</Pill></div>
-            <p className="mt-3 text-xs text-muted-foreground">Pre-written sample suggestion. Outdoor activities only appear on cleaner-air slots.</p>
-          </Card>
+          <AiSuggestionCard paused={paused} />
 
           <Card>
             <CardTitle icon={Backpack}>Carry reminders</CardTitle>
@@ -196,7 +183,6 @@ export default function PlanTodayPage() {
 
           <Card>
             <CardTitle icon={PillIcon}>Take reminders</CardTitle>
-            <p className="mb-3 text-xs text-muted-foreground">These follow only your recorded prescription, not the air quality.</p>
             <ul className="flex flex-col gap-2 text-sm">
               {meds.map((m) => (
                 <li key={m.name} className="rounded-xl border p-3">

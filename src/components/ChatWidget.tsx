@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Bot, MessageCircle, Send, Siren, Phone, X, Info } from "lucide-react";
+import { Bot, MessageCircle, Send, Siren, Phone, X } from "lucide-react";
 import { Pill } from "@/components/kit";
 import { useDemo } from "@/lib/demo-store";
 import { useL } from "@/lib/i18n";
@@ -78,7 +78,7 @@ export function ChatWidget() {
     ref === "greeting" ? l(script.greeting, script.bn.greeting) : ref === "fallback" ? l(script.fallback, script.bn.fallback) : answer(ref);
 
   return (
-    <div className="fixed right-4 bottom-4 z-1500 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
+    <div className="fixed right-4 bottom-4 z-1250 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -96,17 +96,12 @@ export function ChatWidget() {
                 <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground"><Bot className="size-5" /></span>
                 <span className="leading-tight">
                   <span className="block font-semibold">{l("AirSense assistant", "AirSense সহকারী")}</span>
-                  <span className="text-xs opacity-80">{l("Scripted demo · বাংলা / English", "আগে থেকে লেখা উত্তরের ডেমো · বাংলা / English")}</span>
+                  <span className="text-xs opacity-80">{l("বাংলা / English", "বাংলা / English")}</span>
                 </span>
               </span>
               <button type="button" onClick={() => setOpen(false)} className="grid size-8 place-items-center rounded-full hover:bg-white/15" aria-label={l("Close assistant", "সহকারী বন্ধ করুন")}>
                 <X className="size-4" />
               </button>
-            </div>
-
-            <div className="flex items-center gap-2 border-b bg-muted/60 px-4 py-2 text-[11px] text-muted-foreground">
-              <Info className="size-3.5 shrink-0" />
-              {l("Health information, not a diagnosis. In an emergency call 999.", "এটা স্বাস্থ্যবিষয়ক তথ্য, রোগ নির্ণয় নয়। জরুরি অবস্থায় ৯৯৯-এ কল করুন।")}
             </div>
 
             <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">

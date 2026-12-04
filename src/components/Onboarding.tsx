@@ -17,14 +17,17 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ChevronLeft, Lock, Plus, Siren, Trash2, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, Plus, ScanLine, Siren, Trash2, X } from "lucide-react";
 import { BreathingOrb, DoneTick, EASE, LanguagePicker, OptionButton, Segmented, type ChoiceLayout } from "@/components/popup";
 import { DangerMeter } from "@/components/DangerMeter";
+import { LocationPicker } from "@/components/LocationPicker";
+import { ReportScanner } from "@/components/report-scan";
+import { aqiForPlace, placeByName } from "@/lib/locations";
 import { useI18n, useNum, useTx, type Lang } from "@/lib/i18n";
 import { useDemo, type DemoState } from "@/lib/demo-store";
 import {
   SCHEMA, conditionList, hasCondition, isAnswered, isVisible, medicineList,
-  type ConditionId, type ControlCheck, type FieldDef, type HealthProfile, type Medicine,
+  type ConditionId, type ControlCheck, type FieldDef, type HealthProfile, type MedicalReport, type Medicine,
 } from "@/lib/profile";
 import { profileCompletion } from "@/lib/profileCompletion";
 import { evaluateMeter } from "@/lib/meter";
@@ -120,7 +123,7 @@ function legacyProfile(old: DemoState["profile"], p: HealthProfile): DemoState["
   const age = p.age;
   return {
     ...old,
-    area: p.homeArea && misc.areas.includes(p.homeArea) ? p.homeArea : old.area,
+    area: placeByName(p.homeArea) ? p.homeArea! : old.area,
     ageBand: typeof age === "number" ? misc.ageBands[age < 12 ? 0 : age < 18 ? 1 : age < 40 ? 2 : age < 60 ? 3 : 4] : old.ageBand,
     conditions,
     medicines: medicineList(p).map(({ name, instructions }) => ({ name, instructions })),
@@ -338,7 +341,9 @@ export function Onboarding({ open }: { open: boolean }) {
       : "";
   const isLast = !!field && neighbour(at, p, 1) === "finish";
   const focusInput = (field?.type === "number" || field?.type === "contact") && finePointer;
-  const meter = at === "finish" ? evaluateMeter({ aqi: aqi.today.aqi, profile: p }) : null;
+  // The air where this person lives (any district or city area in Bangladesh)
+  const localAqi = aqiForPlace(p.homeArea, aqi.today.aqi);
+  const meter = at === "finish" ? evaluateMeter({ aqi: localAqi, profile: p }) : null;
 
   const question = (f: FieldDef) => {
     const c = copyOf(f.id);
@@ -478,8 +483,28 @@ export function Onboarding({ open }: { open: boolean }) {
         );
       }
       case "reports":
-        // Upload comes later (step 6); for now this records that there are none
-        return <ChoiceGrid f={f} options={["none"]} label={label} isOn={(o) => value === o} onPick={(o) => pickOne(f, o)} titleId={titleId} reduce={reduce} />;
+        // Scan a report (simulated, owner, 4 Dec 2026), or say there are none. The scanner saves and moves on by itself.
+        return (
+          <div className="mt-6 flex flex-col gap-4">
+            <ReportScanner
+              onSave={(r) => {
+                setField(f.id, [...(Array.isArray(value) ? (value as MedicalReport[]) : []), r]);
+                go(1);
+              }}
+            />
+            <ChoiceGrid f={f} options={["none"]} label={label} isOn={(o) => value === o} onPick={(o) => pickOne(f, o)} titleId={titleId} reduce={reduce} />
+          </div>
+        );
+      case "place":
+        // Any district or city area in Bangladesh (owner, 4 Dec 2026), plus quick answers like "Same as home"
+        return (
+          <div className="mt-6 flex flex-col gap-4">
+            <LocationPicker value={typeof value === "string" && placeByName(value) ? value : null} onChange={(name) => pickOne(f, name)} autoFocus={focusInput} label={c.title} />
+            {(f.options ?? []).length > 0 && (
+              <ChoiceGrid f={f} options={f.options ?? []} label={label} isOn={(o) => value === o} onPick={(o) => pickOne(f, o)} titleId={titleId} reduce={reduce} />
+            )}
+          </div>
+        );
       case "contact": {
         const contact = (value as { name?: string; phone?: string } | null) ?? {};
         const words = c as unknown as { name: string; phone: string };
@@ -601,10 +626,6 @@ export function Onboarding({ open }: { open: boolean }) {
                         <button type="button" onClick={start} className="btn-ink glaze h-13 w-full text-base">
                           {intro.start} <ArrowRight className="size-4" />
                         </button>
-                        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <Lock className="size-3.5" aria-hidden /> {ui.saved}
-                        </span>
-                        <span className="text-xs text-muted-foreground">{intro.note}</span>
                       </div>
                     </div>
                   )}
@@ -661,9 +682,9 @@ export function Onboarding({ open }: { open: boolean }) {
                         <span className="eyebrow mb-2 text-muted-foreground">{F.reading}</span>
                         <DangerMeter
                           compact
-                          value={meter.effectiveAqi}
+                          value={meter.score}
                           level={meter.level}
-                          caption={<span className="text-xs text-muted-foreground">{fill(F.today, { aqi: aqi.today.aqi, station: tx(aqi.today.station) })}</span>}
+                          caption={<span className="text-xs text-muted-foreground">{fill(F.today, { aqi: localAqi, station: tx(placeByName(p.homeArea)?.name ?? aqi.today.station) })}</span>}
                         />
                       </div>
                       {meter.mayUnderestimate && <p className="mt-3 max-w-xs text-sm leading-snug text-amber-800">{F.underestimate}</p>}
@@ -671,7 +692,16 @@ export function Onboarding({ open }: { open: boolean }) {
                         <button type="button" onClick={done} className="btn-ink glaze h-13 w-full text-base">
                           {F.go} <ArrowRight className="size-4" />
                         </button>
-                        <span className="text-xs text-muted-foreground">{intro.note}</span>
+                        {/* Optional: scan a recent check-up report now (owner, 4 Dec 2026) */}
+                        {!Array.isArray(p.reports) && (
+                          <button
+                            type="button"
+                            onClick={() => update((s) => (s.onboarding ? { ...s, onboarding: { ...s.onboarding, at: "reports", only: "reports" } } : s))}
+                            className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
+                          >
+                            <ScanLine className="size-4" aria-hidden /> {F.scan}
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}
@@ -679,12 +709,9 @@ export function Onboarding({ open }: { open: boolean }) {
               </AnimatePresence>
             </div>
 
-            {/* Bottom bar on the question screens */}
-            {field && (
+            {/* Bottom bar on the question screens (the report scanner has its own Save) */}
+            {field && field.type !== "reports" && (
               <div className="relative flex items-center justify-between gap-4 border-t px-5 py-4 sm:px-8">
-                <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
-                  <Lock className="size-3.5" aria-hidden /> {ui.saved}
-                </span>
                 <button
                   type="button"
                   onClick={() => go(1)}

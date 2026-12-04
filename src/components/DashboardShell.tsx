@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Home, Activity, NotebookPen, Map, CloudSun, Megaphone, Stethoscope, User, Users, FilePlus2, Flame, LayoutDashboard,
-  ShieldCheck, FileCog, Menu, X, LogOut, Siren, LogIn, Globe, Search, CalendarHeart, CalendarClock, HeartPulse, MapPinned, CalendarPlus,
+  ShieldCheck, FileCog, Menu, X, LogOut, Siren, LogIn, Globe, Search, CalendarHeart, CalendarClock, HeartPulse, MapPinned, CalendarPlus, CircleUserRound,
 } from "lucide-react";
 import { ToastProvider } from "@/components/dash";
 import { HeroPanel } from "@/components/site";
@@ -16,6 +16,9 @@ import { LanguageToggle } from "@/components/toggles";
 import { ChatWidget } from "@/components/ChatWidget";
 import { Onboarding } from "@/components/Onboarding";
 import { ProfileAvatar } from "@/components/health";
+import { AccountAvatar, AccountSetup } from "@/components/account-setup";
+import { Avatar } from "@/components/avatar";
+import { accountAnswers, accountPhoto, isSetupRole } from "@/lib/account-setup";
 import { useI18n, useL } from "@/lib/i18n";
 import { useDemo, withDemoPatient, ROLE_HOME, DEMO_NAMES, type Role } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
@@ -46,16 +49,19 @@ const NAV: Record<Role, Item[]> = {
     { key: "groupPeople", href: "/institution/group", icon: Users },
     { key: "healthCare", href: "/institution/health", icon: HeartPulse },
     { key: "myDay", href: "/institution/me", icon: User },
+    { key: "profile", href: "/institution/profile", icon: CircleUserRound },
   ],
   doctor: [
     { key: "patients", href: "/doctor", icon: Users, exact: true },
     { key: "startPlan", href: "/doctor/new", icon: FilePlus2 },
+    { key: "profile", href: "/doctor/profile", icon: CircleUserRound },
   ],
   org: [
     { key: "hotspots", href: "/org", icon: Flame, exact: true },
     { key: "areas", href: "/org/areas", icon: MapPinned },
     { key: "orgEvents", href: "/org/events", icon: CalendarPlus },
     { key: "map", href: "/org/map", icon: Map },
+    { key: "profile", href: "/org/profile", icon: CircleUserRound },
   ],
   admin: [
     { key: "overview", href: "/admin", icon: LayoutDashboard, exact: true },
@@ -85,7 +91,7 @@ function DemoGate({ role }: { role: Role }) {
         <h1 className="text-card-title">{t.roles[role]} dashboard</h1>
         <p className="text-sm text-muted-foreground">
           {state.session
-            ? `You're signed in to the demo as ${t.roles[state.session.role].toLowerCase()}. Switch to the ${t.roles[role].toLowerCase()} demo to see this page.`
+            ? `You're signed in as ${t.roles[state.session.role].toLowerCase()}. Sign in as ${t.roles[role].toLowerCase()} to see this page.`
             : "Sign in to see this dashboard."}
         </p>
         {role === "admin" ? (
@@ -95,12 +101,11 @@ function DemoGate({ role }: { role: Role }) {
         ) : (
           <>
             <button type="button" onClick={signIn} className="btn-ink w-full">
-              <LogIn className="size-4" /> Continue as demo {t.roles[role].toLowerCase()}
+              <LogIn className="size-4" /> Continue as {t.roles[role].toLowerCase()}
             </button>
             <Link href="/login" className="text-sm font-medium text-primary">Use the log-in page instead</Link>
           </>
         )}
-        <p className="text-xs text-muted-foreground">Demo sign-in with sample data: no real account or password is used.</p>
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><Globe className="size-4" /> Back to the website</Link>
       </div>
     </HeroPanel>
@@ -152,12 +157,13 @@ export function DashboardShell({ role, children }: { role: Role; children: React
     </nav>
   );
 
+  const photo = role === "user" ? state.profile.photo : isSetupRole(role) ? accountPhoto(accountAnswers(state.accountProfiles, role, state.session.name)) : undefined;
   const userCard = (
     <div className="flex items-center gap-3 rounded-2xl bg-muted/60 p-2.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-medium text-ink-foreground">{state.session.name[0]}</span>
+      <Avatar src={photo} name={state.session.name} className="size-9 text-xs" />
       <div className="min-w-0 flex-1 leading-tight">
         <div className="truncate text-sm font-medium">{state.session.name}</div>
-        <div className="text-[11px] text-muted-foreground">{t.roles[role]} · demo</div>
+        <div className="text-[11px] text-muted-foreground">{t.roles[role]}</div>
       </div>
       <button type="button" onClick={signOut} className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground" aria-label={t.dash.signOut} title={t.dash.signOut}>
         <LogOut className="size-4" />
@@ -216,6 +222,8 @@ export function DashboardShell({ role, children }: { role: Role; children: React
               {/* A patient's avatar carries the completion ring and an amber dot while key answers are missing (owner, 3 Dec 2026) */}
               {role === "user" ? (
                 <ProfileAvatar name={state.session.name} className="hidden sm:block" />
+              ) : role === "doctor" || role === "institution" || role === "org" ? (
+                <AccountAvatar className="hidden sm:block" />
               ) : (
                 <span className="hidden size-10 place-items-center rounded-full bg-ink text-sm font-medium text-ink-foreground shadow-card sm:grid" title={state.session.name}>
                   {state.session.name[0]}
@@ -229,7 +237,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
           {children}
           {/* Round 1 rule: every screen says its data is sample data. Plain text: the owner removed the capsules (3 Dec 2026). */}
           <p className="mt-12 text-xs text-muted-foreground">
-            {l("Sample data: all people, readings and reports shown are fictional.", "নমুনা ডেটা: এখানে দেখানো সব মানুষ, রিডিং আর রিপোর্ট কাল্পনিক।")}
+            {l("Sample data: all people, readings and reports shown are fictional. Health information, not a diagnosis.", "নমুনা ডেটা: এখানে দেখানো সব মানুষ, রিডিং আর রিপোর্ট কাল্পনিক। স্বাস্থ্যতথ্য, রোগনির্ণয় নয়।")}
           </p>
         </main>
       </div>
@@ -237,6 +245,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
       {role === "user" && <ChatWidget />}
       {/* A patient who has just signed up answers the health questions first (owner, 3 Dec 2026). Never over the emergency page. */}
       {role === "user" && <Onboarding open={!!state.onboarding && pathname !== "/dashboard/emergency"} />}
+      {(role === "doctor" || role === "institution" || role === "org") && <AccountSetup />}
     </div>
     </ToastProvider>
   );

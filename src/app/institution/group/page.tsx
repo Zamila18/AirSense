@@ -71,7 +71,7 @@ export default function GroupPage() {
         wellbeing: [{ id: `wb-${Date.now()}`, subject: subject.id, kind: "observation", chips, text: [chipText, text.trim()].filter(Boolean).join(". "), by: tx(l, v.who), at: NOW_TIME }, ...s.community.wellbeing],
       },
     }));
-    toast(l("Observation saved", "পর্যবেক্ষণ সংরক্ষিত"), subject.managed ? l("Sent to the parent as a health update (simulation)", "অভিভাবকের কাছে স্বাস্থ্য-আপডেট হিসেবে গেছে (সিমুলেশন)") : l("Shared with the health focal person", "স্বাস্থ্য সমন্বয়ককে জানানো হয়েছে"));
+    toast(l("Observation saved", "পর্যবেক্ষণ সংরক্ষিত"), subject.managed ? l("Sent to the parent as a health update", "অভিভাবকের কাছে স্বাস্থ্য-আপডেট হিসেবে গেছে") : l("Shared with the health focal person", "স্বাস্থ্য সমন্বয়ককে জানানো হয়েছে"));
     setObsFor(null);
     setChips([]);
     setText("");
@@ -83,7 +83,6 @@ export default function GroupPage() {
   return (
     <>
       <PageHeader eyebrow={tx(l, inst.name)} title={tx(l, group.name)} subtitle={l(`${group.size} members · ${tx(l, inst.area)}`, `${num(group.size)} জন · ${tx(l, inst.area)}`)}>
-        <Pill tone="outline">{l("Demo · fictional", "ডেমো · কাল্পনিক")}</Pill>
       </PageHeader>
       <InstitutionBar />
 
@@ -96,8 +95,8 @@ export default function GroupPage() {
 
         <StaggerItem className="lg:col-span-7">
           <Panel>
-            <PanelTitle sub={l(`Showing ${members.length} sample members`, `নমুনা ${num(members.length)} জন দেখানো হচ্ছে`)}>{l("Members", "সদস্য")}</PanelTitle>
-            {members.length === 0 && <p className="text-sm text-muted-foreground">{l("No sample members in this group.", "এই দলে নমুনা সদস্য নেই।")}</p>}
+            <PanelTitle sub={l(`Showing ${members.length} members`, `${num(members.length)} জন দেখানো হচ্ছে`)}>{l("Members", "সদস্য")}</PanelTitle>
+            {members.length === 0 && <p className="text-sm text-muted-foreground">{l("No members in this group yet.", "এই দলে এখনো কোনো সদস্য নেই।")}</p>}
             <ul className="flex flex-col gap-2">
               {members.map((m) => {
                 const share = visibleToOrg(shareOf(m, state.community.shares));

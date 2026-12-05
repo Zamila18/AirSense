@@ -5,7 +5,7 @@
 // the organizer's updates, and one-tap "Interested", invite and share. Joining is the person's own
 // choice: "Interested" is the person's bookmark; other people see only a count, the host also sees
 // who (owner, 5 Dec 2026), and events earn no points.
-import { Suspense, useMemo, useState } from "react";
+import { Fragment, Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
@@ -17,7 +17,7 @@ import { ReasonList, tx } from "@/components/org";
 import { CoverArt, COVER_PALETTE } from "@/components/event-art";
 import { CoverEditor, HostActions, PostMenu, UpdateComposer } from "@/components/event-host";
 import { useSocialOrg } from "@/components/social";
-import { PersonChip } from "@/components/person-chip";
+import { PersonChip, useSelfPerson } from "@/components/person-chip";
 import { useDemo } from "@/lib/demo-store";
 import { useI18n, useL, useNum, useTx } from "@/lib/i18n";
 import { evaluateMeter } from "@/lib/meter";
@@ -26,7 +26,7 @@ import { aqiCategory, aqiHex, AQI_BN } from "@/lib/levels";
 import { AREA_POS, DEMO_NOW, EVENT_ORGS, EVENT_TYPES, EVENT_WHY, SAFETY_TIPS, SAMPLE_EVENTS, distanceKm, eventStatus, icsFor, listEvents, nearestEvent, shareLinks, shareText, type EventStatus, type EventType, type ListedEvent, type OrgEvent } from "@/lib/events";
 import { dateLabel, timeRange } from "@/lib/institutions";
 import { localTime } from "@/lib/notices";
-import { PEOPLE, pickPeople } from "@/lib/people";
+import { PEOPLE, pickPeople, seedNumber, type Person } from "@/lib/people";
 import { bnDigits } from "@/lib/bn";
 import type { Localized } from "@/lib/profile";
 import config from "@/data/app-config.json";
@@ -250,7 +250,7 @@ function useGoing(ev: OrgEvent) {
   const going = state.community.going.includes(ev.id);
   const toggle = () => {
     update((s) => ({ ...s, community: { ...s.community, going: going ? s.community.going.filter((x) => x !== ev.id) : [...s.community.going, ev.id] } }));
-    if (!going) toast(l("Added to your plans", "আপনার পরিকল্পনায় যোগ হলো"), l("The organizer can see your name. We'll remind you the evening before.", "আয়োজক আপনার নাম দেখতে পাবেন। আগের সন্ধ্যায় মনে করিয়ে দেব।"));
+    if (!going) toast(l("Added to your plans", "আপনার পরিকল্পনায় যোগ হলো"), l("People on this event can see your name. We'll remind you the evening before.", "এই ইভেন্টের সবাই আপনার নাম দেখতে পাবেন। আগের সন্ধ্যায় মনে করিয়ে দেব।"));
   };
   return { going, toggle };
 }
@@ -440,20 +440,30 @@ export function EventCard({ item, base }: { item: ListedEvent; base: string }) {
 }
 
 /** The host's list of who is interested (owner, 5 Dec 2026); everyone else sees only the number */
-function InterestedPeople({ ev, count }: { ev: OrgEvent; count: number }) {
+/** Who tapped Interested, by name: everyone on the event sees the list and can open each profile (owner, 5 Dec 2026) */
+function InterestedPeople({ ev, count, base, hosting }: { ev: OrgEvent; count: number; base: string; hosting: boolean }) {
   const l = useL();
   const num = useNum();
   const { state } = useDemo();
-  // The demo general user is listed only if they tapped Interested in this browser
-  const you = state.community.going.includes(ev.id) ? PEOPLE.filter((p) => p.id === "nadia") : [];
-  const shown = [...you, ...pickPeople(ev.id, 6, PEOPLE.filter((p) => p.id !== "nadia"))].slice(0, Math.min(6, count));
+  const me = useSelfPerson();
+  const role = state.session?.role;
+  // Interested in this browser: a general user sees themselves first as "You"; the host sees the demo user by name
+  const citizen = !hosting && (role === "user" || role === "parent");
+  const going = state.community.going.includes(ev.id);
+  const first: { p: Person; you?: boolean }[] = !going ? [] : citizen ? [{ p: me, you: true }] : PEOPLE.filter((p) => p.id === "nadia").map((p) => ({ p }));
+  const others = pickPeople(ev.id, 6, PEOPLE.filter((p) => p.id !== "nadia" && p.id !== me.id)).map((p) => ({ p, you: false }));
+  const shown = [...first, ...others].slice(0, Math.min(6, count));
   const rest = count - shown.length;
   if (!shown.length) return null;
   return (
     <div className="flex flex-col gap-1 border-t border-foreground/8 pt-4">
       <h3 className="mb-1 text-sm font-semibold">{l("People interested", "আগ্রহী মানুষজন")}</h3>
       <ul className="flex flex-col">
-        {shown.map((p) => <li key={p.id}><PersonChip person={p} base="/org" /></li>)}
+        {shown.map(({ p, you }) => (
+          <li key={p.id}>
+            {you ? <PersonChip person={p} base={base} href={role === "user" ? "/dashboard/profile/public" : null} sub={l("You", "আপনি")} /> : <PersonChip person={p} base={base} />}
+          </li>
+        ))}
       </ul>
       {rest > 0 && <p className="px-1.5 pt-1 text-xs text-muted-foreground">{l(`and ${rest} more`, `আরও ${num(rest)} জন`)}</p>}
     </div>
@@ -675,13 +685,34 @@ function MiniMap() {
   );
 }
 
-function ThanksButton() {
+/** "Say thanks" under an organizer's update, with who already did, by name (owner, 5 Dec 2026) */
+function Thanks({ seed, base }: { seed?: string; base: string }) {
   const l = useL();
+  const num = useNum();
   const [on, setOn] = useState(false);
+  // A sample update comes with a steady few thanks; a post made in this browser starts with none
+  const total = seed ? 4 + (seedNumber(seed) % 18) : 0;
+  const named = seed ? pickPeople(seed, on ? 1 : 2, PEOPLE.filter((p) => p.id !== "nadia")) : [];
+  const more = total - named.length;
+  const parts: React.ReactNode[] = [
+    ...(on ? [<span key="you" className="font-medium text-foreground">{l("You", "আপনি")}</span>] : []),
+    ...named.map((p) => <Link key={p.id} href={`${base}/people/${p.id}`} className="font-medium text-foreground">{p.name}</Link>),
+    ...(more > 0 ? [<span key="more">{l(`${more} others`, `আরও ${num(more)} জন`)}</span>] : []),
+  ];
   return (
-    <button type="button" onClick={() => setOn(!on)} aria-pressed={on} className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors", on ? "bg-ink text-white" : "hover:bg-muted")}>
-      <Heart className={cn("size-4", on && "fill-current")} /> {on ? l("Thanked", "ধন্যবাদ জানানো হয়েছে") : l("Say thanks", "ধন্যবাদ দিন")}
-    </button>
+    <footer className="mx-5 mt-3 mb-3">
+      {parts.length > 0 && (
+        <p className="mb-2 flex items-start gap-1.5 text-sm text-muted-foreground">
+          <Heart aria-hidden className="mt-0.5 size-3.5 shrink-0 fill-current" />
+          <span>{parts.map((x, i) => <Fragment key={i}>{i > 0 && (i === parts.length - 1 ? l(" and ", " ও ") : ", ")}{x}</Fragment>)}</span>
+        </p>
+      )}
+      <div className="border-t border-foreground/[0.07] pt-2">
+        <button type="button" onClick={() => setOn(!on)} aria-pressed={on} className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors", on ? "bg-ink text-white" : "hover:bg-muted")}>
+          <Heart className={cn("size-4", on && "fill-current")} /> {on ? l("Thanked", "ধন্যবাদ জানানো হয়েছে") : l("Say thanks", "ধন্যবাদ দিন")}
+        </button>
+      </div>
+    </footer>
   );
 }
 
@@ -932,9 +963,7 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
                     // eslint-disable-next-line @next/next/no-img-element -- a local data URL, not a served image
                     <img src={u.photo} alt={l("Photo from the organizer", "আয়োজকের দেওয়া ছবি")} className="mt-3 max-h-[28rem] w-full object-cover" />
                   )}
-                  <footer className="mx-5 mt-3 mb-3 border-t border-foreground/[0.07] pt-2">
-                    <ThanksButton />
-                  </footer>
+                  <Thanks seed={u.id ? undefined : u.text.en} base={base} />
                 </motion.article>
               ))}
               {!hosting && <AskOrganizer ev={ev} />}
@@ -983,8 +1012,7 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
               </div>
             </div>
             <GoalBar ev={ev} count={who.count} />
-            {/* The host sees the names instead; "You" would mean the demo citizen, not the host */}
-            {hosting ? <InterestedPeople ev={ev} count={who.count} /> : <span className="flex items-center gap-2 text-sm"><Crowd going={who.going} /> {who.text}</span>}
+            <InterestedPeople ev={ev} count={who.count} base={base} hosting={hosting} />
             <Btn variant="secondary" onClick={share} disabled={closed}><UserPlus /> {l("Bring a friend", "একজন বন্ধুকে আনুন")}</Btn>
             {who.going && (
               <button type="button" onClick={toggleReminder} className="inline-flex items-center gap-1.5 self-start text-sm" aria-pressed={reminder}>

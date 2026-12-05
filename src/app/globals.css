@@ -281,6 +281,11 @@
   display: none;
 }
 
+/* Route planner: grey streets, so the roads' AQI colours and the ink route stand out (DESIGN.md #30) */
+.route-map .leaflet-tile-pane {
+  filter: grayscale(1) brightness(1.04) contrast(0.92);
+}
+
 /*
  * Frost, buttons and marquee. In the components layer, so utilities such as
  * `fixed`, `h-11` or `bg-*` still win.

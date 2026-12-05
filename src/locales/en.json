@@ -24,7 +24,6 @@
     "doctors": "Doctors",
     "profile": "Profile",
     "patients": "Patients",
-    "people": "People",
     "startPlan": "Start a plan",
     "hotspots": "Hotspots & reports",
     "overview": "Overview",
@@ -558,7 +557,8 @@
         "statTasks": "Tasks done",
         "statPoints": "Green points",
         "statPointsFree": "Free follow-up",
-        "statReliever": "Reliever days"
+        "statReliever": "Reliever days",
+        "trip": "Trip:"
       },
       "tomorrow": {
         "title": "Tomorrow",

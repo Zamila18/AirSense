@@ -5,13 +5,13 @@
 //   General users open doctors' and organizations' profiles.
 //   Doctors and organizations open general users' profiles; never each other's.
 // A general user's profile shows only public information. Their own doctor also sees their health.
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, HeartPulse, Lock, MapPin, Megaphone, Phone, Pill as PillIcon, Search, Stethoscope } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, HeartPulse, Lock, MapPin, Megaphone, Phone, Pill as PillIcon, Stethoscope } from "lucide-react";
 import { BtnLink, PageHeader, Pill, btnClass } from "@/components/kit";
 import { Panel, PanelTitle } from "@/components/dash";
 import { Avatar } from "@/components/avatar";
-import { PersonChip, useLivePerson } from "@/components/person-chip";
+import { useLivePerson, useSelfPerson } from "@/components/person-chip";
 import { LevelPill } from "@/components/DangerMeter";
 import { Tag, useDoctorInfo, useOptionLabel, useSlotLabel, type DoctorEntry } from "@/components/profile-cards";
 import { EventCard, useAllEvents, useHome } from "@/components/events";
@@ -19,7 +19,7 @@ import { tx } from "@/components/org";
 import { useDemo } from "@/lib/demo-store";
 import { useI18n, useL, useNum, useTx } from "@/lib/i18n";
 import { accountAnswers, accountPhoto, socialOrgAnswers, type Contact } from "@/lib/account-setup";
-import { PEOPLE, canViewProfile, findPerson, searchPeople, seesHealth, type Person, type ProfileKind } from "@/lib/people";
+import { canViewProfile, findPerson, seesHealth, type Person, type ProfileKind } from "@/lib/people";
 import { EVENT_ORGS, listEvents } from "@/lib/events";
 import { evaluateMeter } from "@/lib/meter";
 import { localAir } from "@/lib/localAir";
@@ -93,9 +93,19 @@ function ProfileHero({ kind, photo, name, verified, verifiedLabel, line, sub, hi
   );
 }
 
-function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
+/** With `back`, goes back to wherever the person came from (search, an event, a hotspot), else to `href` */
+function BackLink({ href, back, children }: { href: string; back?: boolean; children: React.ReactNode }) {
+  const router = useRouter();
+  const cls = "inline-flex items-center gap-1.5 self-start text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
+  if (back) {
+    return (
+      <button type="button" onClick={() => (window.history.length > 1 ? router.back() : router.push(href))} className={cls}>
+        <ArrowLeft className="size-4" /> {children}
+      </button>
+    );
+  }
   return (
-    <Link href={href} className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+    <Link href={href} className={cls}>
       <ArrowLeft className="size-4" /> {children}
     </Link>
   );
@@ -201,7 +211,7 @@ function PersonBody({ person, base, self }: { person: Person; base: string; self
         kind="user"
         photo={p.photo}
         name={p.name}
-        line={placeLabel(p.area, lang)}
+        line={[p.username && "@" + p.username, placeLabel(p.area, lang)].filter(Boolean).join(" · ")}
         highlights={[
           { value: num(p.points), label: l("Green points", "গ্রিন পয়েন্ট") },
           { value: num(p.reports), label: l("Reports filed", "রিপোর্ট করেছেন") },
@@ -253,7 +263,7 @@ export function PersonProfile({ id, base }: { id: string; base: string }) {
   const person = findPerson(id);
   return (
     <div className="flex flex-col gap-5">
-      <BackLink href={`${base}/people`}>{l("People", "মানুষজন")}</BackLink>
+      <BackLink href={base} back>{l("Back", "ফিরে যান")}</BackLink>
       {!person ? (
         <Panel className="text-sm text-muted-foreground">{l("We couldn't find this person.", "এই ব্যক্তিকে পাওয়া যায়নি।")}</Panel>
       ) : canViewProfile(state.session?.role, "user") ? (
@@ -268,73 +278,16 @@ export function PersonProfile({ id, base }: { id: string; base: string }) {
 /** "See how others see you": the signed-in general user's own public profile */
 export function SelfProfile() {
   const l = useL();
-  const { state } = useDemo();
-  const name = state.session?.name ?? state.profile.name;
-  const person: Person = findPerson("nadia")?.name === name
-    ? findPerson("nadia")!
-    : { id: "me", name, area: state.health.homeArea ?? state.profile.area, joined: "2026-12-03", points: 0, reports: state.myReports.length };
+  const person = useSelfPerson();
   return (
     <div className="flex flex-col gap-5">
       <BackLink href="/dashboard/profile">{l("Profile", "প্রোফাইল")}</BackLink>
       <PageHeader
         title={l("How others see you", "অন্যরা আপনাকে যেভাবে দেখেন")}
-        subtitle={l("Doctors and organizations see this page. Only your own doctor also sees your health.", "ডাক্তার ও সংস্থাগুলো এই পাতাটি দেখেন। শুধু আপনার নিজের ডাক্তার আপনার স্বাস্থ্যের তথ্যও দেখেন।")}
+        subtitle={l("People, doctors and organizations on AirSense see this page. Only your own doctor also sees your health.", "এয়ারসেন্সের মানুষজন, ডাক্তার ও সংস্থাগুলো এই পাতাটি দেখেন। শুধু আপনার নিজের ডাক্তার আপনার স্বাস্থ্যের তথ্যও দেখেন।")}
       />
       <PersonBody person={person} base="/dashboard" self />
     </div>
-  );
-}
-
-/** People: doctors and organizations search general users by name or area */
-export function PeopleSearch({ base }: { base: string }) {
-  const l = useL();
-  const num = useNum();
-  const { lang } = useI18n();
-  const { state } = useDemo();
-  const [query, setQuery] = useState("");
-  const doctor = state.session?.role === "doctor";
-  const found = searchPeople(query, PEOPLE.filter((p) => !state.admin.deleted.includes(p.id)));
-  const mine = found.filter((p) => seesHealth(state.session, p));
-  const others = found.filter((p) => !mine.includes(p));
-  const list = (items: Person[]) => (
-    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {items.map((p) => (
-        <li key={p.id} className="rounded-[1.25rem] bg-card p-2 shadow-card transition-shadow hover:shadow-card-hover">
-          <PersonChip person={p} base={base} sub={`${placeName(p.area, lang)} · ${l(`${p.points} points`, `${num(p.points)} পয়েন্ট`)}`} />
-        </li>
-      ))}
-    </ul>
-  );
-  return (
-    <>
-      <PageHeader
-        title={l("People", "মানুষজন")}
-        subtitle={doctor ? l("Your patients and other people on AirSense.", "আপনার রোগী আর এয়ারসেন্সের অন্য মানুষজন।") : l("People on AirSense near your work.", "আপনার কাজের এলাকার এয়ারসেন্স ব্যবহারকারী।")}
-      />
-      <label className="relative mb-6 block max-w-md">
-        <span className="sr-only">{l("Search by name or area", "নাম বা এলাকা দিয়ে খুঁজুন")}</span>
-        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={l("Search by name or area", "নাম বা এলাকা দিয়ে খুঁজুন")}
-          className="h-12 w-full rounded-full bg-card pr-4 pl-11 text-sm shadow-card outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-foreground"
-        />
-      </label>
-      {found.length === 0 && <Panel className="text-sm text-muted-foreground">{l("No one matches that name or area.", "এই নাম বা এলাকায় কাউকে পাওয়া যায়নি।")}</Panel>}
-      {mine.length > 0 && (
-        <section className="mb-8">
-          <h2 className="mb-3 text-sm font-semibold">{l("Your patients", "আপনার রোগী")}</h2>
-          {list(mine)}
-        </section>
-      )}
-      {others.length > 0 && (
-        <section>
-          {mine.length > 0 && <h2 className="mb-3 text-sm font-semibold">{l("Everyone else", "অন্যরা")}</h2>}
-          {list(others)}
-        </section>
-      )}
-    </>
   );
 }
 
@@ -360,7 +313,7 @@ export function DoctorProfile({ id }: { id: string }) {
         name={doctor.name}
         verified={info.verified}
         verifiedLabel={l("BMDC verified", "বিএমডিসি যাচাই করা")}
-        line={info.specialty}
+        line={[doctor.username && "@" + doctor.username, info.specialty].filter(Boolean).join(" · ")}
         sub={info.qualifications}
         highlights={[
           { value: info.years !== undefined ? num(info.years) : "–", label: l("Years practising", "বছরের অভিজ্ঞতা") },
@@ -441,7 +394,7 @@ export function OrgProfile({ id, base }: { id: string; base: string }) {
         name={tx(l, org)}
         verified={org.verified}
         verifiedLabel={l("Verified organization", "যাচাই করা সংস্থা")}
-        line={kind}
+        line={"@" + org.username + " · " + kind}
         sub={areas.length ? areas.join(", ") : undefined}
         highlights={[
           { value: num(upcoming.length), label: l("Upcoming events", "আসন্ন ইভেন্ট") },

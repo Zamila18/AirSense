@@ -78,6 +78,7 @@
   },
   "orgs": {
     "o-waste": {
+      "username": "dhakacitywaste",
       "en": "Dhaka City Waste Team",
       "bn": "ঢাকা সিটি বর্জ্য দল",
       "kind": {
@@ -94,6 +95,7 @@
       }
     },
     "o-green": {
+      "username": "greendhaka",
       "en": "Green Dhaka Volunteers",
       "bn": "গ্রিন ঢাকা স্বেচ্ছাসেবক",
       "kind": {

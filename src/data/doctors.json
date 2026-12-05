@@ -3,6 +3,7 @@
   "doctors": [
     {
       "id": "farhana",
+      "username": "dr.farhana",
       "name": "Dr. Farhana Islam",
       "fictional": true,
       "specialty": "Pulmonologist",
@@ -16,6 +17,7 @@
     },
     {
       "id": "tanvir",
+      "username": "dr.tanvir",
       "name": "Dr. Tanvir Ahmed",
       "fictional": true,
       "specialty": "Child lung specialist",
@@ -29,6 +31,7 @@
     },
     {
       "id": "nusrat",
+      "username": "dr.nusrat",
       "name": "Dr. Nusrat Jahan",
       "fictional": true,
       "specialty": "General physician",

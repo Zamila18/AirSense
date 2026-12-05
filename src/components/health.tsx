@@ -27,9 +27,9 @@ import { placeByName, placeLabel } from "@/lib/locations";
 import { profileCompletion } from "@/lib/profileCompletion";
 import { healthStatus, pefPercent, type HealthStatusId } from "@/lib/healthStatus";
 import type { MeterResult } from "@/lib/meter";
-import type { SuggestionAction, SuggestionResult } from "@/lib/suggestions";
+import type { Suggestion, SuggestionAction, SuggestionResult } from "@/lib/suggestions";
 import { LEVELS, SCORE_BANDS, type ActivityId, type ProtectionId } from "@/lib/risk";
-import { AQI_BN, AQI_SHORT, LEVEL_BN, LEVEL_STYLE, aqiCategory, aqiHex } from "@/lib/levels";
+import { AQI_BN, AQI_SHORT, LEVEL_BN, LEVEL_STYLE, aqiCategory, aqiHex, levelTint } from "@/lib/levels";
 import rules from "@/data/risk-rules.json";
 import misc from "@/data/misc.json";
 import planToday from "@/data/plan-today.json";
@@ -258,8 +258,8 @@ export function StatusPill({ status }: { status: HealthStatusId }) {
   );
 }
 
-/** Shown instead of the meter and the suggestions after a danger sign in today's check-in. */
-function UrgentCard({ className }: { className?: string }) {
+/** Shown instead of the meter, the suggestions and the route planner after a danger sign in today's check-in. */
+export function UrgentCard({ className }: { className?: string }) {
   const { t } = useI18n();
   const M = t.health.home;
   return (
@@ -284,9 +284,6 @@ export interface MeterControls {
 }
 
 type LevelId = MeterResult["level"]["id"];
-
-/** A level's colour as a soft tint on white, for the best-time strip (DESIGN.md #30). Text on it stays black. */
-const tint = (id: LevelId) => `color-mix(in oklab, ${LEVEL_STYLE[id].hex} 24%, white)`;
 
 // ---------- "Today first" Home (owner, 4 Dec 2026: DESIGN.md #29) ----------
 
@@ -570,7 +567,7 @@ export function BestTimeStrip({ parts, window, className }: { parts: DayPart[]; 
               className="group flex min-w-0 flex-col items-stretch gap-1.5 rounded-2xl text-left outline-none"
             >
               <span
-                style={{ background: tint(p.level) }}
+                style={{ background: levelTint(p.level) }}
                 className={cn(
                   "relative grid h-16 place-items-center rounded-xl px-1 text-center text-[11px] leading-tight font-semibold text-foreground transition-all sm:h-20 sm:text-sm",
                   isBest && "ring-2 ring-foreground",
@@ -597,7 +594,12 @@ export function BestTimeStrip({ parts, window, className }: { parts: DayPart[]; 
   );
 }
 
-const ACTION_HREF: Record<SuggestionAction, string> = { checkIn: "#check-in", planRoute: "/dashboard/map", bookTeleconsult: "/dashboard/doctors" };
+const ACTION_HREF: Record<SuggestionAction, string> = { checkIn: "#check-in", planRoute: "/dashboard/route", bookTeleconsult: "/dashboard/doctors" };
+/** "Plan a route" about a saved area opens the planner with it: from home, or to work or study */
+function actionHref(s: Suggestion, home: string | null): string {
+  if (s.action !== "planRoute" || !s.area) return ACTION_HREF[s.action!];
+  return `${ACTION_HREF.planRoute}?${s.area === home ? "from" : "to"}=${encodeURIComponent(s.area)}`;
+}
 
 /** "Do today": the first three of today's suggestions from the health-by-AQI matrix, each with its source, and "See all". */
 export function DoTodayCard({ suggestions, level, className }: { suggestions: SuggestionResult; level: LevelId; className?: string }) {
@@ -605,6 +607,7 @@ export function DoTodayCard({ suggestions, level, className }: { suggestions: Su
   const n = useNum();
   const tx = useTx();
   const fill = useFill();
+  const { state } = useDemo();
   const [all, setAll] = useState(false);
   if (suggestions.urgent) return null;
   const S = t.health.home;
@@ -620,7 +623,7 @@ export function DoTodayCard({ suggestions, level, className }: { suggestions: Su
           <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background tabular-nums">{n(i + 1)}</span>
           <span className="min-w-0 flex-1 text-[15px] leading-snug">{s.text[lang]}</span>
           {s.action && (
-            <Link href={ACTION_HREF[s.action]} className={cn(btnClass("outline", "sm"), "h-8 shrink-0 px-3 text-xs")}>
+            <Link href={actionHref(s, state.health.homeArea)} className={cn(btnClass("outline", "sm"), "h-8 shrink-0 px-3 text-xs")}>
               {(S.actions as Record<string, string>)[s.action]} <ArrowRight />
             </Link>
           )}
@@ -662,7 +665,15 @@ export function DoTodayCard({ suggestions, level, className }: { suggestions: Su
 }
 
 /** "Your plan today": the day ring and the next task, then three numbers: today's tasks done, green points and reliever days in the last 7. */
-export function PlanTodayCard({ day, total, relieverDays, points, className }: { day: number; total: number; relieverDays: number; points: number; className?: string }) {
+export function PlanTodayCard({ day, total, relieverDays, points, trip, className }: {
+  day: number;
+  total: number;
+  relieverDays: number;
+  points: number;
+  /** The trip saved on the route planner, in one line */
+  trip?: { text: string; href: string };
+  className?: string;
+}) {
   const { t } = useI18n();
   const n = useNum();
   const tx = useTx();
@@ -693,6 +704,12 @@ export function PlanTodayCard({ day, total, relieverDays, points, className }: {
               P.allDone
             )}
           </p>
+          {trip && (
+            <p className="mt-1.5 text-sm">
+              <span className="text-muted-foreground">{P.trip}</span>{" "}
+              <Link href={trip.href} className="font-medium hover:text-primary">{trip.text}</Link>
+            </p>
+          )}
         </div>
       </div>
       {/* One slim row of three numbers on the white card (owner, 5 Dec 2026: the grey tiles were "fat" and hard to read) */}

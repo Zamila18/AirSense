@@ -39,6 +39,8 @@ function Row({ icon: Icon, children }: { icon: React.ComponentType<{ className?:
 export interface DoctorEntry {
   id: string;
   name: string;
+  /** @username, picked at sign-up */
+  username?: string;
   specialty: string;
   qualifications?: string;
   experience?: number;

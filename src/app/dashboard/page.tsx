@@ -16,6 +16,9 @@ import { adviseToday } from "@/lib/suggestions";
 import type { ActivityId, ProtectionId } from "@/lib/risk";
 import { pointsTotal } from "@/lib/plan";
 import { localAir } from "@/lib/localAir";
+import { hourLabel } from "@/lib/bn";
+import { placeName } from "@/lib/locations";
+import { pointName } from "@/lib/routes";
 import aqiData from "@/data/aqi.json";
 import daily from "@/data/daily.json";
 import forecast from "@/data/forecast.json";
@@ -48,6 +51,17 @@ export default function UserDashboardPage() {
   }));
   const firstName = state.session?.name.split(" ")[0] ?? "";
   const relieverDays = daily.days.filter((d) => d.day <= TODAY).slice(-7).filter((d) => d.reliever).length;
+  // The trip saved on the route planner, in one line (owner, 5 Dec 2026); hidden while urgent
+  const saved = state.plannedTrip;
+  const trip = saved && !meter.urgent
+    ? {
+        text: l(
+          `${pointName(saved.to, "en")} at ${hourLabel(saved.hour, "en")}${saved.via.length ? ` via ${placeName(saved.via[0], "en")}` : ""}`,
+          `${hourLabel(saved.hour, "bn")}য় ${saved.via.length ? `${placeName(saved.via[0], "bn")} হয়ে ` : ""}${pointName(saved.to, "bn")}`,
+        ),
+        href: `/dashboard/route?from=${encodeURIComponent(saved.from)}&to=${encodeURIComponent(saved.to)}&mode=${saved.mode}`,
+      }
+    : undefined;
 
   return (
     <>
@@ -77,7 +91,7 @@ export default function UserDashboardPage() {
           </StaggerItem>
         )}
         <StaggerItem className={suggestions.urgent ? "col-span-full" : "lg:col-span-5"}>
-          <PlanTodayCard day={TODAY} total={PLAN_DAYS} relieverDays={relieverDays} points={pointsTotal()} className="h-full" />
+          <PlanTodayCard day={TODAY} total={PLAN_DAYS} relieverDays={relieverDays} points={pointsTotal()} trip={trip} className="h-full" />
         </StaggerItem>
 
         <StaggerItem className="col-span-full">

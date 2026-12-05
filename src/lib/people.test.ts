@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { PEOPLE, canViewProfile, findPerson, pickPeople, searchPeople, seesHealth } from "@/lib/people";
+import { PEOPLE, canViewProfile, findPerson, hotspotReporters, pickPeople, searchPeople, seesHealth } from "@/lib/people";
 import data from "@/data/people.json";
 
 describe("who can open whose profile", () => {
-  it("lets general users and parents see doctors and organizations, not each other", () => {
+  it("lets general users and parents see each other, doctors and organizations", () => {
     for (const viewer of ["user", "parent"] as const) {
+      expect(canViewProfile(viewer, "user")).toBe(true);
       expect(canViewProfile(viewer, "doctor")).toBe(true);
       expect(canViewProfile(viewer, "org")).toBe(true);
-      expect(canViewProfile(viewer, "user")).toBe(false);
     }
   });
 
@@ -33,6 +33,7 @@ describe("health on a profile", () => {
     expect(seesHealth({ role: "doctor", name: "Dr. Farhana Islam" }, nadia)).toBe(true);
     expect(seesHealth({ role: "doctor", name: "Dr. Tanvir Ahmed" }, nadia)).toBe(false);
     expect(seesHealth({ role: "org", name: "Dhaka City Waste Team" }, nadia)).toBe(false);
+    expect(seesHealth({ role: "user", name: "Sumaiya Akter" }, nadia)).toBe(false);
     expect(seesHealth({ role: "doctor", name: "Dr. Farhana Islam" }, findPerson("sumaiya")!)).toBe(false);
   });
 
@@ -43,9 +44,11 @@ describe("health on a profile", () => {
 });
 
 describe("finding people", () => {
-  it("searches by name or area, ignoring case", () => {
+  it("searches by name, @username or area, ignoring case", () => {
     expect(searchPeople("mohammadpur").map((p) => p.id)).toEqual(["nadia", "shirin"]);
     expect(searchPeople("KAMAL").map((p) => p.id)).toEqual(["kamal"]);
+    expect(searchPeople("@sabbir.dev").map((p) => p.id)).toEqual(["sabbir"]);
+    expect(searchPeople("runs").map((p) => p.id)).toEqual(["farzana"]);
     expect(searchPeople("  ")).toHaveLength(PEOPLE.length);
   });
 
@@ -54,5 +57,15 @@ describe("finding people", () => {
     expect(pickPeople("ev1", 6)).toEqual(a);
     expect(new Set(a.map((p) => p.id)).size).toBe(6);
     expect(pickPeople("h1", 50)).toHaveLength(PEOPLE.length);
+  });
+
+  it("names the same hotspot reporters on the map and the organization's board", () => {
+    const board = hotspotReporters("h1", 14);
+    const map = hotspotReporters("h1", 14, false, 3);
+    expect(map.shown).toEqual(board.shown.slice(0, 3));
+    expect(board.shown.length + board.more).toBe(14);
+    expect(map.shown.length + map.more).toBe(14);
+    expect(hotspotReporters("h4", 3, true).shown[0].id).toBe("nadia");
+    expect(hotspotReporters("h5", 2).shown).toHaveLength(2);
   });
 });

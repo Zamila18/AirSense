@@ -17,7 +17,7 @@ export default function AdminUsersPage() {
   const [confirm, setConfirm] = useState<string | null>(null);
 
   const accounts = allAccounts(state).filter(
-    (a) => (filter === "all" || a.role === filter) && `${a.name} ${a.contact} ${a.detail}`.toLowerCase().includes(query.toLowerCase()),
+    (a) => (filter === "all" || a.role === filter) && `${a.name} @${a.username ?? ""} ${a.contact} ${a.detail}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
   const toggleSuspend = (id: string) =>
@@ -77,7 +77,7 @@ export default function AdminUsersPage() {
                       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary font-semibold text-primary">{a.name[0]}</span>
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{a.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{a.contact}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{a.username ? "@" + a.username + " · " : ""}{a.contact}</span>
                       </span>
                     </span>
                     <span className="hidden md:block"><Pill tone="primary">{ROLE_LABEL[a.role]}</Pill></span>

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Layers as LayersIcon, Radio, Megaphone, Flame } from "lucide-react";
-import { Card, PageHeader } from "@/components/kit";
+import { Layers as LayersIcon, Radio, Megaphone, Flame, Route } from "lucide-react";
+import { BtnLink, Card, PageHeader } from "@/components/kit";
+import { useDemo } from "@/lib/demo-store";
 import type { Layers } from "@/components/MapView";
 import { LEVEL_STYLE } from "@/lib/levels";
 import { LEVELS } from "@/lib/risk";
@@ -20,10 +21,15 @@ const AQI_BANDS = ["0–50", "51–100", "101–150", "151–200", "201–300", 
 export default function MapPage() {
   const [layers, setLayers] = useState<Layers>({ stations: true, reports: true, hotspots: true });
   const toggle = (k: keyof Layers) => setLayers((l) => ({ ...l, [k]: !l[k] }));
+  // The route planner is a patient page (owner's spec, 5 Dec 2026); organizations see the map only
+  const { state } = useDemo();
+  const patient = state.session?.role === "user";
 
   return (
     <>
-      <PageHeader title="Map" subtitle="Air quality across Bangladesh, with reports and hotspots near you." />
+      <PageHeader title="Map" subtitle="Air quality across Bangladesh, with reports and hotspots near you.">
+        {patient && <BtnLink href="/dashboard/route" variant="secondary"><Route /> Plan a route</BtnLink>}
+      </PageHeader>
       <Card className="p-2 sm:p-2.5">
         <div className="relative isolate h-[68dvh] min-h-112 overflow-hidden rounded-[1.1rem]">
           <div className="absolute inset-0 z-0">

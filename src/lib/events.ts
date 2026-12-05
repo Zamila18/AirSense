@@ -60,7 +60,7 @@ export const EVENT_TYPES = data.types as Record<EventType, Localized>;
 export const EVENT_WHY = Object.fromEntries(Object.entries(data.types).map(([k, v]) => [k, v.why])) as Record<EventType, Localized>;
 export const SAFETY_TIPS = data.safetyTips as Localized[];
 export const AREA_POS = data.areas as unknown as Record<string, [number, number]>;
-export const EVENT_ORGS = data.orgs as Record<string, Localized & { kind: Localized; verified: boolean; contact: string; pastEvents: number; helpers: number; about: Localized }>;
+export const EVENT_ORGS = data.orgs as Record<string, Localized & { username: string; kind: Localized; verified: boolean; contact: string; pastEvents: number; helpers: number; about: Localized }>;
 export const DEMO_NOW = config.demoNow;
 
 /** Worked out from the clock, not managed: before the start Upcoming, during Happening now, after hidden. */

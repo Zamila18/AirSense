@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Home, Activity, NotebookPen, Map, CloudSun, Megaphone, Stethoscope, User, Users, FilePlus2, Flame, LayoutDashboard,
-  ShieldCheck, FileCog, Menu, X, LogOut, Siren, LogIn, Globe, Search, CalendarHeart, CalendarClock, HeartPulse, MapPinned, CalendarPlus, CircleUserRound, Contact,
+  ShieldCheck, FileCog, Menu, X, LogOut, Siren, LogIn, Globe, Search, CalendarHeart, CalendarClock, HeartPulse, MapPinned, CalendarPlus, CircleUserRound,
 } from "lucide-react";
 import { ToastProvider } from "@/components/dash";
 import { HeroPanel } from "@/components/site";
@@ -18,6 +18,7 @@ import { Onboarding } from "@/components/Onboarding";
 import { ProfileAvatar } from "@/components/health";
 import { AccountAvatar, AccountSetup } from "@/components/account-setup";
 import { Avatar } from "@/components/avatar";
+import { TopSearch } from "@/components/top-search";
 import { accountAnswers, accountPhoto, isSetupRole } from "@/lib/account-setup";
 import { useI18n, useL } from "@/lib/i18n";
 import { useDemo, withDemoPatient, ROLE_HOME, DEMO_NAMES, type Role } from "@/lib/demo-store";
@@ -49,20 +50,17 @@ const NAV: Record<Role, Item[]> = {
     { key: "groupPeople", href: "/institution/group", icon: Users },
     { key: "healthCare", href: "/institution/health", icon: HeartPulse },
     { key: "myDay", href: "/institution/me", icon: User },
-    { key: "people", href: "/institution/people", icon: Contact },
     { key: "profile", href: "/institution/profile", icon: CircleUserRound },
   ],
   doctor: [
     { key: "patients", href: "/doctor", icon: Users, exact: true },
     { key: "startPlan", href: "/doctor/new", icon: FilePlus2 },
-    { key: "people", href: "/doctor/people", icon: Contact },
     { key: "profile", href: "/doctor/profile", icon: CircleUserRound },
   ],
   org: [
     { key: "hotspots", href: "/org", icon: Flame, exact: true },
     { key: "areas", href: "/org/areas", icon: MapPinned },
     { key: "orgEvents", href: "/org/events", icon: CalendarPlus },
-    { key: "people", href: "/org/people", icon: Contact },
     { key: "map", href: "/org/map", icon: Map },
     { key: "profile", href: "/org/profile", icon: CircleUserRound },
   ],
@@ -122,6 +120,7 @@ export function DashboardShell({ role, children }: { role: Role; children: React
   const l = useL();
   const { state, loaded, update } = useDemo();
   const [drawer, setDrawer] = useState(false);
+  const [searching, setSearching] = useState(false);
 
   if (!loaded) return <div className="min-h-dvh bg-background" />;
   if (state.session?.role !== role) return <DemoGate role={role} />;
@@ -214,8 +213,9 @@ export function DashboardShell({ role, children }: { role: Role; children: React
               <button type="button" onClick={() => setDrawer(true)} className="frost-panel grid size-10 place-items-center rounded-full lg:hidden" aria-label="Open menu"><Menu className="size-4" /></button>
               <span className="lg:hidden"><Logo href={ROLE_HOME[role]} /></span>
             </div>
-            <PageSearch items={NAV[role].map((i) => ({ href: i.href, label: t.dash[i.key], icon: i.icon }))} />
+            <TopSearch items={NAV[role].map((i) => ({ href: i.href, label: t.dash[i.key], icon: i.icon }))} mobileOpen={searching} onMobileClose={() => setSearching(false)} />
             <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setSearching(true)} className="frost-panel grid size-10 place-items-center rounded-full md:hidden" aria-label={l("Search pages and people", "পাতা বা মানুষ খুঁজুন")}><Search className="size-4" /></button>
               {role === "user" && (
                 <Link href="/dashboard/emergency" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-red-600 px-3.5 text-sm font-medium text-white shadow-[0_6px_16px_-6px_rgb(220_38_38/0.7)] hover:bg-red-700">
                   <Siren className="size-4" /> <span className="hidden sm:inline">Urgent help</span>
@@ -251,56 +251,6 @@ export function DashboardShell({ role, children }: { role: Role; children: React
       {(role === "doctor" || role === "institution" || role === "org") && <AccountSetup />}
     </div>
     </ToastProvider>
-  );
-}
-
-/** Jump to any page in this dashboard by typing its name (front-end only). */
-function PageSearch({ items }: { items: { href: string; label: string; icon: React.ComponentType<{ className?: string }> }[] }) {
-  const router = useRouter();
-  const [q, setQ] = useState("");
-  const [open, setOpen] = useState(false);
-  const matches = items.filter((i) => i.label.toLowerCase().includes(q.trim().toLowerCase()));
-  const go = (href: string) => {
-    setQ("");
-    setOpen(false);
-    router.push(href);
-  };
-  return (
-    <div className="relative hidden w-full max-w-sm md:block">
-      <div className="frost-panel flex h-11 items-center gap-2.5 rounded-full pr-1.5 pl-1.5 focus-within:ring-2 focus-within:ring-ring/30">
-        <span className="grid size-8 place-items-center rounded-full bg-ink text-ink-foreground"><Search className="size-4" /></span>
-        <input
-          value={q}
-          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 120)}
-          onKeyDown={(e) => { if (e.key === "Enter" && matches[0]) go(matches[0].href); if (e.key === "Escape") setOpen(false); }}
-          placeholder="Search pages…"
-          aria-label="Search dashboard pages"
-          className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-        />
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.ul
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.16 }}
-            className="frost-panel absolute inset-x-0 top-13 z-10 flex flex-col gap-0.5 rounded-2xl p-1.5"
-          >
-            {matches.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">No page matches</li>}
-            {matches.map(({ href, label, icon: Icon }) => (
-              <li key={href}>
-                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => go(href)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-muted">
-                  <Icon className="size-4 text-muted-foreground" /> {label}
-                </button>
-              </li>
-            ))}
-          </motion.ul>
-        )}
-      </AnimatePresence>
-    </div>
   );
 }
 

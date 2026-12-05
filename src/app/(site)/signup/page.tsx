@@ -9,17 +9,25 @@ import { Field, inputClass, Btn } from "@/components/kit";
 import { AuthFrame, ROLE_OPTIONS, RoleSubChoice, parseRole, tabOf, type PublicRole } from "@/components/auth";
 import { useDemo, ROLE_HOME, ROLE_LABEL, newPatient } from "@/lib/demo-store";
 import { accountKey, isSetupRole } from "@/lib/account-setup";
+import { normalizeUsername, suggestUsername, usernameProblem } from "@/lib/username";
+import { cn } from "@/lib/utils";
 
 function SignupForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const { update } = useDemo();
+  const { state, update } = useDemo();
   const initial = params.get("as");
   const [role, setRole] = useState<PublicRole | null>(initial ? parseRole(initial) : null);
 
   // Shared
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
+  // Every account picks a username; people find each other by it (owner, 5 Dec 2026)
+  const [username, setUsername] = useState("");
+  const [checkName, setCheckName] = useState(false);
+  const problem = usernameProblem(username, state.signups.flatMap((a) => (a.username ? [a.username] : [])));
+  // Said as soon as there is enough to judge, or when they leave the field or press Create
+  const showProblem = !!problem && (checkName || username.length >= 3);
   // Doctor
   const [bmdc, setBmdc] = useState("");
 
@@ -29,6 +37,11 @@ function SignupForm() {
   // organization's profile questions (data/account-setup.json). The forms ask for the account only.
   const submit = () => {
     if (!role) return;
+    if (problem) {
+      setCheckName(true);
+      return;
+    }
+    const handle = normalizeUsername(username);
     const id = `new-${Date.now()}`;
     const detail =
       role === "user"
@@ -42,8 +55,8 @@ function SignupForm() {
       ...s,
       // An organization account belongs to one organization. Until the setup popup asks its type, a
       // school or employer opens the school's sample data, and a social-service organization the city team's.
-      session: { role, name, org: role === "institution" ? "gv" : role === "org" ? "o-waste" : undefined },
-      signups: [{ id, role, name, contact, detail, joined: "Today" }, ...s.signups],
+      session: { role, name, username: handle, org: role === "institution" ? "gv" : role === "org" ? "o-waste" : undefined },
+      signups: [{ id, role, name, username: handle, contact, detail, joined: "Today" }, ...s.signups],
       ...(role === "user" ? newPatient(name, id) : {}),
       ...(isSetupRole(role) ? { setup: { role, at: "intro" as const }, accountProfiles: { ...s.accountProfiles, [accountKey(role, name)]: {} } } : {}),
     }));
@@ -100,6 +113,30 @@ function SignupForm() {
               )}
             </>
           )}
+
+          <Field label="Username">
+            <span className="relative block">
+              <span aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-muted-foreground">@</span>
+              <input
+                required
+                className={cn(inputClass, "pl-8", showProblem && "border-red-600 focus:border-red-600")}
+                value={username}
+                onChange={(e) => setUsername(e.target.value.replace(/\s+/g, "").replace(/^@+/, "").toLowerCase())}
+                onBlur={() => setCheckName(username !== "")}
+                placeholder={suggestUsername(name) || (isOrg ? "greendhaka" : "nadia.rahman")}
+                autoCapitalize="none"
+                autoComplete="username"
+                spellCheck={false}
+                maxLength={20}
+                aria-invalid={showProblem}
+              />
+            </span>
+            {showProblem && (
+              <span role="alert" className="text-xs text-red-600">
+                {problem === "taken" ? `@${normalizeUsername(username)} is taken. Try another.` : "Use 3 to 20 letters, numbers, dots or underscores, starting with a letter."}
+              </span>
+            )}
+          </Field>
 
           {role === "doctor" && (
             <Field label="BMDC registration number"><input required className={inputClass} value={bmdc} onChange={(e) => setBmdc(e.target.value)} placeholder="A-12345" /></Field>

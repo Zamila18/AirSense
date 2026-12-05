@@ -1,19 +1,19 @@
 {
   "_note": "Sample accounts for the admin portal. All fictional. No passwords exist anywhere in this mockup.",
   "accounts": [
-    { "id": "u-nadia", "role": "user", "name": "Nadia Rahman", "contact": "nadia@example.com", "detail": "Mohammadpur · Asthma · 30-day plan", "joined": "2 Nov 2026" },
-    { "id": "u-rafiq", "role": "user", "name": "Rafiq Hossain", "contact": "rafiq@example.com", "detail": "Farmgate · No diagnosis · 30-day plan", "joined": "2 Nov 2026" },
-    { "id": "u-sumaiya", "role": "user", "name": "Sumaiya Akter", "contact": "sumaiya@example.com", "detail": "Mirpur · Allergies", "joined": "18 Nov 2026" },
-    { "id": "u-tahmid", "role": "user", "name": "Tahmid Hasan", "contact": "tahmid@example.com", "detail": "Uttara · No health profile", "joined": "27 Nov 2026" },
-    { "id": "u-rokeya", "role": "user", "name": "Rokeya Begum", "contact": "rokeya@example.com", "detail": "Motijheel · COPD", "joined": "1 Dec 2026" },
-    { "id": "d-farhana", "role": "doctor", "name": "Dr. Farhana Islam", "contact": "farhana@example.com", "detail": "Pulmonologist · BMDC A-10001", "joined": "20 Oct 2026" },
-    { "id": "d-tanvir", "role": "doctor", "name": "Dr. Tanvir Ahmed", "contact": "tanvir@example.com", "detail": "Child lung specialist · BMDC A-10002", "joined": "22 Oct 2026" },
-    { "id": "d-nusrat", "role": "doctor", "name": "Dr. Nusrat Jahan", "contact": "nusrat@example.com", "detail": "General physician · BMDC A-10003", "joined": "25 Oct 2026" },
-    { "id": "d-sabbir", "role": "doctor", "name": "Dr. Sabbir Rahman", "contact": "sabbir@example.com", "detail": "Pulmonologist · BMDC A-10004", "joined": "29 Nov 2026" },
-    { "id": "d-maliha", "role": "doctor", "name": "Dr. Maliha Chowdhury", "contact": "maliha@example.com", "detail": "Allergy specialist · BMDC A-10005", "joined": "2 Dec 2026" },
-    { "id": "o-waste", "role": "org", "name": "Dhaka City Waste Team", "contact": "waste-team@example.org", "detail": "City corporation · Mohammadpur, Farmgate", "joined": "15 Oct 2026" },
-    { "id": "o-green", "role": "org", "name": "Green Dhaka Volunteers", "contact": "hello@example.org", "detail": "NGO · Mirpur, Uttara", "joined": "5 Nov 2026" },
-    { "id": "o-clean", "role": "org", "name": "CleanAir Partners", "contact": "ops@example.org", "detail": "Clean-up partner · Motijheel, Gulshan", "joined": "12 Nov 2026" }
+    { "id": "u-nadia", "username": "nadia.rahman", "role": "user", "name": "Nadia Rahman", "contact": "nadia@example.com", "detail": "Mohammadpur · Asthma · 30-day plan", "joined": "2 Nov 2026" },
+    { "id": "u-rafiq", "username": "rafiq.hossain", "role": "user", "name": "Rafiq Hossain", "contact": "rafiq@example.com", "detail": "Farmgate · No diagnosis · 30-day plan", "joined": "2 Nov 2026" },
+    { "id": "u-sumaiya", "username": "sumaiya.akter", "role": "user", "name": "Sumaiya Akter", "contact": "sumaiya@example.com", "detail": "Mirpur · Allergies", "joined": "18 Nov 2026" },
+    { "id": "u-tahmid", "username": "tahmid.hasan", "role": "user", "name": "Tahmid Hasan", "contact": "tahmid@example.com", "detail": "Uttara · No health profile", "joined": "27 Nov 2026" },
+    { "id": "u-rokeya", "username": "rokeya.begum", "role": "user", "name": "Rokeya Begum", "contact": "rokeya@example.com", "detail": "Motijheel · COPD", "joined": "1 Dec 2026" },
+    { "id": "d-farhana", "username": "dr.farhana", "role": "doctor", "name": "Dr. Farhana Islam", "contact": "farhana@example.com", "detail": "Pulmonologist · BMDC A-10001", "joined": "20 Oct 2026" },
+    { "id": "d-tanvir", "username": "dr.tanvir", "role": "doctor", "name": "Dr. Tanvir Ahmed", "contact": "tanvir@example.com", "detail": "Child lung specialist · BMDC A-10002", "joined": "22 Oct 2026" },
+    { "id": "d-nusrat", "username": "dr.nusrat", "role": "doctor", "name": "Dr. Nusrat Jahan", "contact": "nusrat@example.com", "detail": "General physician · BMDC A-10003", "joined": "25 Oct 2026" },
+    { "id": "d-sabbir", "username": "dr.sabbir", "role": "doctor", "name": "Dr. Sabbir Rahman", "contact": "sabbir@example.com", "detail": "Pulmonologist · BMDC A-10004", "joined": "29 Nov 2026" },
+    { "id": "d-maliha", "username": "dr.maliha", "role": "doctor", "name": "Dr. Maliha Chowdhury", "contact": "maliha@example.com", "detail": "Allergy specialist · BMDC A-10005", "joined": "2 Dec 2026" },
+    { "id": "o-waste", "username": "dhakacitywaste", "role": "org", "name": "Dhaka City Waste Team", "contact": "waste-team@example.org", "detail": "City corporation · Mohammadpur, Farmgate", "joined": "15 Oct 2026" },
+    { "id": "o-green", "username": "greendhaka", "role": "org", "name": "Green Dhaka Volunteers", "contact": "hello@example.org", "detail": "NGO · Mirpur, Uttara", "joined": "5 Nov 2026" },
+    { "id": "o-clean", "username": "cleanairpartners", "role": "org", "name": "CleanAir Partners", "contact": "ops@example.org", "detail": "Clean-up partner · Motijheel, Gulshan", "joined": "12 Nov 2026" }
   ],
   "verification": [
     { "id": "d-farhana", "status": "verified", "participating": true },

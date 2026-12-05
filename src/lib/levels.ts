@@ -15,6 +15,9 @@ export const LEVEL_STYLE: Record<LevelId, { bg: string; text: string; hex: strin
   emergency: { bg: "bg-level-emergency", text: "text-white", hex: "#84001f" },
 };
 
+/** A level's colour as a soft tint on white, for time strips (DESIGN.md #30). Text on it stays black. */
+export const levelTint = (id: LevelId) => `color-mix(in oklab, ${LEVEL_STYLE[id].hex} 24%, white)`;
+
 /** The six level colours as one left-to-right band, for scales and legends. */
 export const LEVEL_BAND = `linear-gradient(90deg, ${(["safe", "low", "moderate", "high", "severe", "emergency"] as LevelId[])
   .map((id, i) => `${LEVEL_STYLE[id].hex} ${((i / 5) * 100).toFixed(1)}%`)

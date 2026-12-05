@@ -8,6 +8,8 @@ import type { Decision } from "@/lib/activityDecision";
 import type { EventPost, OrgEvent } from "@/lib/events";
 import type { InstId } from "@/lib/institutions";
 import type { ShareLevel } from "@/lib/privacy";
+import type { ModeId } from "@/lib/routes";
+import type { LevelId } from "@/lib/risk";
 
 export type TaskEntry =
   | { status: "done" }
@@ -29,6 +31,18 @@ export interface Medicine {
   instructions: string;
 }
 
+export interface PlannedTrip {
+  /** Picker values: an area or a landmark's English name */
+  from: string;
+  to: string;
+  /** The areas in between */
+  via: string[];
+  mode: ModeId;
+  /** Leave hour, 0–23 */
+  hour: number;
+  level: LevelId;
+}
+
 export interface DemoState {
   /** Urgent guidance is active: tasks and points are paused. */
   emergency: boolean;
@@ -46,6 +60,8 @@ export interface DemoState {
   myReports: SubmittedReport[];
   resolvedHotspots: string[];
   startedPlan: { patient: string; goal: string } | null;
+  /** The trip saved on the route planner ("Start this route"), shown on Home's plan card. Area names in English. */
+  plannedTrip: PlannedTrip | null;
   profile: {
     name: string;
     area: string;
@@ -78,7 +94,7 @@ export interface DemoState {
    * Demo sign-in only. No password is checked or stored; this just records
    * which demo dashboard is open (CLAUDE.md 0.4: no auth logic in Round 1).
    */
-  session: { role: Role; name: string; /** School, employer or social-service accounts: the one organization the account belongs to */ org?: string } | null;
+  session: { role: Role; name: string; /** Picked at sign-up (sample accounts: data files, see lib/username.ts) */ username?: string; /** School, employer or social-service accounts: the one organization the account belongs to */ org?: string } | null;
   /** Institutions, parents and community events (owner, 4 Dec 2026). Front-end only. */
   community: Community;
   /** Demo sign-ups, listed in the admin portal (name, role and contact only). */
@@ -146,6 +162,7 @@ export interface DemoAccount {
   id: string;
   role: Exclude<Role, "admin">;
   name: string;
+  username?: string;
   contact: string;
   detail: string;
   joined: string;
@@ -163,6 +180,7 @@ export const INITIAL_STATE: DemoState = {
   myReports: [],
   resolvedHotspots: [],
   startedPlan: null,
+  plannedTrip: null,
   profile: {
     name: "Nadia Rahman",
     area: "Mohammadpur",

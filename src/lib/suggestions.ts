@@ -73,6 +73,8 @@ export interface Suggestion {
   source: { id: string; label: Localized };
   action?: SuggestionAction;
   n95: boolean;
+  /** The saved area an "avoid" line is about, so "Plan a route" can open with it */
+  area?: string;
 }
 
 /** A 12-hour outlook per area: AQI every `stepHours` from `startHour` (data/forecast.json → areas). */
@@ -278,7 +280,7 @@ export function buildSuggestions(input: SuggestionInput): SuggestionResult {
     if (def.group && groups.has(def.group)) continue;
     ids.add(id);
     if (def.group) groups.add(def.group);
-    list.push({ id, kind: def.kind, text: fill(def, pick.en, pick.bn), source: { id: def.source, label: RULES.sources[def.source] }, action: def.action, n95: !!def.n95 });
+    list.push({ id, kind: def.kind, text: fill(def, pick.en, pick.bn), source: { id: def.source, label: RULES.sources[def.source] }, action: def.action, n95: !!def.n95, ...(typeof pick.en?.area === "string" ? { area: pick.en.area } : {}) });
   }
   const rank = (k: Kind) => RULES.rank.indexOf(k);
   const all = list

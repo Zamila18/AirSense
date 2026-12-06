@@ -15,7 +15,7 @@ Personal air-quality risk and respiratory care for Dhaka, in Bangla and English.
 [![UN SDG](https://img.shields.io/badge/UN_SDG-3.9_·_11.6-F59E0B?style=flat-square)](#un-sdg-alignment)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
-[Live demo](https://air-sense-alpha.vercel.app) · [Video pitch](#submission-links) · [Pitch deck](#submission-links) · [Getting started](#getting-started)
+[Live demo](https://air-sense-alpha.vercel.app) · [Video pitch](https://youtu.be/AMDjc9o4JrM) · [Pitch deck](#submission-links) · [Getting started](#getting-started)
 
 </div>
 
@@ -53,7 +53,7 @@ Personal air-quality risk and respiratory care for Dhaka, in Bangla and English.
 | Item | Link |
 |---|---|
 | Frontend mockup (deployed) | [air-sense-alpha.vercel.app](https://air-sense-alpha.vercel.app) |
-| Video pitch (YouTube, ≤ 3 min) | |
+| Video pitch (YouTube, ≤ 3 min) | [Watch the video pitch](https://youtu.be/AMDjc9o4JrM) |
 | Pitch deck (Google Drive, PDF) | [View pitch deck (PDF)](https://drive.google.com/file/d/1GkT_8rUS2LC-ZBenFaXaUhuw8GVuKkvW/view?usp=sharing) |
 | Source code | [github.com/Zamila18/AirSense](https://github.com/Zamila18/AirSense) |
 

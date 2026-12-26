@@ -217,8 +217,8 @@ export function DashboardShell({ role, children }: { role: Role; children: React
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => setSearching(true)} className="frost-panel grid size-10 place-items-center rounded-full md:hidden" aria-label={l("Search pages and people", "পাতা বা মানুষ খুঁজুন")}><Search className="size-4" /></button>
               {role === "user" && (
-                <Link href="/dashboard/emergency" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-red-600 px-3.5 text-sm font-medium text-white shadow-[0_6px_16px_-6px_rgb(220_38_38/0.7)] hover:bg-red-700">
-                  <Siren className="size-4" /> <span className="hidden sm:inline">Urgent help</span>
+                <Link href="/dashboard/emergency" aria-label={l("Urgent help", "জরুরি সাহায্য")} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-red-600 px-3.5 text-sm font-medium text-white shadow-[0_6px_16px_-6px_rgb(220_38_38/0.7)] hover:bg-red-700">
+                  <Siren className="size-4" aria-hidden /> <span className="hidden sm:inline">{l("Urgent help", "জরুরি সাহায্য")}</span>
                 </Link>
               )}
               <LanguageToggle className="hidden sm:inline-flex" />

@@ -11,7 +11,7 @@ Personal air-quality risk and respiratory care for Dhaka, in Bangla and English.
 [![Next.js](https://img.shields.io/badge/Next.js-16.5-000000?style=flat-square&logo=nextdotjs)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/tests-475_passing-2ea44f?style=flat-square&logo=vitest&logoColor=white)](#getting-started)
+[![Tests](https://img.shields.io/badge/tests-480_passing-2ea44f?style=flat-square&logo=vitest&logoColor=white)](#getting-started)
 [![UN SDG](https://img.shields.io/badge/UN_SDG-3.9_·_11.6-F59E0B?style=flat-square)](#un-sdg-alignment)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
@@ -130,7 +130,7 @@ Air-quality apps stop at a number, and health apps ignore the air. **Nothing con
 
 - Full **Bangla / English** switch, including Bangla numerals and times
 - Role-based permissions, revocable health sharing and minimum group sizes for any aggregate figures
-- **475 unit tests** covering our own rules engine in `src/lib`
+- **480 unit tests** covering our own rules engine in `src/lib`
 
 ---
 
@@ -184,7 +184,7 @@ npm run dev             # open http://localhost:3000
 |---|---|
 | `npm run dev` | Start the development server |
 | `npm run build` | Build the static site into `out/` |
-| `npm test` | Run the 475 unit tests |
+| `npm test` | Run the 480 unit tests |
 | `npm run lint` | Lint the code |
 
 **Deployment:** upload the `out/` folder to Vercel, Netlify or GitHub Pages. No environment variables or secrets are required.

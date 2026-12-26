@@ -92,9 +92,9 @@ export function useTx() {
 /** A sample word in Bangla: the dictionary first, then "9 PM" → "রাত ৯টা" and "Day 5" → "দিন ৫". */
 function txBn(s: string): string {
   if (DATA_BN[s]) return DATA_BN[s];
-  const hour = /^(d{1,2}) (AM|PM)$/.exec(s);
+  const hour = /^(\d{1,2}) (AM|PM)$/.exec(s);
   if (hour) return hourLabel((Number(hour[1]) % 12) + (hour[2] === "PM" ? 12 : 0), "bn");
-  const day = /^Day (d+)$/.exec(s);
+  const day = /^Day (\d+)$/.exec(s);
   if (day) return `দিন ${bnDigits(day[1])}`;
   return bnDigits(s);
 }

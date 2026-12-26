@@ -1,0 +1,52 @@
+# Decisions, history and open questions
+
+This is the handover from the planning chat on claude.ai, 26 December 2026. Add new decisions at the top of section 1 with a date.
+
+## 1. Decided by Zamila
+
+- **26 Dec 2026:** Build a working development version first and test it. Launch with real people, hospitals and doctors only after that.
+- **26 Dec 2026:** Build in VS Code with Claude Code. Zamila makes every commit and pull request.
+- **26 Dec 2026:** Five menu items: Today, Check-in, Plan ahead, My Breathing & Progress, Doctors.
+- **Keep:** the chat assistant (with approved sources), doctor list, booking and video calls, pollution reports from any citizen, and every My Breathing & Progress feature.
+- **Add:** Bangla voice for older people, a voice route guide, the doctor's exercise plan with tracking and a video for each exercise, an English and Bangla switch on every screen, the AQI range in the week forecast, a daily check-in pop-up with a reminder, and upload of health documents that the app never reads by itself.
+- **Take out:** report scanning, clean-up events and workplace features. Before the code is deleted, explain each one and get a final yes.
+- **Danger Meter:** clear steps, not one multiplied number.
+- **Name:** AirSense, not "AirSense BD".
+- **Design:** black, white and grey, colour only for risk, red only for urgent, no small notes. More in `DESIGN.md`.
+
+## 2. Still open
+
+| Question | Recommendation | Blocks |
+| --- | --- | --- |
+| Final yes to delete the removed features and public profiles, reporter names and the score out of 100 | Yes | Task 2.7 |
+| Which language shows first | Bangla | Task 2.1 |
+| Vercel and Supabase as the services | Yes, both can start free | Task 4.1 |
+| Who is the medical advisor, and who checks the exercises | A chest doctor and a physiotherapist | Tasks 6.2, 5.3 |
+| How much asthma counts: "Risky" or "Very risky" for Nadia at AQI 140 | The doctor decides | Task 6.3 |
+| Keep the name, since another Dhaka university team has an "AirSense" | Decide before a domain or app store account | Task 8.5 |
+| A lawyer to check consent and storage outside Bangladesh | Before real people sign up | Task 8.4 |
+
+## 3. What has been done
+
+- **Pull request 1** (open on 26 Dec 2026): Urgent help in both languages, real call and text links, an add-contact form, map search in place of invented hospitals, and two date-translation bugs. 480 tests, lint and build passed. Checked in a browser at 360 px in Bangla. **Not** tried on a real phone.
+- **No live data code exists yet.** No server, account or database work has started.
+- **Air sources tested by hand:** Open-Meteo works without a key. OpenAQ and the World Air Quality Index need keys. Details are in `05-data-and-api.md`.
+
+## 4. Facts found on the way
+
+- The hackathon's code freeze ended on 21 December 2026, so server code is now allowed.
+- The app shows a different AQI for each Dhaka area, but no real source is behind those numbers.
+- `indoorsClosed: 0.6` in `src/data/risk-rules.json` treats closed windows as a 40% cut. Research in Dhaka homes suggests this is too much. The plan proposes testing about 15%, and a doctor must agree.
+- Pull requests had no automatic checks before this pack. `.github/workflows/check.yml` adds them.
+- AI may support a doctor in Bangladesh, but may not counsel patients or prescribe ([BMDC guideline](https://www.bmdc.org.bd/docs/BMDC_Telemedicine_Guidelines_July2020.pdf), section 7.4).
+
+## 5. Links
+
+- Improvement plan: https://claude.ai/artifact/RESPnJscNV3rKP7Uq5yjwJ
+- Launch plan: https://claude.ai/artifact/NzQyyEhxLubz2rATaz9Hiw
+- Screen designs: https://claude.ai/artifact/EVCfyEPZN451vsNwU3fwDV
+- Research review: https://claude.ai/artifact/HAa9qZt2WADm9reeLaJbgL
+- Code: https://github.com/Zamila18/AirSense (`dev` is the main working branch)
+- Current site: https://air-sense-alpha.vercel.app
+
+The claude.ai links open for Zamila. Claude Code in VS Code may not be able to open them, so the copies in this folder are what it should use.

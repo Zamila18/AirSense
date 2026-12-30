@@ -532,9 +532,11 @@
       "adjustSub": "Going out, exercise or a mask changes your risk.",
       "best": {
         "title": "Best time to go out today: {window}",
+        "titleIndoors": "If you must go out, the cleanest time is {window}",
         "sub": "Colours show the risk for you, not only the air.",
         "group": "Today, part by part",
         "tag": "Best",
+        "tagIndoors": "Cleanest",
         "hint": "Tap a part of the day to see its AQI.",
         "detail": "{part}, {hours}: AQI {low}–{high}.",
         "parts": {
@@ -581,6 +583,7 @@
         "range": "AQI {low}–{high}",
         "aqi": "AQI tomorrow",
         "best": "Best time to go out: {window}.",
+        "bestIndoors": "If you must go out, the cleanest time is {window}.",
         "link": "7-day forecast"
       }
     }

@@ -28,6 +28,7 @@ import { profileCompletion } from "@/lib/profileCompletion";
 import { pefPercent, type HealthStatusId } from "@/lib/healthStatus";
 import { DANGER_SIGNS, EMPTY_CHECK_IN, READINGS, answerCheckIn, readingProblem, saveCheckIn, type CheckInChoice } from "@/lib/checkIn";
 import type { MeterResult } from "@/lib/meter";
+import { adviceLevel, outdoorReason, type OutdoorResult } from "@/lib/outdoor";
 import type { Suggestion, SuggestionAction, SuggestionResult } from "@/lib/suggestions";
 import { LEVELS, SCORE_BANDS, type ActivityId, type ProtectionId } from "@/lib/risk";
 import { AQI_BN, AQI_SHORT, LEVEL_BN, LEVEL_STYLE, aqiCategory, aqiHex, levelTint } from "@/lib/levels";
@@ -395,7 +396,7 @@ function RiskNumbers({ aqi, area, meter }: { aqi: number; area: string; meter: M
  * patient's own level, the status and confidence, the gauge, the AQI and the risk score out of 100, and the
  * check-in. The activity and mask toggles and "Why this level?" are folded under "Adjust for your plans".
  */
-export function TodayCard({ aqi, area, meter, controls, className }: { aqi: number; area: string; meter: MeterResult; controls: MeterControls; className?: string }) {
+export function TodayCard({ aqi, area, meter, outdoor, controls, className }: { aqi: number; area: string; meter: MeterResult; outdoor: OutdoorResult; controls: MeterControls; className?: string }) {
   const { t, lang } = useI18n();
   const n = useNum();
   const fill = useFill();
@@ -417,6 +418,9 @@ export function TodayCard({ aqi, area, meter, controls, className }: { aqi: numb
   const M = H.home;
   const T = H.today;
   const copy = T.levels[meter.level.id];
+  // The advice never says more than the outdoor decision allows (task 1.2), whatever mask or purifier is picked
+  const advice = T.levels[adviceLevel(outdoor, meter.level.id)].advice;
+  const outdoorNote = outdoorReason(outdoor, meter.level.id);
   const levelName = lang === "bn" ? LEVEL_BN[meter.level.id] : meter.level.label;
   const reasons = meter.health.reasons.map((r) => r.text[lang]).join(" ");
   const confidence = fill(H.status.confidence, { level: H.status.levels[meter.confidence] });
@@ -452,7 +456,8 @@ export function TodayCard({ aqi, area, meter, controls, className }: { aqi: numb
         <div className="min-w-0">
           <span className="eyebrow text-muted-foreground">{T.eyebrow}</span>
           <h2 className="mt-2 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{copy.headline}</h2>
-          <p className="mt-2 text-base text-pretty">{copy.advice}</p>
+          <p className="mt-2 text-base text-pretty">{advice}</p>
+          {outdoorNote && <p className="mt-1 text-base text-pretty">{outdoorNote[lang]}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5" title={confidence}>
             <StatusPill status={meter.health.status} />
           </div>
@@ -543,7 +548,7 @@ export interface DayPart {
 }
 
 /** "Best time to go out today": five parts of the day in the patient's own level colours, with a word and the best one ticked. Tap one for its AQI. */
-export function BestTimeStrip({ parts, window, className }: { parts: DayPart[]; window: string; className?: string }) {
+export function BestTimeStrip({ parts, window, indoors, className }: { parts: DayPart[]; window: string; /** Outdoor activity is not OK today (lib/outdoor) */ indoors: boolean; className?: string }) {
   const { t } = useI18n();
   const tx = useTx();
   const fill = useFill();
@@ -554,7 +559,7 @@ export function BestTimeStrip({ parts, window, className }: { parts: DayPart[]; 
   const shown = parts.find((p) => p.id === picked);
   return (
     <Card className={className}>
-      <CardTitle icon={Clock}>{fill(B.title, { window: tx(window) })}</CardTitle>
+      <CardTitle icon={Clock}>{fill(indoors ? B.titleIndoors : B.title, { window: tx(window) })}</CardTitle>
       <div role="group" aria-label={`${B.group}. ${B.sub}`} className="mt-1 grid grid-cols-5 gap-1.5 sm:gap-2">
         {parts.map((p) => {
           const isBest = p.id === best.id;
@@ -579,7 +584,7 @@ export function BestTimeStrip({ parts, window, className }: { parts: DayPart[]; 
                 {words[p.level]}
                 {isBest && (
                   <span className="absolute -top-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-0.5 rounded-full bg-foreground px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-background">
-                    <Check className="size-3" aria-hidden /> {B.tag}
+                    <Check className="size-3" aria-hidden /> {indoors ? B.tagIndoors : B.tag}
                   </span>
                 )}
               </span>
@@ -746,7 +751,7 @@ export function PlanTodayCard({ day, total, relieverDays, points, trip, classNam
 }
 
 /** Tomorrow in one line: the patient's own level for tomorrow, why, the best time to go out, and tomorrow's AQI as a large number. */
-export function TomorrowCard({ level, low, high, why, window, className }: { level: LevelId; low: number; high: number; why: string; window: string; className?: string }) {
+export function TomorrowCard({ level, low, high, why, window, indoors, className }: { level: LevelId; low: number; high: number; why: string; /** Left out while a danger sign is showing: no go-out advice then */ window?: string; /** Outdoor activity is not OK tomorrow (lib/outdoor) */ indoors: boolean; className?: string }) {
   const { t } = useI18n();
   const n = useNum();
   const tx = useTx();
@@ -764,7 +769,7 @@ export function TomorrowCard({ level, low, high, why, window, className }: { lev
           {W.levels[level]}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {tx(why)} {fill(W.best, { window: tx(window) })}
+          {tx(why)} {window && fill(indoors ? W.bestIndoors : W.best, { window: tx(window) })}
         </p>
       </div>
       <div className="shrink-0 sm:px-2 sm:text-right">

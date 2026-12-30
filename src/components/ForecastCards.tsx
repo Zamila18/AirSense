@@ -15,6 +15,8 @@ import { ChevronLeft, ChevronRight, Clock, CloudFog, CloudSun, Haze, MapPin, Spa
 import { aqiCategory, LEVEL_STYLE, AQI_BN, AQI_SHORT } from "@/lib/levels";
 import { useDates, useI18n, useL, useNum, useTx } from "@/lib/i18n";
 import type { LevelId } from "@/lib/risk";
+import { outdoorForBestTime, outdoorToday, staysIn } from "@/lib/outdoor";
+import { useOutdoorPerson } from "@/lib/useOutdoor";
 import { cn } from "@/lib/utils";
 import forecast from "@/data/forecast.json";
 import aqiData from "@/data/aqi.json";
@@ -301,6 +303,11 @@ export function ForecastCards({ className, flat = false }: { className?: string;
   const [selected, setSelected] = useState(DAYS[0].id);
   const d = DAYS.find((x) => x.id === selected) ?? DAYS[0];
   const peak = aqiCategory(d.high);
+  // In the app the words follow the person's own outdoor decision; the public site has no person to ask about
+  const person = useOutdoorPerson();
+  const urgent = !flat && outdoorToday(person).decision === "cancel";
+  const bestIndex = forecast.bestTimes.findIndex((b) => b === d.best);
+  const indoors = !flat && bestIndex >= 0 && staysIn(outdoorForBestTime(person, bestIndex).decision);
   const page = (dir: 1 | -1) => {
     const el = listRef.current;
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.75, behavior: reduce ? "auto" : "smooth" });
@@ -365,10 +372,10 @@ export function ForecastCards({ className, flat = false }: { className?: string;
               <p className="text-lg leading-snug">{tx(d.why)}</p>
             </div>
             <div className="flex flex-col justify-center gap-1 border-t pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8">
-              {d.best ? (
+              {d.best && !urgent ? (
                 <>
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Clock className="size-3.5" /> {l("Best time to go out", "বের হওয়ার ভালো সময়")}
+                  <span className={cn("flex items-center gap-1.5", indoors ? "text-base" : "text-xs text-muted-foreground")}>
+                    <Clock className="size-3.5" /> {indoors ? l("If you must go out, the cleanest time is", "বের হতেই হলে সবচেয়ে পরিষ্কার সময়") : l("Best time to go out", "বের হওয়ার ভালো সময়")}
                   </span>
                   <span className="text-lg font-medium">{tx(d.best.window)}</span>
                   <span className="text-sm text-muted-foreground">{l("AQI", "একিউআই")} {n(d.best.aqi)}</span>

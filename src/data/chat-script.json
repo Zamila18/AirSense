@@ -6,7 +6,7 @@
     {
       "id": "today",
       "question": "Is it safe to walk to class today?",
-      "answer": "Air near Mohammadpur is AQI 140 right now, which is High or Severe for you because of your asthma profile. If you walk, a fitted N95 brings your personal level down to High. The cleanest window today is 1–3 PM. Check that your prescribed inhaler is in your bag.",
+      "answer": "Air near Mohammadpur is AQI 140 right now, which is High or Severe for you because of your asthma profile. Staying in, or taking a covered ride, is the safer choice. If you must walk, a fitted N95 brings your personal level down to High. The cleanest window today is 1–3 PM. Check that your prescribed inhaler is in your bag.",
       "sources": ["WHO", "US EPA"]
     },
     {
@@ -18,7 +18,7 @@
     {
       "id": "exercise",
       "question": "Can I exercise outside?",
-      "answer": "On days your meter shows High or above, choose indoor exercise or move it to the cleaner afternoon window. Your doctor's action plan comes first if it says something different.",
+      "answer": "On days your meter shows High or above, exercise indoors, even in the cleaner afternoon hours. Your doctor's action plan comes first if it says something different.",
       "sources": ["GINA", "US EPA"]
     },
     {
@@ -44,7 +44,7 @@
     "quick": {
       "today": {
         "question": "আজ হেঁটে ক্লাসে যাওয়া কি নিরাপদ?",
-        "answer": "মোহাম্মদপুরে এখন একিউআই ১৪০। আপনার অ্যাজমা থাকায় এটা আপনার জন্য বেশি ঝুঁকি থেকে মারাত্মক পর্যন্ত। হেঁটে গেলে ঠিকমতো ফিট করা N95 পরুন, তাতে ঝুঁকি নেমে আসবে বেশি ঝুঁকিতে। আজ সবচেয়ে পরিষ্কার সময় দুপুর ১টা থেকে ৩টা। ব্যাগে ডাক্তারের দেওয়া ইনহেলারটা আছে কি না দেখে নিন।"
+        "answer": "মোহাম্মদপুরে এখন একিউআই ১৪০। আপনার অ্যাজমা থাকায় এটা আপনার জন্য বেশি ঝুঁকি থেকে মারাত্মক পর্যন্ত। ঘরে থাকা বা ঢাকা গাড়িতে যাওয়াই বেশি নিরাপদ। হেঁটে যেতেই হলে ঠিকমতো ফিট করা N95 পরুন, তাতে ঝুঁকি নেমে আসবে বেশি ঝুঁকিতে। আজ সবচেয়ে পরিষ্কার সময় দুপুর ১টা থেকে ৩টা। ব্যাগে ডাক্তারের দেওয়া ইনহেলারটা আছে কি না দেখে নিন।"
       },
       "mask": {
         "question": "কোন মাস্ক সবচেয়ে কাজের?",
@@ -52,7 +52,7 @@
       },
       "exercise": {
         "question": "বাইরে ব্যায়াম করা যাবে?",
-        "answer": "যেদিন মিটারে বেশি ঝুঁকি বা তার ওপরে দেখাবে, সেদিন ঘরের ভেতরে ব্যায়াম করুন, অথবা বিকেলের পরিষ্কার সময়টায় করুন। আপনার ডাক্তারের অ্যাকশন প্ল্যানে অন্য কিছু বলা থাকলে সেটাই আগে মানুন।"
+        "answer": "যেদিন মিটারে বেশি ঝুঁকি বা তার ওপরে দেখাবে, সেদিন ঘরের ভেতরেই ব্যায়াম করুন, বিকেলের পরিষ্কার সময়েও। আপনার ডাক্তারের অ্যাকশন প্ল্যানে অন্য কিছু বলা থাকলে সেটাই আগে মানুন।"
       },
       "pm25": {
         "question": "পিএম ২.৫ জিনিসটা কী?",

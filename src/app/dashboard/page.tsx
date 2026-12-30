@@ -13,6 +13,8 @@ import { useDemo } from "@/lib/demo-store";
 import { useL, useNum } from "@/lib/i18n";
 import { evaluateMeter } from "@/lib/meter";
 import { adviseToday } from "@/lib/suggestions";
+import { outdoorForBestTime, staysIn } from "@/lib/outdoor";
+import { useOutdoorPerson } from "@/lib/useOutdoor";
 import type { ActivityId, ProtectionId } from "@/lib/risk";
 import { pointsTotal } from "@/lib/plan";
 import { localAir } from "@/lib/localAir";
@@ -41,7 +43,8 @@ export default function UserDashboardPage() {
   const overrides = state.admin.ruleOverrides;
   const tomorrow = { ...forecast.week[0], low: local.scale(forecast.week[0].low), high: local.scale(forecast.week[0].high) };
   const tomorrowLevel = evaluateMeter({ aqi: tomorrow.high, profile }).level.id;
-  const { meter, suggestions } = adviseToday({ aqi, profile, checkIn: state.todayCheckIn, activity, protection, overrides, tomorrowLevel });
+  const { meter, suggestions, outdoor } = adviseToday({ aqi, profile, checkIn: state.todayCheckIn, activity, protection, overrides, tomorrowLevel });
+  const person = useOutdoorPerson(activity);
   // Each part of today in the patient's own colour, with the same check-in, activity and mask as the Today card
   const parts: DayPart[] = forecast.today.parts.map((p) => ({
     id: p.id as DayPart["id"],
@@ -75,13 +78,13 @@ export default function UserDashboardPage() {
 
       <Stagger className="grid gap-4 lg:grid-cols-12">
         <StaggerItem className="col-span-full">
-          <TodayCard aqi={aqi} area={local.area} meter={meter} controls={{ activity, setActivity, protection, setProtection }} />
+          <TodayCard aqi={aqi} area={local.area} meter={meter} outdoor={outdoor} controls={{ activity, setActivity, protection, setProtection }} />
         </StaggerItem>
 
         {/* No go-out advice while a danger sign is showing (DESIGN.md #25, #27) */}
         {!meter.urgent && (
           <StaggerItem className="col-span-full">
-            <BestTimeStrip parts={parts} window={forecast.bestTimes[0].window} />
+            <BestTimeStrip parts={parts} window={forecast.bestTimes[0].window} indoors={staysIn(outdoorForBestTime(person, 0).decision)} />
           </StaggerItem>
         )}
 
@@ -95,12 +98,12 @@ export default function UserDashboardPage() {
         </StaggerItem>
 
         <StaggerItem className="col-span-full">
-          <TomorrowCard level={tomorrowLevel} low={tomorrow.low} high={tomorrow.high} why={tomorrow.why} window={forecast.bestTimes[1].window} />
+          <TomorrowCard level={tomorrowLevel} low={tomorrow.low} high={tomorrow.high} why={tomorrow.why} window={meter.urgent ? undefined : forecast.bestTimes[1].window} indoors={staysIn(outdoorForBestTime(person, 1).decision)} />
         </StaggerItem>
 
         {/* One community event near home (owner, 4 Dec 2026: last on Home, after Tomorrow). Hidden during urgent guidance. */}
         {!meter.urgent && (
-          <StaggerItem className="col-span-full">
+          <StaggerItem className="col-span-full empty:hidden">
             <NearbyEventCard />
           </StaggerItem>
         )}

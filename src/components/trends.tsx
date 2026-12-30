@@ -8,6 +8,8 @@ import Link from "next/link";
 import { Panel, PanelTitle, PeriodSwitch, Legend, DeltaChip } from "@/components/dash";
 import { AqiFlowCharts, TrendChart, AQI_SERIES, AQI_THRESHOLD, FLOW_SERIES } from "@/components/charts";
 import { useL, useNum, useTx } from "@/lib/i18n";
+import { outdoorForBestTime, staysIn } from "@/lib/outdoor";
+import { useOutdoorPerson } from "@/lib/useOutdoor";
 import aqiData from "@/data/aqi.json";
 import daily from "@/data/daily.json";
 import forecast from "@/data/forecast.json";
@@ -62,6 +64,7 @@ export function HourlyTrendCard({ className }: { className?: string }) {
   const num = useNum();
   const tx = useTx();
   const best = forecast.bestTimes[0];
+  const { decision } = outdoorForBestTime(useOutdoorPerson(), 0);
   return (
     <Panel className={className}>
       <PanelTitle
@@ -83,10 +86,11 @@ export function HourlyTrendCard({ className }: { className?: string }) {
         dots="none"
         xInterval={3}
       />
-      <p className="mt-2 text-xs text-muted-foreground">
-        {l("Cleanest window today: ", "আজ বের হওয়ার সেরা সময়: ")}
+      {/* No go-out advice while a danger sign is showing */}
+      {decision !== "cancel" && <p className={staysIn(decision) ? "mt-2 text-base" : "mt-2 text-xs text-muted-foreground"}>
+        {staysIn(decision) ? l("If you must go out, the cleanest time is ", "বের হতেই হলে সবচেয়ে পরিষ্কার সময়: ") : l("Cleanest window today: ", "আজ বের হওয়ার সেরা সময়: ")}
         <b className="text-foreground">{tx(best.window)}</b> ({l("AQI", "একিউআই")} {num(best.aqi)}).
-      </p>
+      </p>}
     </Panel>
   );
 }

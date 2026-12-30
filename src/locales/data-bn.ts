@@ -77,6 +77,8 @@ export const DATA_BN: Record<string, string> = {
   "6:00 PM": "সন্ধ্যা ৬:০০",
   "8:45 PM": "রাত ৮:৪৫",
   "9:30 PM": "রাত ৯:৩০",
+  "Arrange a sapling delivery from home": "বাসা থেকে চারা ডেলিভারির ব্যবস্থা করুন",
+  "Care photo from a window box at home": "বাসার জানালার টবের যত্নের ছবি দিন",
   "1 PM – 3 PM": "দুপুর ১টা – ৩টা",
   "2 PM – 4 PM": "দুপুর ২টা – বিকেল ৪টা",
   "12 PM – 3 PM": "দুপুর ১২টা – ৩টা",

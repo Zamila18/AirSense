@@ -22,18 +22,18 @@ import { Avatar } from "@/components/avatar";
 import { DangerMeter } from "@/components/DangerMeter";
 import { useI18n, useNum, useTx } from "@/lib/i18n";
 import { askQuestion, useDemo } from "@/lib/demo-store";
-import { SCHEMA, isVisible, type CheckIn, type FieldDef, type HealthProfile } from "@/lib/profile";
+import { SCHEMA, isVisible, type CheckIn, type FieldDef, type HealthProfile, type Localized } from "@/lib/profile";
 import { placeByName, placeLabel } from "@/lib/locations";
 import { profileCompletion } from "@/lib/profileCompletion";
 import { pefPercent, type HealthStatusId } from "@/lib/healthStatus";
 import { DANGER_SIGNS, EMPTY_CHECK_IN, READINGS, answerCheckIn, readingProblem, saveCheckIn, type CheckInChoice } from "@/lib/checkIn";
 import type { MeterResult } from "@/lib/meter";
-import { adviceLevel, outdoorReason, type OutdoorResult } from "@/lib/outdoor";
+import { homeOutdoorNote } from "@/lib/dayWords";
+import { adviceLevel, type OutdoorResult } from "@/lib/outdoor";
 import type { Suggestion, SuggestionAction, SuggestionResult } from "@/lib/suggestions";
 import { LEVELS, SCORE_BANDS, type ActivityId, type ProtectionId } from "@/lib/risk";
 import { AQI_BN, AQI_SHORT, LEVEL_BN, LEVEL_STYLE, aqiCategory, aqiHex, levelTint } from "@/lib/levels";
 import rules from "@/data/risk-rules.json";
-import misc from "@/data/misc.json";
 import planToday from "@/data/plan-today.json";
 import { cn } from "@/lib/utils";
 
@@ -420,7 +420,7 @@ export function TodayCard({ aqi, area, meter, outdoor, controls, className }: { 
   const copy = T.levels[meter.level.id];
   // The advice never says more than the outdoor decision allows (task 1.2), whatever mask or purifier is picked
   const advice = T.levels[adviceLevel(outdoor, meter.level.id)].advice;
-  const outdoorNote = outdoorReason(outdoor, meter.level.id);
+  const outdoorNote = homeOutdoorNote(outdoor, meter.level.id, controls.protection);
   const levelName = lang === "bn" ? LEVEL_BN[meter.level.id] : meter.level.label;
   const reasons = meter.health.reasons.map((r) => r.text[lang]).join(" ");
   const confidence = fill(H.status.confidence, { level: H.status.levels[meter.confidence] });
@@ -609,10 +609,9 @@ function actionHref(s: Suggestion, home: string | null): string {
 }
 
 /** "Do today": the first three of today's suggestions from the health-by-AQI matrix, each with its source, and "See all". */
-export function DoTodayCard({ suggestions, level, className }: { suggestions: SuggestionResult; level: LevelId; className?: string }) {
+export function DoTodayCard({ suggestions, level, carry, className }: { suggestions: SuggestionResult; level: LevelId; /** What to carry today (lib/dayWords), if anything */ carry: Localized | null; className?: string }) {
   const { t, lang } = useI18n();
   const n = useNum();
-  const tx = useTx();
   const fill = useFill();
   const { state } = useDemo();
   const [all, setAll] = useState(false);
@@ -656,13 +655,15 @@ export function DoTodayCard({ suggestions, level, className }: { suggestions: Su
         </span>
       </CardTitle>
       {steps(first)}
-      <div className="mt-5 flex items-start gap-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200/70">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-card"><Backpack className="size-5 text-amber-700" aria-hidden /></span>
-        <div className="min-w-0">
-          <div className="text-sm font-semibold">{T.beforeLeave}</div>
-          <p className="mt-0.5 text-sm leading-relaxed">{tx(misc.messages.carry)}</p>
+      {carry && (
+        <div className="mt-5 flex items-start gap-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200/70">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-card"><Backpack className="size-5 text-amber-700" aria-hidden /></span>
+          <div className="min-w-0">
+            <div className="text-sm font-semibold">{T.beforeLeave}</div>
+            <p className="mt-0.5 text-base leading-relaxed">{carry[lang]}</p>
+          </div>
         </div>
-      </div>
+      )}
       {suggestions.n95Caution && <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{suggestions.n95Caution[lang]}</p>}
       <Dialog open={all} onClose={() => setAll(false)} title={T.doToday} closeLabel={T.close}>
         {steps(suggestions.all)}

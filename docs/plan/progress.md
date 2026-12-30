@@ -91,6 +91,21 @@ New in task 1.2, in `src/lib/outdoor.ts`:
 - Today uses the worse of the AQI now and the AQI at the planned hour, with today's check-in. A later day uses the forecast for its own hours, without today's symptoms.
 - In a flare, no exercise line is shown.
 
+New in the small fix after 1.2, in `src/lib/dayWords.ts`:
+
+- The carry reminder names a mask when outdoor activity is not OK today. It names the reliever, if one is in the health answers, from "Take care" up.
+- The tomorrow line shows only when the Tomorrow card says "Risky" or above.
+- Under 13, a mask is never named. A child with no reliever gets no line.
+- No carry reminder shows while urgent help is on or with a danger sign.
+- With a mask, windows closed or a purifier picked on Home, the reminder leaves the level out.
+
+## Found, not fixed yet
+
+- The mask picked on Home is not saved, so the Plan page still shows the level without it.
+- There are two medicine lists. "Do today" and the carry reminders use the health answers. The "Prescribed medicines" list on Profile is not linked to them, so removing an inhaler only there does not remove it from the reminders.
+- The "Carry reminders" switch on Profile does nothing.
+- In a flare, Home says "your level won't go below High". "High" is an old level name.
+
 ## Log
 
 | Date | Task | What changed | Checked | Not checked |
@@ -100,3 +115,4 @@ New in task 1.2, in `src/lib/outdoor.ts`:
 | 26 Dec 2026 | 1.1 | One check-in on Home, the Check-in page and Urgent help. It saves every answer, and adds danger signs, dust or smoke, and a note. "I'm safe now" asks again. Very low readings show a warning | Lint, 513 tests and build. In Edge at 360 px and 1280 px, in both languages: same level on both pages, reload, urgent answers, overflow and console errors | A real phone, a screen reader, and the new Bangla wording by a reader. The rest of the Check-in page is still English (task 1.3) |
 | 30 Dec 2026 | Plan only | Added `07-ask-airsense.md` and its 69 test questions, steps 7.1a to 7.1j, optional task 3.6, and the live-mode rules for the calendar and the week | Compared `07-ask-airsense.md` with the code and corrected four facts in it | No app code changed, so lint, tests and build were not run. AI and Voyage prices, web links and the Bangla in the questions |
 | 30 Dec 2026 | 1.2 | One rule, `src/lib/outdoor.ts`, decides if outdoor activity is OK. Home, the sapling card, activities, exercise advice, best time, events and two chat answers follow it. Later events say they use a forecast. One question for the doctor added to `06-decisions.md` | Lint, 543 tests (30 new) and build. In Edge at 360 px and 1280 px, in both languages, with five sample people: advice, overflow and console errors. The parent pages have the same words as before | A real phone, a screen reader, and the new Bangla wording by a reader. The chat answers were not opened in the browser. Older text on the plan pages is still English (task 1.3) |
+| 30 Dec 2026 | Small fix after 1.2 | The carry reminders, the tomorrow line in "Do today" and the line under Home's headline now follow the person's own card (`src/lib/dayWords.ts`). The fixed sample reminders are gone. Zamila approved new words in one old test | Lint, 576 tests (33 new) and build. In Edge at 360 px and 1280 px, in both languages: Home and the Plan page with nine sample people, and Home with a mask, windows closed and a purifier. Overflow and console errors. The parent home page has the same words as before | A real phone, a screen reader, and the new Bangla wording by a reader |

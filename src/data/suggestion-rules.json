@@ -94,8 +94,9 @@
     "recheck4h": { "kind": "plan", "source": "gina", "group": "recheck", "en": "Check your symptoms again in 4 hours.", "bn": "৪ ঘণ্টা পর আবার উপসর্গগুলো খেয়াল করুন।" },
     "checkEvery4h": { "kind": "plan", "source": "gina", "group": "recheck", "en": "Check your symptoms every 4 hours, and message your doctor if they get worse.", "bn": "প্রতি ৪ ঘণ্টায় উপসর্গগুলো খেয়াল করুন; বাড়লে ডাক্তারকে মেসেজ দিন।" },
     "pregnancyAskDoctor": { "kind": "plan", "source": "doctor", "en": "Talk to your doctor about what to do on poor-air days.", "bn": "দূষণের দিনে কী করবেন, ডাক্তারের সাথে কথা বলে ঠিক করে নিন।" },
-    "packTonight": { "kind": "plan", "source": "epa", "group": "pack", "requires": "reliever", "fallback": "packMaskTonight", "en": "Tomorrow looks {level} for you. Pack your mask and reliever tonight.", "bn": "কাল আপনার মাত্রা “{level}” থাকতে পারে। আজ রাতেই মাস্ক আর রিলিভার ইনহেলার ব্যাগে ভরে রাখুন।" },
-    "packMaskTonight": { "kind": "plan", "source": "epa", "group": "pack", "en": "Tomorrow looks {level} for you. Pack your mask tonight.", "bn": "কাল আপনার মাত্রা “{level}” থাকতে পারে। আজ রাতেই মাস্ক ব্যাগে ভরে রাখুন।" },
+    "packTonight": { "kind": "plan", "source": "epa", "group": "pack", "requires": "reliever", "fallback": "packMaskTonight", "en": "Tomorrow: {level}. Pack a mask and your reliever tonight.", "bn": "আগামীকাল {level}। আজ রাতেই মাস্ক আর রিলিভার ইনহেলার ব্যাগে ভরে রাখুন।" },
+    "packMaskTonight": { "kind": "plan", "source": "epa", "group": "pack", "en": "Tomorrow: {level}. Pack a mask tonight.", "bn": "আগামীকাল {level}। আজ রাতেই মাস্ক ব্যাগে ভরে রাখুন।" },
+    "packRelieverTonight": { "kind": "plan", "source": "epa", "group": "pack", "requires": "reliever", "en": "Tomorrow: {level}. Pack your reliever tonight.", "bn": "আগামীকাল {level}। আজ রাতেই রিলিভার ইনহেলার ব্যাগে ভরে রাখুন।" },
 
     "contactDoctorIfNoImprovement": { "kind": "safety", "source": "doctor", "en": "If your symptoms don't improve the way your plan says, contact your doctor.", "bn": "প্ল্যান অনুযায়ী উপসর্গ না কমলে ডাক্তারের সাথে যোগাযোগ করুন।" },
     "teleconsultIfNotImproving": { "kind": "safety", "source": "doctor", "group": "doctor", "action": "bookTeleconsult", "en": "Book a video call with a doctor if your symptoms aren't getting better.", "bn": "উপসর্গ না কমলে ভিডিও কলে ডাক্তার দেখানোর সময় নিন।" },

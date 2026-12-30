@@ -10,7 +10,7 @@ import sr from "@/data/suggestion-rules.json";
 import forecast from "@/data/forecast.json";
 import reportsData from "@/data/reports.json";
 import { DATA_BN } from "@/locales/data-bn";
-import { LEVEL_BN } from "@/lib/levels";
+import { dayPhrase, packItem } from "@/lib/dayWords";
 import { fill, hourLabel, type Params } from "@/lib/bn";
 import { LEVELS, type ActivityId, type LevelId, type ProtectionId } from "@/lib/risk";
 import { evaluateMeter, type MeterInput, type MeterResult } from "@/lib/meter";
@@ -272,7 +272,10 @@ export function buildSuggestions(input: SuggestionInput): SuggestionResult {
   if (activity === "exercise" && status !== "flare" && (indoors || bandAtLeast(band, A.exerciseIndoorsFromBand))) add("exerciseIndoors");
   if (activity === "openCommute" && bandAtLeast(band, A.openCommuteFromBand)) add("openCommuteTip");
   if (tomorrowLevel && levelIndex(tomorrowLevel) >= levelIndex(A.packTonightFrom)) {
-    add("packTonight", { level: LEVELS[levelIndex(tomorrowLevel)].label }, { level: LEVEL_BN[tomorrowLevel] });
+    // The Tomorrow card's own words. A child with no reliever gets no line
+    const pack = packItem(p);
+    const phrase = dayPhrase(tomorrowLevel);
+    if (pack) add(pack, { level: phrase.en }, { level: phrase.bn });
   }
 
   // 5. Resolve, drop duplicates (by id, then by group: the first one wins), rank, cut to 4.

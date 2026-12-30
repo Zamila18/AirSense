@@ -13,6 +13,7 @@ import { useDemo } from "@/lib/demo-store";
 import { useL, useNum } from "@/lib/i18n";
 import { evaluateMeter } from "@/lib/meter";
 import { adviseToday } from "@/lib/suggestions";
+import { carryToday, tomorrowFor } from "@/lib/dayWords";
 import { outdoorForBestTime, staysIn } from "@/lib/outdoor";
 import { useOutdoorPerson } from "@/lib/useOutdoor";
 import type { ActivityId, ProtectionId } from "@/lib/risk";
@@ -41,9 +42,9 @@ export default function UserDashboardPage() {
   const local = localAir(profile.homeArea);
   const aqi = local.aqi;
   const overrides = state.admin.ruleOverrides;
-  const tomorrow = { ...forecast.week[0], low: local.scale(forecast.week[0].low), high: local.scale(forecast.week[0].high) };
-  const tomorrowLevel = evaluateMeter({ aqi: tomorrow.high, profile }).level.id;
-  const { meter, suggestions, outdoor } = adviseToday({ aqi, profile, checkIn: state.todayCheckIn, activity, protection, overrides, tomorrowLevel });
+  const tomorrow = tomorrowFor(profile);
+  const { meter, suggestions, outdoor } = adviseToday({ aqi, profile, checkIn: state.todayCheckIn, activity, protection, overrides, tomorrowLevel: tomorrow.level });
+  const carry = carryToday({ profile, aqi, level: meter.level.id, outdoor, urgent: state.emergency || meter.urgent, protection });
   const person = useOutdoorPerson(activity);
   // Each part of today in the patient's own colour, with the same check-in, activity and mask as the Today card
   const parts: DayPart[] = forecast.today.parts.map((p) => ({
@@ -90,7 +91,7 @@ export default function UserDashboardPage() {
 
         {!suggestions.urgent && (
           <StaggerItem className="lg:col-span-7">
-            <DoTodayCard suggestions={suggestions} level={meter.level.id} className="h-full" />
+            <DoTodayCard suggestions={suggestions} level={meter.level.id} carry={carry} className="h-full" />
           </StaggerItem>
         )}
         <StaggerItem className={suggestions.urgent ? "col-span-full" : "lg:col-span-5"}>
@@ -98,7 +99,7 @@ export default function UserDashboardPage() {
         </StaggerItem>
 
         <StaggerItem className="col-span-full">
-          <TomorrowCard level={tomorrowLevel} low={tomorrow.low} high={tomorrow.high} why={tomorrow.why} window={meter.urgent ? undefined : forecast.bestTimes[1].window} indoors={staysIn(outdoorForBestTime(person, 1).decision)} />
+          <TomorrowCard level={tomorrow.level} low={tomorrow.low} high={tomorrow.high} why={forecast.week[0].why} window={meter.urgent ? undefined : forecast.bestTimes[1].window} indoors={staysIn(outdoorForBestTime(person, 1).decision)} />
         </StaggerItem>
 
         {/* One community event near home (owner, 4 Dec 2026: last on Home, after Tomorrow). Hidden during urgent guidance. */}

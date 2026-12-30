@@ -12,6 +12,12 @@ import { PlanHeader } from "@/components/plan";
 import { TaskProgressBar } from "@/components/ProgressBars";
 import { AiSuggestionCard } from "@/components/ai-suggestion";
 import { useDemo, type TaskEntry } from "@/lib/demo-store";
+import { useI18n } from "@/lib/i18n";
+import { carryToday, carryTomorrow, tomorrowFor } from "@/lib/dayWords";
+import { localAir } from "@/lib/localAir";
+import { evaluateMeter } from "@/lib/meter";
+import { outdoorToday } from "@/lib/outdoor";
+import { useOutdoorPerson } from "@/lib/useOutdoor";
 import { cn } from "@/lib/utils";
 import today from "@/data/plan-today.json";
 import patients from "@/data/patients.json";
@@ -132,6 +138,17 @@ export default function PlanTodayPage() {
   const doneToday = today.tasks.filter((t) => state.taskEntries[t.id]?.status === "done").length;
   const bar = today.tasks[0].bar!;
   const meds = state.profile.medicines;
+  // What to carry follows the person's own level, as on Home. None while urgent help is on
+  const { t, lang } = useI18n();
+  const person = useOutdoorPerson();
+  const { profile } = person;
+  const aqi = localAir(profile.homeArea).aqi;
+  const meter = evaluateMeter({ ...person, aqi });
+  const urgent = state.emergency || meter.urgent;
+  const carry = [
+    carryToday({ profile, aqi, level: meter.level.id, outdoor: outdoorToday(person), urgent }),
+    carryTomorrow({ profile, tomorrow: tomorrowFor(profile), urgent }),
+  ].filter((r) => r != null);
 
   return (
     <>
@@ -172,14 +189,16 @@ export default function PlanTodayPage() {
         <StaggerItem className="flex flex-col gap-5">
           <AiSuggestionCard paused={paused} />
 
-          <Card>
-            <CardTitle icon={Backpack}>Carry reminders</CardTitle>
-            <ul className="flex flex-col gap-2 text-sm">
-              {today.carryReminders.map((r) => (
-                <li key={r} className="rounded-xl bg-muted p-3">{r}</li>
-              ))}
-            </ul>
-          </Card>
+          {carry.length > 0 && (
+            <Card>
+              <CardTitle icon={Backpack}>{t.health.today.carry.title}</CardTitle>
+              <ul className="flex flex-col gap-2 text-base">
+                {carry.map((r) => (
+                  <li key={r.en} className="rounded-xl bg-muted p-3">{r[lang]}</li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
           <Card>
             <CardTitle icon={PillIcon}>Take reminders</CardTitle>

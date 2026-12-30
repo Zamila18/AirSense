@@ -12,10 +12,6 @@
     { "id": "eveningCheckIn", "title": "Evening breathing note", "time": "9:30 PM" }
   ],
   "missedReasons": ["Forgot", "No time", "Felt unwell", "Didn't have my meter", "Other"],
-  "carryReminders": [
-    "Air quality near campus is poor this morning (AQI 165). Before leaving for class, check that your prescribed inhaler is in your bag.",
-    "Tomorrow looks Very risky for you (forecast AQI 150–175). Pack your mask and reliever tonight."
-  ],
   "aiSuggestion": {
     "_note": "Pre-written; no AI runs in this mockup. The plan has the sapling on Day 13 (tomorrow); the suggestion moves it to today's cleaner afternoon, or to an order from home when outdoor activity is not OK for the person (src/lib/outdoor.ts). Levels and AQI on the card are computed from forecast.json and the person's profile.",
     "activity": "sapling",

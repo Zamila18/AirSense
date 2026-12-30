@@ -528,6 +528,23 @@
       "close": "Close",
       "reset": "Reset",
       "beforeLeave": "Before you leave",
+      "carry": {
+        "title": "Carry reminders",
+        "maskReliever": "If you must go out, wear a mask and keep your reliever inhaler with you.",
+        "mask": "If you must go out, wear a mask.",
+        "relieverIfMust": "If you must go out, keep your reliever inhaler with you.",
+        "reliever": "If you go out, keep your reliever inhaler with you.",
+        "air": "Air in {area}: AQI {aqi}.",
+        "level": "Your level: {level}.",
+        "range": "(forecast AQI {low}–{high})"
+      },
+      "outdoorNote": {
+        "mask": "This level counts your mask. Outside, don't rely on the mask alone.",
+        "indoorsClosed": "This level is for staying in with the windows closed.",
+        "purifier": "This level is for staying in with your air purifier on.",
+        "none": "This level is for resting.",
+        "outside": "Walking or working outside today: {level}."
+      },
       "adjust": "Adjust for your plans",
       "adjustSub": "Going out, exercise or a mask changes your risk.",
       "best": {

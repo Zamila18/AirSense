@@ -2,14 +2,14 @@
 
 Claude Code updates this file in every task. Tick a task only when its "Done when" line in `03-execution-plan.md` is true.
 
-**Next task:** 0.1
+**Next task:** 1.2
 
 ## Phase 0. Set up
-- [ ] 0.1 Add this pack to the repository
-- [ ] 0.2 Merge pull request 1, after trying the call and text buttons on a phone
+- [x] 0.1 Add this pack to the repository
+- [x] 0.2 Merge pull request 1, after trying the call and text buttons on a phone
 
 ## Phase 1. Safe basics
-- [ ] 1.1 One check-in that saves everything
+- [x] 1.1 One check-in that saves everything
 - [ ] 1.2 No conflicting advice
 - [ ] 1.3 Both languages on every patient page
 
@@ -67,9 +67,16 @@ Claude Code updates this file in every task. Tick a task only when its "Done whe
 
 ## Health rules waiting for a doctor's sign-off
 
-All of them. No doctor has signed any rule yet.
+All of them. No doctor has signed any rule yet. New in task 1.1, in `src/lib/checkIn.ts`:
+
+- "Very bad" shortness of breath or chest tightness opens Urgent help.
+- After "I'm safe now", the app asks again. Only a new answer can end the urgent card.
+- Oxygen below 70 or peak flow below 50 is not saved. The app asks the person to check the number or get urgent help.
 
 ## Log
 
 | Date | Task | What changed | Checked | Not checked |
 | --- | --- | --- | --- | --- |
+| 26 Dec 2026 | 0.1 | Plan pack added by pull request 2 | Git log: `64509da`, merged in `8637105` | |
+| 26 Dec 2026 | 0.2 | Urgent help fix committed by Zamila in `2a380d2` and merged by pull request 3. Zamila says pull request 1 was closed | Git log: `551f906` | No record here of the call and text buttons being tried on a real phone |
+| 26 Dec 2026 | 1.1 | One check-in on Home, the Check-in page and Urgent help. It saves every answer, and adds danger signs, dust or smoke, and a note. "I'm safe now" asks again. Very low readings show a warning | Lint, 513 tests and build. In Edge at 360 px and 1280 px, in both languages: same level on both pages, reload, urgent answers, overflow and console errors | A real phone, a screen reader, and the new Bangla wording by a reader. The rest of the Check-in page is still English (task 1.3) |

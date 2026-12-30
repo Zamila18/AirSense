@@ -437,6 +437,7 @@
     },
     "checkIn": {
       "title": "How is your breathing today?",
+      "nowTitle": "How is your breathing now?",
       "diary": "Full diary",
       "choices": {
         "usual": "As usual",
@@ -445,7 +446,8 @@
       },
       "chosen": {
         "usual": "breathing as usual",
-        "uncomfortable": "uncomfortable"
+        "uncomfortable": "uncomfortable",
+        "severe": "very hard to breathe"
       },
       "doneLead": "You checked in as",
       "doneTail": ". Every check-in counts the same.",
@@ -453,7 +455,7 @@
       "saved": "Check-in saved",
       "details": "Add details if you like. Each one updates the meter.",
       "symptoms": {
-        "breathing": "Breathing trouble",
+        "breathing": "Short of breath or chest tightness",
         "coughWheeze": "Cough or wheeze",
         "eyeThroat": "Eyes, nose or throat"
       },
@@ -469,7 +471,13 @@
       "pef": "Peak flow",
       "pefUnit": "L/min",
       "pefPct": "{pct}% of your best",
-      "spo2": "Oxygen (SpO₂)"
+      "spo2": "Oxygen (SpO₂)",
+      "signs": "Do you have any of these now?",
+      "signsHint": "Tapping one opens Urgent help.",
+      "dust": "Near dust or smoke today",
+      "note": "Note, such as a headache",
+      "lowReading": "Please check this number. If it is correct, get urgent help now.",
+      "lowLink": "Open urgent help"
     },
     "today": {
       "eyebrow": "Today for you",

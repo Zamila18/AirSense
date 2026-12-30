@@ -12,6 +12,7 @@ import { InstitutionBar, DecisionPill, AqiChip, ReasonList, useInstView, tx, TOD
 import { SharePicker, AccessLog } from "@/components/sharing";
 import { useDemo } from "@/lib/demo-store";
 import { useL } from "@/lib/i18n";
+import { DANGER_SIGNS } from "@/lib/checkIn";
 import { unwellRoute, type RedFlagChip, type UnwellChip } from "@/lib/activityDecision";
 import { ACTIVITY_TYPES, evaluateActivity, groupOf, messageFor, SAMPLE_NOTICES, shareOf, staffOf, timeRange } from "@/lib/institutions";
 import { EMPLOYER_USE } from "@/lib/privacy";
@@ -26,13 +27,6 @@ const SYMPTOMS: { id: UnwellChip; label: Localized }[] = [
   { id: "dizzy", label: { en: "Dizzy", bn: "মাথা ঘোরা" } },
   { id: "veryHot", label: { en: "Very hot or faint", bn: "খুব গরম বা দুর্বল লাগছে" } },
   { id: "other", label: { en: "Something else", bn: "অন্য কিছু" } },
-];
-const DANGER: { id: RedFlagChip; label: Localized }[] = [
-  { id: "severeBreathing", label: { en: "Severe breathing difficulty", bn: "তীব্র শ্বাসকষ্ট" } },
-  { id: "blueLips", label: { en: "Blue lips", bn: "ঠোঁট নীল" } },
-  { id: "chestPain", label: { en: "Chest pain", bn: "বুকে ব্যথা" } },
-  { id: "confusion", label: { en: "Confused", bn: "বিভ্রান্ত লাগছে" } },
-  { id: "cannotSpeak", label: { en: "Can't speak a full sentence", bn: "পুরো বাক্য বলতে পারছি না" } },
 ];
 
 export default function MyDayPage() {
@@ -128,7 +122,7 @@ export default function MyDayPage() {
               </PanelTitle>
               <div className="flex flex-wrap gap-2">{SYMPTOMS.map((s) => <Chip key={s.id} active={chips.includes(s.id)} onClick={() => toggle(s.id)}>{tx(l, s.label)}</Chip>)}</div>
               <span className="text-xs font-medium text-red-700">{l("Danger signs: these open urgent help", "বিপদের লক্ষণ: এগুলো জরুরি সাহায্য খুলবে")}</span>
-              <div className="flex flex-wrap gap-2">{DANGER.map((s) => <Chip key={s.id} active={chips.includes(s.id)} onClick={() => toggle(s.id)}>{tx(l, s.label)}</Chip>)}</div>
+              <div className="flex flex-wrap gap-2">{DANGER_SIGNS.map((s) => <Chip key={s.id} active={chips.includes(s.id)} onClick={() => toggle(s.id)}>{tx(l, s.label)}</Chip>)}</div>
               <Btn variant={unwellRoute(chips) === "urgent" ? "danger" : "primary"} disabled={!chips.length} onClick={send} className="mt-auto">
                 {unwellRoute(chips) === "urgent" ? <><Siren /> {l("Get urgent help now", "এখনই জরুরি সাহায্য")}</> : l("Send", "পাঠান")}
               </Btn>

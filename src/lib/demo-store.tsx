@@ -46,8 +46,10 @@ export interface PlannedTrip {
 export interface DemoState {
   /** Urgent guidance is active: tasks and points are paused. */
   emergency: boolean;
-  checkInToday: "usual" | "uncomfortable" | null;
-  /** Today's check-in details for the health status and the meter: symptoms 0–4 each, night waking, reliever, peak flow, oxygen. */
+  checkInToday: "usual" | "uncomfortable" | "severe" | null;
+  /** "I'm safe now" was pressed: ask "How is your breathing now?" until there is a new answer. */
+  askAgain: boolean;
+  /** Today's check-in details for the health status and the meter: symptoms 0–4 each, night waking, reliever, peak flow, oxygen, danger signs, note. Saved only through lib/checkIn. */
   todayCheckIn: CheckIn | null;
   taskEntries: Record<string, TaskEntry>;
   /** Today's AI-suggested activity on Plan › Today: how the person chose to do it, and how far they got. */
@@ -171,6 +173,7 @@ export interface DemoAccount {
 export const INITIAL_STATE: DemoState = {
   emergency: false,
   checkInToday: null,
+  askAgain: false,
   todayCheckIn: null,
   taskEntries: {},
   aiPick: null,
@@ -291,13 +294,14 @@ export const DEMO_NAMES: Record<Role, string> = {
  * A patient who has just created an account (owner, 3 Dec 2026): an empty health profile, and the
  * onboarding popup opens on their dashboard. There is no separate "New user" sign-in.
  */
-export function newPatient(name: string, accountId: string): Pick<DemoState, "profile" | "health" | "onboarding" | "checkInToday" | "todayCheckIn"> {
+export function newPatient(name: string, accountId: string): Pick<DemoState, "profile" | "health" | "onboarding" | "checkInToday" | "todayCheckIn" | "askAgain"> {
   return {
     profile: { ...INITIAL_STATE.profile, name, conditions: [], triggers: [], medicines: [] },
     health: emptyProfile(),
     onboarding: { at: "intro", accountId },
     checkInToday: null,
     todayCheckIn: null,
+    askAgain: false,
   };
 }
 
@@ -310,7 +314,7 @@ export function withDemoPatient(s: DemoState): DemoState {
   return {
     ...s,
     session: { role: "user", name: DEMO_NAMES.user },
-    ...(someoneElse ? { profile: INITIAL_STATE.profile, health: INITIAL_STATE.health, onboarding: null, checkInToday: null, todayCheckIn: null } : {}),
+    ...(someoneElse ? { profile: INITIAL_STATE.profile, health: INITIAL_STATE.health, onboarding: null, checkInToday: null, todayCheckIn: null, askAgain: false } : {}),
   };
 }
 

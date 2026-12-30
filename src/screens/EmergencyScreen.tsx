@@ -12,6 +12,8 @@ import { LanguageToggle } from "@/components/toggles";
 import { useDemo } from "@/lib/demo-store";
 import { useL } from "@/lib/i18n";
 import { EMERGENCY_NUMBER, HOSPITALS_NEAR_ME, callLink, dialable, textLink } from "@/lib/emergency";
+import { CheckInBody } from "@/components/health";
+import { isUrgentCheckIn, markSafe } from "@/lib/checkIn";
 import { cn } from "@/lib/utils";
 
 const CARD = "rounded-2xl bg-card p-5 shadow-soft";
@@ -68,8 +70,13 @@ export default function EmergencyPage() {
               <PauseCircle className="mt-1 size-4 shrink-0" aria-hidden />
               {l("Tasks and points are paused while urgent help is on.", "জরুরি সাহায্য চালু থাকলে কাজ আর পয়েন্ট বন্ধ থাকে।")}
             </p>
-            <Btn variant="outline" size="lg" onClick={() => update((s) => ({ ...s, emergency: false }))}>{l("I'm safe now", "আমি এখন নিরাপদ")}</Btn>
+            <Btn variant="outline" size="lg" onClick={() => update(markSafe)}>{l("I'm safe now", "আমি এখন নিরাপদ")}</Btn>
           </>
+        )}
+        {/* Safe again: ask how breathing is now. The saved answer and its level stay until they answer. */}
+        {signedIn && !state.emergency && state.askAgain && <CheckInBody diaryLink={false} />}
+        {signedIn && state.emergency && isUrgentCheckIn(state.health, state.todayCheckIn) && (
+          <Link href="/dashboard/diary" className="inline-flex min-h-11 items-center self-center px-2 font-medium text-primary">{l("Change my check-in", "আমার চেক-ইন বদলান")}</Link>
         )}
         <Link href={signedIn ? "/dashboard" : "/"} className="inline-flex min-h-11 items-center self-center px-2 font-medium text-primary">
           {l("Back to Home", "হোমে ফিরুন")}

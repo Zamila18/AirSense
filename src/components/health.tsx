@@ -9,14 +9,14 @@
 // check-in, folded toggles), the best-time strip, Do today, Your plan today and Tomorrow.
 // Front-end only: worked out in the browser from the sample data and the answers saved in this
 // browser. Health information, not a diagnosis.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight, Backpack, Check, CheckCircle2, Clock, CloudSun, Frown, HeartPulse, Info, ListChecks,
   RotateCcw, ShieldCheck, Siren, SlidersHorizontal, Smile,
 } from "lucide-react";
-import { Card, CardTitle, Dialog, Notice, Pill, Segmented, btnClass } from "@/components/kit";
+import { Card, CardTitle, Dialog, Notice, Pill, Segmented, btnClass, inputClass } from "@/components/kit";
 import { CountUp, Ring, useToast } from "@/components/dash";
 import { Avatar } from "@/components/avatar";
 import { DangerMeter } from "@/components/DangerMeter";
@@ -25,7 +25,8 @@ import { askQuestion, useDemo } from "@/lib/demo-store";
 import { SCHEMA, isVisible, type CheckIn, type FieldDef, type HealthProfile } from "@/lib/profile";
 import { placeByName, placeLabel } from "@/lib/locations";
 import { profileCompletion } from "@/lib/profileCompletion";
-import { healthStatus, pefPercent, type HealthStatusId } from "@/lib/healthStatus";
+import { pefPercent, type HealthStatusId } from "@/lib/healthStatus";
+import { DANGER_SIGNS, EMPTY_CHECK_IN, READINGS, answerCheckIn, readingProblem, saveCheckIn, type CheckInChoice } from "@/lib/checkIn";
 import type { MeterResult } from "@/lib/meter";
 import type { Suggestion, SuggestionAction, SuggestionResult } from "@/lib/suggestions";
 import { LEVELS, SCORE_BANDS, type ActivityId, type ProtectionId } from "@/lib/risk";
@@ -259,13 +260,14 @@ export function StatusPill({ status }: { status: HealthStatusId }) {
 }
 
 /** Shown instead of the meter, the suggestions and the route planner after a danger sign in today's check-in. */
-export function UrgentCard({ className }: { className?: string }) {
-  const { t } = useI18n();
+export function UrgentCard({ meter, className }: { meter?: MeterResult; className?: string }) {
+  const { t, lang } = useI18n();
   const M = t.health.home;
   return (
     <Card className={cn("flex flex-col items-start gap-3", className)}>
       <CardTitle icon={Siren}>{M.urgentTitle}</CardTitle>
-      <p className="text-sm">{M.urgentBody}</p>
+      <p className="text-base">{M.urgentBody}</p>
+      {meter && <p className="text-base">{meter.health.reasons.map((r) => r.text[lang]).join(" ")}</p>}
       <Link href="/dashboard/emergency" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-700">
         <Siren className="size-4" aria-hidden /> {M.urgentLink}
       </Link>
@@ -404,9 +406,9 @@ export function TodayCard({ aqi, area, meter, controls, className }: { aqi: numb
   if (meter.urgent) {
     return (
       <div className={cn("flex flex-col gap-4", className)}>
-        <UrgentCard />
+        <UrgentCard meter={meter} />
         <Card>
-          <CheckInBody />
+          <CheckInBody meter={meter} />
         </Card>
       </div>
     );
@@ -776,56 +778,60 @@ export function TomorrowCard({ level, low, high, why, window, className }: { lev
   );
 }
 
-type Quick = "usual" | "uncomfortable" | "severe";
 const SYMPTOMS = ["breathing", "coughWheeze", "eyeThroat"] as const;
 const COMPACT = "gap-1.5 [&>button]:px-2.5 [&>button]:py-1 [&>button]:text-xs";
 
-/** "How is your breathing today?" inside the Today card: the one-tap check-in, then its details for today's health status. A danger sign opens the urgent-help screen. */
-function CheckInBody({ meter }: { meter?: MeterResult }) {
+/**
+ * The one check-in (task 1.1), used by Home, the Check-in page and Urgent help: a one-tap answer, then
+ * its details. What is saved and what opens Urgent help is decided in lib/checkIn, not here.
+ */
+export function CheckInBody({ meter, diaryLink = true }: { meter?: MeterResult; diaryLink?: boolean }) {
   const { t } = useI18n();
   const router = useRouter();
   const toast = useToast();
   const { state, update } = useDemo();
   const n = useNum();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [changing, setChanging] = useState(false);
+  // Kept here too, so the warning is still on screen after the details popup closes
+  const [low, setLow] = useState<Partial<Record<keyof typeof READINGS, boolean>>>({});
   const K = t.health.checkIn;
   const T = t.health.today;
+  const chosen = state.checkInToday;
+  const asking = !chosen || changing || state.askAgain;
 
-  const quick = (choice: Quick) => {
-    if (choice === "severe") {
-      update((s) => ({ ...s, emergency: true }));
-      router.push("/dashboard/emergency");
-      return;
-    }
-    // A starting point the details can change: "Uncomfortable" means some breathing trouble
-    update((s) => ({ ...s, checkInToday: choice, todayCheckIn: { breathing: choice === "usual" ? 0 : 2, coughWheeze: 0, eyeThroat: 0 } }));
-    toast(K.saved, K.choices[choice]);
+  const answer = (choice: CheckInChoice) => {
+    const { openUrgent } = answerCheckIn(state, choice);
+    update((s) => answerCheckIn(s, choice).state);
+    setChanging(false);
+    if (openUrgent) router.push("/dashboard/emergency");
+    else toast(K.saved, K.choices[choice]);
   };
 
-  // Each detail saves at once and moves the meter. A red-zone peak flow or low oxygen opens urgent help.
+  // Each detail saves at once and moves the meter
   const save = (patch: Partial<CheckIn>) => {
-    const checkIn: CheckIn = { breathing: 0, coughWheeze: 0, eyeThroat: 0, ...state.todayCheckIn, ...patch };
-    const urgent = healthStatus({ profile: state.health, checkIn }).status === "urgent";
-    update((s) => ({ ...s, todayCheckIn: checkIn, ...(urgent ? { emergency: true } : {}) }));
-    if (urgent) router.push("/dashboard/emergency");
+    const { openUrgent } = saveCheckIn(state, patch);
+    update((s) => saveCheckIn(s, patch).state);
+    if (openUrgent) router.push("/dashboard/emergency");
   };
 
   return (
     <div id="check-in" className="scroll-mt-24">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="text-[15px] font-medium tracking-tight">{K.title}</h3>
-        <Link href="/dashboard/diary" className="text-xs font-medium text-primary">{K.diary}</Link>
+        <h3 className="text-base font-medium tracking-tight">{state.askAgain ? K.nowTitle : K.title}</h3>
+        {diaryLink && <Link href="/dashboard/diary" className="text-xs font-medium text-primary">{K.diary}</Link>}
       </div>
-      {state.checkInToday ? (
+      {!asking ? (
         <>
           <Notice tone="leaf" icon={CheckCircle2}>
-            {K.doneLead} <b>{K.chosen[state.checkInToday]}</b>
+            {K.doneLead} <b>{K.chosen[chosen]}</b>
             {K.doneTail}{" "}
-            <button type="button" className="font-medium underline" onClick={() => update((s) => ({ ...s, checkInToday: null, todayCheckIn: null }))}>
+            <button type="button" className="font-medium underline" onClick={() => setChanging(true)}>
               {K.change}
             </button>
           </Notice>
-          <button type="button" onClick={() => setDetailsOpen(true)} aria-haspopup="dialog" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+          {(low.pef || low.spo2) && !detailsOpen && <LowReading className="mt-3" />}
+          <button type="button" onClick={() => { setLow({}); setDetailsOpen(true); }} aria-haspopup="dialog" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary">
             {T.addDetails} <ArrowRight className="size-4" />
           </button>
           {/* The details open in a popup (owner, 4 Dec 2026), with the risk score updating live as each answer saves */}
@@ -836,7 +842,7 @@ function CheckInBody({ meter }: { meter?: MeterResult }) {
             sub={K.details}
             closeLabel={T.close}
             aside={
-              meter && (
+              meter && !meter.urgent && (
                 <div className="shrink-0 rounded-2xl px-3 py-2 text-right ring-2 ring-foreground" aria-live="polite">
                   <div className="text-[11px] text-muted-foreground">{T.equation.risk}</div>
                   <div className="flex items-center justify-end gap-1.5 text-2xl leading-none font-semibold tabular-nums">
@@ -847,23 +853,24 @@ function CheckInBody({ meter }: { meter?: MeterResult }) {
               )
             }
             footer={
-              <button type="button" onClick={() => setDetailsOpen(false)} className="btn-ink h-10 px-5 text-sm">
+              <button type="button" onClick={() => setDetailsOpen(false)} className="btn-ink h-11 px-5 text-sm">
                 {T.detailsDone}
               </button>
             }
           >
-            <CheckInDetails checkIn={state.todayCheckIn ?? { breathing: 0, coughWheeze: 0, eyeThroat: 0 }} onChange={save} />
+            <CheckInDetails checkIn={state.todayCheckIn ?? EMPTY_CHECK_IN} onChange={save} onLow={(k, on) => setLow((v) => ({ ...v, [k]: on }))} />
           </Dialog>
         </>
       ) : (
-        <div className="grid grid-cols-3 gap-2">
+        // After "I'm safe now" the buttons stack on phones: bigger, and the longest word fits
+        <div className={cn("grid gap-2", state.askAgain ? "sm:grid-cols-3" : "grid-cols-3")}>
           {[
             // Grey with black icons (DESIGN.md #30); "Very hard" opens urgent help, so its icon is red
             { id: "usual" as const, icon: Smile, cls: "bg-muted text-foreground hover:ring-foreground" },
             { id: "uncomfortable" as const, icon: Frown, cls: "bg-muted text-foreground hover:ring-foreground" },
             { id: "severe" as const, icon: Siren, cls: "bg-muted text-red-600 hover:ring-red-600" },
           ].map(({ id, icon: Icon, cls }) => (
-            <button key={id} type="button" onClick={() => quick(id)} className={cn("flex flex-col items-center gap-1.5 rounded-2xl p-3 text-xs font-medium ring-1 ring-foreground/[0.07] transition-all hover:-translate-y-0.5 sm:flex-row sm:justify-center sm:gap-2 sm:text-sm", cls)}>
+            <button key={id} type="button" onClick={() => answer(id)} className={cn("flex items-center rounded-2xl py-3 font-medium ring-1 ring-foreground/[0.07] transition-all hover:-translate-y-0.5 sm:flex-row sm:justify-center sm:gap-2 sm:px-3 sm:text-sm", state.askAgain ? "min-h-14 gap-3 px-4 text-base" : "flex-col gap-1.5 px-1 text-xs", cls)}>
               <Icon className="size-6" /> <span className="text-foreground">{K.choices[id]}</span>
             </button>
           ))}
@@ -873,8 +880,22 @@ function CheckInBody({ meter }: { meter?: MeterResult }) {
   );
 }
 
-function CheckInDetails({ checkIn: c, onChange }: { checkIn: CheckIn; onChange: (patch: Partial<CheckIn>) => void }) {
+/** A reading too low to be likely: never saved, never called just a typing error. */
+function LowReading({ className }: { className?: string }) {
   const { t } = useI18n();
+  const K = t.health.checkIn;
+  return (
+    <div role="alert" className={cn("rounded-xl bg-red-50 p-3.5 text-base", className)}>
+      <p className="font-medium">{K.lowReading}</p>
+      <Link href="/dashboard/emergency" className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-red-600 px-4 font-medium text-white hover:bg-red-700">
+        <Siren className="size-4" aria-hidden /> {K.lowLink}
+      </Link>
+    </div>
+  );
+}
+
+function CheckInDetails({ checkIn: c, onChange, onLow }: { checkIn: CheckIn; onChange: (patch: Partial<CheckIn>) => void; onLow: (k: keyof typeof READINGS, on: boolean) => void }) {
+  const { t, lang } = useI18n();
   const n = useNum();
   const fill = useFill();
   const { state } = useDemo();
@@ -882,6 +903,28 @@ function CheckInDetails({ checkIn: c, onChange }: { checkIn: CheckIn; onChange: 
   const pct = pefPercent(c.pef, state.health.personalBestPef);
   return (
     <div className="flex flex-col gap-4">
+      {/* Severe breathing is the "Very hard" button and "Very bad" below, so it isn't listed twice */}
+      <fieldset>
+        <legend className="text-base font-medium">{K.signs}</legend>
+        <p className="mt-0.5 mb-2 text-sm text-muted-foreground">{K.signsHint}</p>
+        <div className="flex flex-wrap gap-2">
+          {DANGER_SIGNS.filter((d) => d.id !== "severeBreathing").map((d) => {
+            const flags = c.redFlags ?? [];
+            const on = flags.includes(d.id);
+            return (
+              <button
+                key={d.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => onChange({ redFlags: on ? flags.filter((f) => f !== d.id) : [...flags, d.id] })}
+                className={cn("inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-base font-medium", on ? "bg-card ring-2 ring-red-600" : "bg-muted hover:bg-foreground/[0.07]")}
+              >
+                {on ? <Check className="size-4 text-red-600" aria-hidden /> : <Siren className="size-4 text-red-600" aria-hidden />} {d.label[lang]}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
       {SYMPTOMS.map((k) => (
         <div key={k} className="flex flex-col gap-1.5">
           <span className="text-xs font-medium">{K.symptoms[k]}</span>
@@ -911,51 +954,85 @@ function CheckInDetails({ checkIn: c, onChange }: { checkIn: CheckIn; onChange: 
           className={COMPACT}
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <NumberBox label={K.pef} unit={K.pefUnit} min={50} max={800} value={c.pef} onCommit={(v) => onChange({ pef: v })} hint={pct != null ? fill(K.pefPct, { pct: Math.round(pct) }) : undefined} />
-        <NumberBox label={K.spo2} unit="%" min={70} max={100} value={c.spo2} onCommit={(v) => onChange({ spo2: v })} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <NumberBox label={K.pef} unit={K.pefUnit} {...READINGS.pef} onLow={(on) => onLow("pef", on)} value={c.pef} onCommit={(v) => onChange({ pef: v })} hint={pct != null ? fill(K.pefPct, { pct: Math.round(pct) }) : undefined} />
+        <NumberBox label={K.spo2} unit="%" {...READINGS.spo2} onLow={(on) => onLow("spo2", on)} value={c.spo2} onCommit={(v) => onChange({ spo2: v })} />
       </div>
+      <label className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-muted px-3 text-sm">
+        <span>{K.dust}</span>
+        <input type="checkbox" className="size-5 accent-[var(--primary)]" checked={!!c.nearDustOrSmoke} onChange={(e) => onChange({ nearDustOrSmoke: e.target.checked })} />
+      </label>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-xs font-medium">{K.note}</span>
+        <textarea rows={2} maxLength={500} value={c.note ?? ""} onChange={(e) => onChange({ note: e.target.value })} className={cn(inputClass, "text-base")} />
+      </label>
     </div>
   );
 }
 
-/** An optional reading. Saved when the person leaves the box or presses Enter, so a half-typed number never counts. */
-function NumberBox({ label, unit, min, max, value, onCommit, hint }: {
+/**
+ * An optional reading. Saved when the person leaves the box or presses Enter, so a half-typed number
+ * never counts. A very low number shows its warning then too, or after a second without typing.
+ */
+function NumberBox({ label, unit, min, max, value, onCommit, onLow, hint }: {
   label: string;
   unit: string;
   min: number;
   max: number;
   value: number | undefined;
   onCommit: (v: number | undefined) => void;
+  onLow: (on: boolean) => void;
   hint?: string;
 }) {
   const { t } = useI18n();
   const n = useNum();
   const fill = useFill();
   const [draft, setDraft] = useState(value == null ? "" : n(value));
-  const parsed = parseNumber(draft);
-  const bad = draft.trim() !== "" && (parsed == null || parsed < min || parsed > max);
-  const commit = () => {
-    if (draft.trim() === "") onCommit(undefined);
-    else if (!bad && parsed != null) onCommit(parsed);
+  const [low, setLow] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const problemOf = (text: string) => {
+    if (text.trim() === "") return null;
+    const v = parseNumber(text);
+    return v == null ? "range" : readingProblem(v, { min, max });
   };
+  const warn = (on: boolean) => {
+    setLow(on);
+    onLow(on);
+  };
+  const type = (text: string) => {
+    clearTimeout(timer.current);
+    setDraft(text);
+    if (low) warn(false);
+    if (problemOf(text) === "low") timer.current = setTimeout(() => warn(true), 1000);
+  };
+  const commit = () => {
+    clearTimeout(timer.current);
+    const problem = problemOf(draft);
+    warn(problem === "low");
+    const next = draft.trim() === "" ? undefined : (parseNumber(draft) ?? undefined);
+    if (!problem && next !== value) onCommit(next);
+  };
+  const bad = problemOf(draft) === "range";
   return (
-    <label className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-xs font-medium">{label}</span>
-      <span className={cn("flex h-10 items-center gap-2 rounded-xl border bg-card px-3 transition-colors focus-within:border-foreground", bad && "border-red-600 focus-within:border-red-600")}>
-        <input
-          inputMode="decimal"
-          autoComplete="off"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e) => e.key === "Enter" && commit()}
-          aria-invalid={bad || undefined}
-          className="min-w-0 flex-1 bg-transparent text-sm tabular-nums outline-none"
-        />
-        <span className="shrink-0 text-xs text-muted-foreground">{unit}</span>
-      </span>
-      {bad ? <span className="text-[11px] text-red-700">{fill(t.health.onboarding.ui.range, { min, max })}</span> : hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
-    </label>
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label className="flex min-w-0 flex-col gap-1.5">
+        <span className="text-xs font-medium">{label}</span>
+        <span className={cn("flex h-11 items-center gap-2 rounded-xl border bg-card px-3 transition-colors focus-within:border-foreground", (bad || low) && "border-red-600 focus-within:border-red-600")}>
+          <input
+            inputMode="decimal"
+            autoComplete="off"
+            value={draft}
+            onChange={(e) => type(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => e.key === "Enter" && commit()}
+            aria-invalid={bad || low || undefined}
+            className="min-w-0 flex-1 bg-transparent text-base tabular-nums outline-none"
+          />
+          <span className="shrink-0 text-xs text-muted-foreground">{unit}</span>
+        </span>
+      </label>
+      {low ? <LowReading /> : bad ? <span className="text-sm text-red-700">{fill(t.health.onboarding.ui.range, { min, max })}</span> : hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
+    </div>
   );
 }

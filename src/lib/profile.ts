@@ -106,6 +106,9 @@ export interface CheckIn {
   /** Today's peak flow, 50–800 L/min. */
   pef?: number;
   redFlags?: RedFlag[];
+  /** For the record only; never changes the level. */
+  nearDustOrSmoke?: boolean;
+  note?: string;
 }
 
 export type SectionId = "basics" | "breathing" | "medicines" | "exposures" | "reports" | "safety";

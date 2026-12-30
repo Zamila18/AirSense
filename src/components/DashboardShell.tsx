@@ -22,6 +22,7 @@ import { TopSearch } from "@/components/top-search";
 import { accountAnswers, accountPhoto, isSetupRole } from "@/lib/account-setup";
 import { useI18n, useL } from "@/lib/i18n";
 import { useDemo, withDemoPatient, ROLE_HOME, DEMO_NAMES, type Role } from "@/lib/demo-store";
+import { markSafe } from "@/lib/checkIn";
 import { cn } from "@/lib/utils";
 import en from "@/locales/en.json";
 
@@ -258,6 +259,7 @@ function EmergencyBanner() {
   const { state, update } = useDemo();
   const l = useL();
   const pathname = usePathname();
+  const router = useRouter();
   return (
     <AnimatePresence>
       {state.emergency && pathname !== "/dashboard/emergency" && (
@@ -276,7 +278,7 @@ function EmergencyBanner() {
               <Link href="/dashboard/emergency" className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3.5 py-1.5 font-semibold text-white hover:bg-red-700">
                 <Siren className="size-3.5" aria-hidden /> {l("Open urgent help", "জরুরি সাহায্য খুলুন")}
               </Link>
-              <button type="button" onClick={() => update((s) => ({ ...s, emergency: false }))} className="rounded-full bg-ink px-3.5 py-1.5 font-semibold text-ink-foreground hover:bg-black">
+              <button type="button" onClick={() => { update(markSafe); router.push("/dashboard/diary"); }} className="rounded-full bg-ink px-3.5 py-1.5 font-semibold text-ink-foreground hover:bg-black">
                 {l("I'm safe now", "আমি এখন নিরাপদ")}
               </button>
             </span>

@@ -4,6 +4,10 @@ This is the handover from the planning chat on claude.ai, 26 December 2026. Add 
 
 ## 1. Decided by Zamila
 
+- **26 Dec 2026, waiting for a doctor's sign-off:** After "I'm safe now", ask "How is your breathing now?" with the three check-in buttons. Keep the urgent card until the person answers. The app never lowers the level by itself.
+- **26 Dec 2026, waiting for a doctor's sign-off:** Oxygen below 70 or peak flow below 50 is not saved and does not open Urgent help by itself. Show "Please check this number. If it is correct, get urgent help now", with a link to Urgent help.
+- **26 Dec 2026, waiting for a doctor's sign-off:** "Very bad" shortness of breath or chest tightness opens Urgent help, the same as "Very hard".
+- **26 Dec 2026:** The one check-in uses three scales, with no tick boxes. The breathing question includes chest tightness and shortness of breath. Headache can go in the note.
 - **26 Dec 2026:** Build a working development version first and test it. Launch with real people, hospitals and doctors only after that.
 - **26 Dec 2026:** Build in VS Code with Claude Code. Zamila makes every commit and pull request.
 - **26 Dec 2026:** Five menu items: Today, Check-in, Plan ahead, My Breathing & Progress, Doctors.
@@ -21,6 +25,7 @@ This is the handover from the planning chat on claude.ai, 26 December 2026. Add 
 | Final yes to delete the removed features and public profiles, reporter names and the score out of 100 | Yes | Task 2.7 |
 | Which language shows first | Bangla | Task 2.1 |
 | Vercel and Supabase as the services | Yes, both can start free | Task 4.1 |
+| Sign-off for the three check-in rules of 26 Dec 2026 in section 1 | The doctor decides | Task 8.4 |
 | Who is the medical advisor, and who checks the exercises | A chest doctor and a physiotherapist | Tasks 6.2, 5.3 |
 | How much asthma counts: "Risky" or "Very risky" for Nadia at AQI 140 | The doctor decides | Task 6.3 |
 | Keep the name, since another Dhaka university team has an "AirSense" | Decide before a domain or app store account | Task 8.5 |

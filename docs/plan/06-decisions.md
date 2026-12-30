@@ -4,6 +4,10 @@ This is the handover from the planning chat on claude.ai, 26 December 2026. Add 
 
 ## 1. Decided by Zamila
 
+- **30 Dec 2026:** Hide the 30-day calendar in live mode (task 3.4). It has no real source.
+- **30 Dec 2026:** The week forecast shows only days that have real data.
+- **30 Dec 2026:** Add optional task 3.6, our own Dhaka PM2.5 forecast model. Split the data by date, never randomly. Use it only if it beats both Open-Meteo and "tomorrow is like today".
+- **30 Dec 2026:** Do step 7.1a (danger words) right after task 1.2.
 - **26 Dec 2026, waiting for a doctor's sign-off:** After "I'm safe now", ask "How is your breathing now?" with the three check-in buttons. Keep the urgent card until the person answers. The app never lowers the level by itself.
 - **26 Dec 2026, waiting for a doctor's sign-off:** Oxygen below 70 or peak flow below 50 is not saved and does not open Urgent help by itself. Show "Please check this number. If it is correct, get urgent help now", with a link to Urgent help.
 - **26 Dec 2026, waiting for a doctor's sign-off:** "Very bad" shortness of breath or chest tightness opens Urgent help, the same as "Very hard".
@@ -25,6 +29,12 @@ This is the handover from the planning chat on claude.ai, 26 December 2026. Add 
 | Final yes to delete the removed features and public profiles, reporter names and the score out of 100 | Yes | Task 2.7 |
 | Which language shows first | Bangla | Task 2.1 |
 | Vercel and Supabase as the services | Yes, both can start free | Task 4.1 |
+| Which roles does the first database version have? | Patient (called "user" in the code today), doctor, staff and admin. Parent, institution and org stay on sample data for now. Do not remove any page | Task 4.2 |
+| Claude or OpenAI for Ask AirSense | Claude Sonnet 5.6. Compare with Haiku 5.5 in 7.1f | Step 7.1d |
+| Voyage as a second AI service | Yes, only for search | Step 7.1c |
+| Which doctor checks the danger words and the health documents (h01 to h06) | The medical advisor from task 6.2 | Real patients |
+| Where "information" ends and "advice" begins | The advisor and a lawyer decide | Real patients |
+| Sending questions to AI companies outside Bangladesh | Ask the lawyer from task 8.4 | Real patients |
 | Sign-off for the three check-in rules of 26 Dec 2026 in section 1 | The doctor decides | Task 8.4 |
 | Who is the medical advisor, and who checks the exercises | A chest doctor and a physiotherapist | Tasks 6.2, 5.3 |
 | How much asthma counts: "Risky" or "Very risky" for Nadia at AQI 140 | The doctor decides | Task 6.3 |

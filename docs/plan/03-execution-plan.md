@@ -86,6 +86,7 @@ Pictures: `docs/plan/screens/`. Exact words: `screens/screen-text.md`. Rules: `0
 ### 2.4 Plan ahead
 - **Picture:** 06. Joins `ForecastScreen`, `MapScreen`, `RouteScreen` and the report form into one page at `/dashboard/plan-ahead`.
 - **Order:** this week for you, with the AQI range and cleanest hours for each day; cleaner route; air in other areas; report pollution. "See 30 days" opens the calendar.
+- The 30-day calendar is for sample data only. Task 3.4 hides it in live mode.
 - **Done when:** the week shows a low and a high for each day, the route planner still works, and a report can be sent from this page.
 
 ### 2.5 My Breathing & Progress
@@ -127,11 +128,23 @@ All details are in `05-data-and-api.md`, sections 1 to 4.
 ### 3.4 Connect the screens
 - **Build:** replace `localAir.ts` and the sample forecast on Today and Plan ahead. Use the real date in Dhaka. Show source, time, and "estimate" or "old" in words.
 - Remove the invented AQI for each area. Show the nearest station and its distance.
-- **Done when:** with the network off or the sources down, Today says "No recent reading", shows no level from air, and the check-in and Urgent help still work.
+- Hide the 30-day calendar in live mode, because it has no real source. Hide every link to it too: "See 30 days" on Plan ahead, the calendar on the Forecast page, and the words "risk calendar" in the link on Home.
+- The week forecast shows only days that have real data. The free forecast covers five days, so show five, not seven. Never fill a day with a guess.
+- **Done when:** with the network off or the sources down, Today says "No recent reading", shows no level from air, and the check-in and Urgent help still work. In live mode no 30-day calendar or link to it is left, and a test proves that a day without data is not shown.
 
 ### 3.5 Keep hourly readings
 - Needs phase 4. A scheduled job saves each station's reading every hour. Vercel's free plan runs jobs only once a day, so use Supabase's scheduler.
 - **Done when:** 48 hours of readings are saved without a gap that nobody noticed.
+
+### 3.6 Optional: our own Dhaka forecast model
+- Skipping this task blocks nothing. Open-Meteo stays the forecast until a model proves it is better.
+- **Data:** past station data for Dhaka. Start with the government data for 2012-2025 linked in section 10 of `01-improvement-plan.md`, then add our own readings from 3.5. **Check** first that it is hourly, how many hours are missing, and that the licence allows this use.
+- **Build:** a small model that predicts PM2.5. Work out the AQI with the air library from 3.2. Ask Zamila before installing anything.
+- **Split by date, never randomly.** Train on the oldest dates, tune on later dates, and test once on the newest dates.
+- Use only what was known when the forecast was made. Never use weather or air that was measured later.
+- **Compare three forecasts on the same dates and hours:** the model, Open-Meteo's forecast made before that day, and "tomorrow is like today". Choose the error measure before the test. If old Open-Meteo forecasts cannot be found, save new ones first and test later.
+- Label it "estimate". It predicts PM2.5 only. The fixed rules still set the Danger Meter level.
+- **Done when:** a written table compares all three on dates the model never saw. The app uses the model only if it beats **both** others. If it does not, write that down and keep Open-Meteo.
 
 ---
 
@@ -219,6 +232,18 @@ All details are in `05-data-and-api.md`, sections 5 to 7. Use invented people on
 Each task costs money or sends data to another company. Show Zamila the current price and what is sent, and wait for a yes.
 
 - **7.1 Chat with approved sources.** Answers only from approved pages, today's reading and the person's own plan, and shows its source. A fixed rule, not AI, catches danger signs first and opens Urgent help. **Done when:** a list of at least 50 test questions in both languages passes, including danger signs, medicine questions and questions it must refuse.
+  - **The small steps, their order and the prompts are in `07-ask-airsense.md`.** The test questions are in `evals/ask-airsense/questions.json`.
+  - Version 1 does not send the person's own plan or health profile to the AI. Today's reading comes after task 3.3.
+  - **7.1a** Danger words, without AI. Do this right after task 1.2
+  - **7.1b** The documents
+  - **7.1c** Search
+  - **7.1d** Answers from the server
+  - **7.1e** The chat screen
+  - **7.1f** The test runner
+  - **7.1g** Human approval
+  - **7.1h** The staff page
+  - **7.1i** Try to break it
+  - **7.1j** Try it with people
 - **7.2 Bangla voice.** Talk, repeat what was heard, answer aloud. Do not store the voice.
 - **7.3 Voice route guide.** The planner picks the route, and the voice only reads it. Then open Google Maps. It needs real streets and live air first.
 - **7.4 Reminders.** One notification if there is no check-in, one alert on a risky day, then an all-clear. Off until the person turns them on. Nothing about illness on the lock screen.

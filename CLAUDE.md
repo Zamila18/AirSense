@@ -15,6 +15,7 @@ This file replaces the older "Round 1 mockup" CLAUDE.md. The hackathon rules in 
 | `docs/plan/04-design-guide.md` | The new screens and design rules, with pictures in `docs/plan/screens/` |
 | `docs/plan/05-data-and-api.md` | Air data, API calls, database and privacy rules |
 | `docs/plan/06-decisions.md` | What Zamila decided and what is still open |
+| `docs/plan/07-ask-airsense.md` | Task 7.1, Ask AirSense, in small steps with prompts |
 | `docs/plan/01-improvement-plan.md` | Why the app is changing, with research |
 | `docs/plan/02-launch-plan.md` | Costs, law and the launch gate |
 | `DESIGN.md` | Older design decisions. Where it disagrees with the design guide, the design guide wins |

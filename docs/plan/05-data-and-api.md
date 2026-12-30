@@ -100,6 +100,10 @@ The browser calls only these. Every answer has the source and time. Errors never
 - The free forecast covers five days, but the design shows seven. Show only the days that exist. Never fill a day with a guess.
 - The 30-day risk calendar has no real source. Hide it in live mode.
 
+### `GET /api/health`
+
+Returns only `{ "ok": true }`, to test the server (3.1). No sign-in.
+
 ### Calls that need sign-in
 
 | Call | Does |
@@ -110,6 +114,8 @@ The browser calls only these. Every answer has the source and time. Errors never
 | `POST /api/documents`, `DELETE /api/documents/:id` | Private upload and real delete |
 | `GET /api/doctors`, `POST /api/bookings` | Free times and a booking |
 | `POST /api/reports` | Saves a pollution report and returns a tracking number |
+| `POST /api/assistant` | Ask AirSense. The danger check comes first and works without sign-in. Then an answer with its sources, or "I don't know" (7.1d) |
+| Approve or reject a proposal | The person's yes or no to a ticket or a reply. The address is chosen in 7.1g |
 
 For each one: check who is signed in on the server, check every field, limit repeated calls, and never trust a user id sent by the browser.
 
@@ -130,6 +136,22 @@ For each one: check who is signed in on the server, check every field, limit rep
 | `pollution_reports` | sender, type, place, photo, status | Sender. The city team through a view **without the sender** | Sender adds, city team changes the status |
 | `air_readings` | station, source, PM2.5, measured at, saved at | Everyone | Server only |
 | `access_log` | who opened which patient's record, when | Admin, and the patient for their own | Server only |
+
+### Tables for Ask AirSense
+
+Steps 7.1c to 7.1g of `07-ask-airsense.md` create these.
+
+| Table | Main columns | Who can read | Who can write |
+| --- | --- | --- | --- |
+| `kb_documents`, `kb_passages` | id, title, language, audience, sources, status, approved by and when, text | Patients: approved patient documents. Staff: approved patient and staff documents. Visitors: nothing. In development, test accounts may also read drafts | The load script only |
+| `assistant_chats`, `assistant_messages` | owner, text, time. Messages are deleted after 30 days | Owner only | Server, for the owner. The owner can delete |
+| `assistant_usage` | tokens, cost, time, result. Never the question or the answer | Staff and admin | Server only |
+| `assistant_settings` | off switch, limits | Staff and admin | Admin only, and logged |
+| `action_proposals` | exact text, state, who must approve, expires after 24 hours | The person who must approve | Server saves it. Only that person approves or rejects |
+| `action_log` | who, what, when, result | Staff and admin | Server adds only. Nobody can edit it |
+| `support_tickets`, `ticket_replies` | patient, text, state, who approved it | The patient for their own, and staff | Server only, after a person approves |
+
+### Rules for every table
 
 - Turn on row-level security for every table in the same migration that creates it.
 - Files go in a **private** storage area with links that stop working after a few minutes.

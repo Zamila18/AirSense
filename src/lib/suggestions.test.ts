@@ -156,8 +156,8 @@ describe("add-ons and context", () => {
   it("tomorrow at High or above: pack the mask (and the reliever, if there is one) tonight", () => {
     const nadiaR = buildSuggestions({ profile: nadia, status: "stable", aqi: 45, level: "low", tomorrowLevel: "high" });
     expect(nadiaR.all.find((s) => s.id === "packTonight")?.text).toEqual({
-      en: "Tomorrow looks High for you. Pack your mask and reliever tonight.",
-      bn: "কাল আপনার মাত্রা “বেশি ঝুঁকি” থাকতে পারে। আজ রাতেই মাস্ক আর রিলিভার ইনহেলার ব্যাগে ভরে রাখুন।",
+      en: "Tomorrow: Risky for you. Pack a mask and your reliever tonight.",
+      bn: "আগামীকাল আপনার জন্য ঝুঁকি আছে। আজ রাতেই মাস্ক আর রিলিভার ইনহেলার ব্যাগে ভরে রাখুন।",
     });
     expect(ids(buildSuggestions({ profile: rafiq, status: "stable", aqi: 45, level: "low", tomorrowLevel: "severe" }).all)).toContain("packMaskTonight");
     expect(ids(buildSuggestions({ profile: nadia, status: "stable", aqi: 45, level: "low", tomorrowLevel: "moderate" }).all)).not.toContain("packTonight");

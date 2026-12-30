@@ -6,8 +6,6 @@
   "triggers": ["Dust", "Smoke", "Cold air", "Exercise", "Pollen", "Strong smells"],
   "symptoms": ["Cough", "Wheeze", "Chest tightness", "Short of breath", "Itchy eyes", "Runny nose", "Headache"],
   "messages": {
-    "carry": "Air quality near campus is poor this morning (AQI 165). Before leaving for class, check that your prescribed inhaler is in your bag.",
-    "tomorrow": "Tomorrow looks Very risky for you (forecast AQI 150–175). Pack your mask and reliever tonight.",
     "weekly": "You reported comfortable breathing on 3 of 6 check-in days in the first week and 5 of 6 in the last week.",
     "points": "You earned 110 green points this month by planting two saplings, sending three care photos and leading one family air-safety talk. Your next follow-up with Dr. Farhana is free."
   },

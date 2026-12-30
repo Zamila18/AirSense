@@ -9,6 +9,8 @@ import { LEVEL_STYLE } from "@/lib/levels";
 import { useDates, useI18n, useL, useNum, useTx } from "@/lib/i18n";
 import { useDemo } from "@/lib/demo-store";
 import { localAir } from "@/lib/localAir";
+import { outdoorForBestTime, outdoorToday, staysIn } from "@/lib/outdoor";
+import { useOutdoorPerson } from "@/lib/useOutdoor";
 import { placeName } from "@/lib/locations";
 import { cn } from "@/lib/utils";
 import forecast from "@/data/forecast.json";
@@ -42,6 +44,9 @@ export default function ForecastPage() {
     return { chance, date, conf: CONFIDENCE[confidence(i)], i };
   });
   const lead = days[0].date.getDay();
+  const person = useOutdoorPerson();
+  // No go-out advice while a danger sign is showing
+  const urgent = outdoorToday(person).decision === "cancel";
 
   return (
     <>
@@ -99,23 +104,28 @@ export default function ForecastPage() {
             </Card>
           </StaggerItem>
 
-          <StaggerItem>
+          {!urgent && <StaggerItem>
             <Card className="h-full">
-              <CardTitle icon={Sun}>{l("Best time to go out", "বের হওয়ার ভালো সময়")}</CardTitle>
+              <CardTitle icon={Sun}>{l("Cleanest time each day", "প্রতিদিনের সবচেয়ে পরিষ্কার সময়")}</CardTitle>
               <ul className="flex flex-col gap-3">
-                {forecast.bestTimes.map((b) => (
+                {forecast.bestTimes.map((b, i) => {
+                  const indoors = staysIn(outdoorForBestTime(person, i).decision);
+                  return (
                   <li key={b.day} className="rounded-2xl bg-muted p-4">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">{tx(b.day)}</span>
                       <Pill tone="primary">{l(`AQI ${b.aqi}`, `একিউআই ${n(b.aqi)}`)}</Pill>
                     </div>
-                    <div className="mt-1 text-lg font-semibold">{tx(b.window)}</div>
-                    <p className="text-xs text-muted-foreground">{tx(b.note)}</p>
+                    <p className="mt-1 text-base">{indoors ? l("If you must go out, the cleanest time is", "বের হতেই হলে সবচেয়ে পরিষ্কার সময়") : l("Best time to go out", "বের হওয়ার ভালো সময়")}</p>
+                    <div className="text-lg font-semibold">{tx(b.window)}</div>
+                    {/* The notes suggest errands and trips, so they are left out when staying in is better */}
+                    {!indoors && <p className="text-xs text-muted-foreground">{tx(b.note)}</p>}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </Card>
-          </StaggerItem>
+          </StaggerItem>}
         </div>
       </Stagger>
     </>

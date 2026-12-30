@@ -17,9 +17,10 @@
     "Tomorrow looks Very risky for you (forecast AQI 150–175). Pack your mask and reliever tonight."
   ],
   "aiSuggestion": {
-    "_note": "Pre-written; no AI runs in this mockup. The plan has the sapling on Day 13 (tomorrow); the suggestion moves it to today's cleaner afternoon. Levels and AQI on the card are computed from forecast.json and the person's profile.",
+    "_note": "Pre-written; no AI runs in this mockup. The plan has the sapling on Day 13 (tomorrow); the suggestion moves it to today's cleaner afternoon, or to an order from home when outdoor activity is not OK for the person (src/lib/outdoor.ts). Levels and AQI on the card are computed from forecast.json and the person's profile.",
     "activity": "sapling",
     "title": "Plant your sapling this afternoon",
+    "indoorTitle": { "en": "Order your sapling from home today", "bn": "আজ বাসা থেকেই চারা অর্ডার করুন" },
     "window": { "from": "1 PM", "to": "3 PM", "label": "1–3 PM" },
     "minutes": 20,
     "outdoor": { "label": "Outdoors", "detail": "1–3 PM · about 20 min", "safety": "Wear your fitted N95 and keep your reliever with you." },

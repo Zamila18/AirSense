@@ -14,6 +14,7 @@ import { LEVEL_BN } from "@/lib/levels";
 import { fill, hourLabel, type Params } from "@/lib/bn";
 import { LEVELS, type ActivityId, type LevelId, type ProtectionId } from "@/lib/risk";
 import { evaluateMeter, type MeterInput, type MeterResult } from "@/lib/meter";
+import { decisionForLevel, outdoorAt, staysIn, type OutdoorDecision, type OutdoorResult } from "@/lib/outdoor";
 import type { HealthStatusId } from "@/lib/healthStatus";
 import { hasCondition, hasMedicines, hasReliever, isChild, isRespiratoryOrHeart, type HealthProfile, type Localized } from "@/lib/profile";
 
@@ -37,6 +38,8 @@ interface ItemDef extends Localized {
   action?: SuggestionAction;
   /** At most once a week. */
   weekly?: boolean;
+  /** Said instead when outdoor activity is not OK for this person today (lib/outdoor, task 1.2). */
+  whenIndoors?: Localized;
 }
 
 const RULES = sr as unknown as {
@@ -53,7 +56,6 @@ const RULES = sr as unknown as {
     openCommuteFromBand: BandId;
     packTonightFrom: LevelId;
   };
-  guards: { normalOutdoorUpToLevel: LevelId };
   matrix: Record<Row, Record<Exclude<BandId, "hazardous">, string[]>>;
   unknown: string[];
   hazardous: string[];
@@ -98,6 +100,8 @@ export interface SuggestionInput {
   aqi: number;
   /** The Danger Meter level after the action-plan floor. The condition add-ons key on it. */
   level: LevelId;
+  /** Is outdoor activity OK today (lib/outdoor)? Worked out from `level` when left out. */
+  outdoor?: OutdoorDecision;
   activity?: ActivityId;
   protection?: ProtectionId;
   /** Tomorrow's personal level, for "pack your mask tonight". */
@@ -212,6 +216,7 @@ export function buildSuggestions(input: SuggestionInput): SuggestionResult {
     status,
     aqi,
     level,
+    outdoor = decisionForLevel(level),
     activity = "rest",
     protection = "none",
     tomorrowLevel = null,
@@ -227,6 +232,7 @@ export function buildSuggestions(input: SuggestionInput): SuggestionResult {
 
   const A = RULES.addOns;
   const lvl = levelIndex(level);
+  const indoors = staysIn(outdoor);
   const row: Row = status === "unknown" ? "stable" : status;
   const picks: Candidate[] = [];
   const add = (id: string, en?: Params, bn?: Params) => picks.push({ id, en, bn });
@@ -262,7 +268,8 @@ export function buildSuggestions(input: SuggestionInput): SuggestionResult {
   const work = p.workArea === "same" ? p.homeArea : p.workArea;
   const spot = hotspots.find((h) => h.area === p.homeArea) ?? hotspots.find((h) => h.area === work);
   if (spot) add("hotspotNear", { category: spot.category, place: spot.name }, { category: tx(spot.category), place: tx(spot.name) });
-  if (activity === "exercise" && bandAtLeast(band, A.exerciseIndoorsFromBand)) add("exerciseIndoors");
+  // In a flare the action plan leads, so there is no exercise line at all
+  if (activity === "exercise" && status !== "flare" && (indoors || bandAtLeast(band, A.exerciseIndoorsFromBand))) add("exerciseIndoors");
   if (activity === "openCommute" && bandAtLeast(band, A.openCommuteFromBand)) add("openCommuteTip");
   if (tomorrowLevel && levelIndex(tomorrowLevel) >= levelIndex(A.packTonightFrom)) {
     add("packTonight", { level: LEVELS[levelIndex(tomorrowLevel)].label }, { level: LEVEL_BN[tomorrowLevel] });
@@ -275,12 +282,12 @@ export function buildSuggestions(input: SuggestionInput): SuggestionResult {
   for (const pick of picks) {
     const id = resolve(pick.id, p, child, protection);
     if (!id || ids.has(id)) continue;
-    if (id === "normalOutdoor" && lvl > levelIndex(RULES.guards.normalOutdoorUpToLevel)) continue;
+    if (id === "normalOutdoor" && indoors) continue;
     const def = RULES.items[id];
     if (def.group && groups.has(def.group)) continue;
     ids.add(id);
     if (def.group) groups.add(def.group);
-    list.push({ id, kind: def.kind, text: fill(def, pick.en, pick.bn), source: { id: def.source, label: RULES.sources[def.source] }, action: def.action, n95: !!def.n95, ...(typeof pick.en?.area === "string" ? { area: pick.en.area } : {}) });
+    list.push({ id, kind: def.kind, text: fill(indoors && def.whenIndoors ? def.whenIndoors : def, pick.en, pick.bn), source: { id: def.source, label: RULES.sources[def.source] }, action: def.action, n95: !!def.n95, ...(typeof pick.en?.area === "string" ? { area: pick.en.area } : {}) });
   }
   const rank = (k: Kind) => RULES.rank.indexOf(k);
   const all = list
@@ -293,8 +300,10 @@ export function buildSuggestions(input: SuggestionInput): SuggestionResult {
 export type AdviceInput = MeterInput & Partial<Pick<SuggestionInput, "tomorrowLevel" | "hour" | "shownThisWeek" | "outlook" | "hotspots">>;
 
 /** The meter and the suggestions from the same inputs, as Home shows them. */
-export function adviseToday(input: AdviceInput): { meter: MeterResult; suggestions: SuggestionResult } {
+export function adviseToday(input: AdviceInput): { meter: MeterResult; suggestions: SuggestionResult; outdoor: OutdoorResult } {
   const meter = evaluateMeter(input);
-  const suggestions = buildSuggestions({ ...input, status: meter.health.status, level: meter.level.id });
-  return { meter, suggestions };
+  const { profile, checkIn, activity, overrides, aqi } = input;
+  const outdoor = outdoorAt({ profile, checkIn, activity, overrides, aqis: [aqi] });
+  const suggestions = buildSuggestions({ ...input, status: meter.health.status, level: meter.level.id, outdoor: outdoor.decision });
+  return { meter, suggestions, outdoor };
 }

@@ -36,6 +36,7 @@ This is the handover from the planning chat on claude.ai, 26 December 2026. Add 
 | Where "information" ends and "advice" begins | The advisor and a lawyer decide | Real patients |
 | Sending questions to AI companies outside Bangladesh | Ask the lawyer from task 8.4 | Real patients |
 | Sign-off for the three check-in rules of 26 Dec 2026 in section 1 | The doctor decides | Task 8.4 |
+| At AQI 140 a healthy adult now gets only indoor choices all day, even if 1 to 3 PM is cleaner. Is this too strict? | Keep the strict rule until the doctor answers | Task 8.4 |
 | Who is the medical advisor, and who checks the exercises | A chest doctor and a physiotherapist | Tasks 6.2, 5.3 |
 | How much asthma counts: "Risky" or "Very risky" for Nadia at AQI 140 | The doctor decides | Task 6.3 |
 | Keep the name, since another Dhaka university team has an "AirSense" | Decide before a domain or app store account | Task 8.5 |

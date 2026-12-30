@@ -4,6 +4,7 @@
 // suggestion part"; white like every card, 4 Dec 2026). Pre-written: no AI runs in Round 1. It shows why it was picked (the
 // person's own level hour by hour, and today's window against tomorrow), offers outdoors or from
 // home for the same points, and follows through: planned, photo, done. Always optional.
+// Task 1.2: lib/outdoor decides if "Outdoors" is offered at all. If not, only the home choice shows.
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -13,7 +14,11 @@ import { useToast } from "@/components/dash";
 import { usePhotoInput } from "@/components/event-host";
 import { evaluateMeter } from "@/lib/meter";
 import { LEVEL_STYLE } from "@/lib/levels";
-import type { LevelId } from "@/lib/risk";
+import { LEVELS, type LevelId } from "@/lib/risk";
+import { outdoorForSapling, outdoorReason, outdoorWhy, saplingChoices, staysIn } from "@/lib/outdoor";
+import { useOutdoorPerson } from "@/lib/useOutdoor";
+import { localAir } from "@/lib/localAir";
+import { useI18n, useL } from "@/lib/i18n";
 import { useDemo, type DemoState } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 import forecast from "@/data/forecast.json";
@@ -45,7 +50,7 @@ function Dot({ level }: { level: LevelId }) {
 }
 
 /** Today's hours in the person's own level colours; the suggested window stands out, the rest fades. */
-function HourStrip({ hours }: { hours: Hour[] }) {
+function HourStrip({ hours, scale }: { hours: Hour[]; scale: { min: number; max: number } }) {
   const [hover, setHover] = useState<number | null>(null);
   const n = hours.length;
   const best = hours.filter((h) => h.best);
@@ -72,7 +77,7 @@ function HourStrip({ hours }: { hours: Hour[] }) {
                 initial={{ scaleY: 0 }}
                 animate={{ scaleY: 1 }}
                 transition={{ delay: 0.1 + i * 0.035, type: "spring", stiffness: 220, damping: 24 }}
-                style={{ height: `${Math.max(8, ((h.aqi - SCALE.min) / (SCALE.max - SCALE.min)) * 100)}%`, background: LEVEL_STYLE[h.level].hex, transformOrigin: "bottom" }}
+                style={{ height: `${Math.max(8, ((h.aqi - scale.min) / (scale.max - scale.min)) * 100)}%`, background: LEVEL_STYLE[h.level].hex, transformOrigin: "bottom" }}
                 className={cn("block w-full rounded-t-[4px] rounded-b-[2px] transition-opacity", h.best || hover === i ? "opacity-100" : "opacity-40")}
               />
               {hover === i && (
@@ -148,8 +153,15 @@ function WhyThis({ area, tomorrowWord }: { area: string; tomorrowWord: string })
   );
 }
 
-export function AiSuggestionCard({ paused }: { paused?: boolean }) {
+export function AiSuggestionCard({ paused: pausedByPlan }: { paused?: boolean }) {
   const { state, update } = useDemo();
+  const { lang } = useI18n();
+  const l = useL();
+  const person = useOutdoorPerson();
+  const outdoor = outdoorForSapling(person);
+  const choices = saplingChoices(outdoor.decision);
+  const indoors = staysIn(outdoor.decision);
+  const paused = pausedByPlan || outdoor.decision === "cancel";
   const toast = useToast();
   const pick = state.aiPick;
   const set = (p: DemoState["aiPick"]) => update((s) => ({ ...s, aiPick: p }));
@@ -159,14 +171,22 @@ export function AiSuggestionCard({ paused }: { paused?: boolean }) {
     toast(`+${ACT.pointsEach} green points`, "Thank you for one more tree in Dhaka.");
   }, "post");
 
-  // The person's own level for light activity outdoors, hour by hour (DESIGN.md #25, #30)
-  const level = (aqi: number) => evaluateMeter({ aqi, profile: state.health, checkIn: state.todayCheckIn, activity: "lightWalk" }).level.id;
-  const hours: Hour[] = HOURS.map((h, i) => ({ ...h, level: level(h.aqi), best: i >= FROM && i <= TO }));
+  // The air where the person lives, and their own level for light activity outdoors, hour by hour (DESIGN.md #25, #30)
+  const local = localAir(state.health.homeArea);
+  const level = (aqi: number, later = false) => evaluateMeter({ ...person, aqi, checkIn: later ? null : person.checkIn, activity: "lightWalk" }).level.id;
+  const hours: Hour[] = HOURS.map((h, i) => ({ ...h, aqi: local.scale(h.aqi), level: level(local.scale(h.aqi)), best: i >= FROM && i <= TO }));
   const win = hours.filter((h) => h.best).map((h) => h.aqi);
   const winLow = Math.min(...win);
   const winHigh = Math.max(...win);
-  const tomorrowLevel = level(TOMORROW.low);
-  const choice = pick ? CHOICES[pick.choice] : null;
+  const tomorrow = { low: local.scale(TOMORROW.low), high: local.scale(TOMORROW.high) };
+  const tomorrowLevel = level(tomorrow.low, true);
+  const rank = (id: LevelId) => LEVELS.findIndex((x) => x.id === id);
+  const saferToday = rank(level(winHigh)) < rank(tomorrowLevel);
+  // "Outdoors" picked earlier, then the level rose: the card moves to the home choice and says so
+  const switched = indoors && pick?.status === "planned" && pick.choice === "outdoor";
+  const choice = pick ? CHOICES[switched ? "indoor" : pick.choice] : null;
+  const homeLevel = evaluateMeter({ ...person, aqi: local.aqi }).level.id;
+  const why = indoors ? outdoorWhy(outdoor) : outdoorReason(outdoor, homeLevel);
   const active = !paused && (!pick || pick.status === "planned");
 
   const plan = (c: Choice) => {
@@ -181,8 +201,10 @@ export function AiSuggestionCard({ paused }: { paused?: boolean }) {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium"><Sparkles className="size-3.5" /> Suggested by AI</span>
         <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold tabular-nums">+{ACT.pointsEach} points</span>
       </div>
-      <h2 id="ai-suggestion-title" className="mt-4 text-xl leading-snug font-semibold tracking-tight">{S.title}</h2>
-      {active && (
+      <h2 id="ai-suggestion-title" className="mt-4 text-xl leading-snug font-semibold tracking-tight">{paused ? l("Activities are paused", "কার্যক্রম এখন বন্ধ আছে") : indoors ? S.indoorTitle[lang] : S.title}</h2>
+      {active && why && <p className="mt-1 text-base">{why[lang]}</p>}
+      {active && switched && <p className="mt-1 text-base">{l("You chose outdoors, so this now shows the home choice.", "আপনি বাইরে করার কথা বেছেছিলেন, তাই এখন বাসা থেকে করার উপায় দেখানো হচ্ছে।")}</p>}
+      {active && !indoors && saferToday && (
         <p className="mt-1 text-sm text-muted-foreground">
           Tomorrow is {WORDS[tomorrowLevel].toLowerCase()} for you all day. This afternoon is safer.
         </p>
@@ -192,13 +214,13 @@ export function AiSuggestionCard({ paused }: { paused?: boolean }) {
         <p className="mt-3 flex items-center gap-2 text-sm text-foreground/80"><PauseCircle className="size-4 shrink-0" /> Paused while urgent guidance is on.</p>
       ) : (
         <>
-          {active && (
+          {active && !indoors && (
             <>
-              <HourStrip hours={hours} />
+              <HourStrip hours={hours} scale={{ min: local.scale(SCALE.min), max: local.scale(SCALE.max) }} />
               <Compare
                 rows={[
                   { label: `Today, ${S.window.label}`, aqi: `${winLow}–${winHigh}`, level: level(winHigh), best: true },
-                  { label: `Tomorrow, ${TOMORROW.day}`, aqi: `${TOMORROW.low}–${TOMORROW.high}`, level: tomorrowLevel },
+                  { label: `Tomorrow, ${TOMORROW.day}`, aqi: `${tomorrow.low}–${tomorrow.high}`, level: tomorrowLevel },
                 ]}
               />
             </>
@@ -209,7 +231,7 @@ export function AiSuggestionCard({ paused }: { paused?: boolean }) {
               <motion.div key="choose" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="mt-5">
                 <div className="mb-2 text-xs font-medium text-muted-foreground">How would you like to do it?</div>
                 <div className="flex flex-col gap-2">
-                  {(Object.keys(CHOICES) as Choice[]).map((c) => {
+                  {choices.map((c) => {
                     const { label, detail } = CHOICES[c];
                     return (
                       <button
@@ -265,7 +287,7 @@ export function AiSuggestionCard({ paused }: { paused?: boolean }) {
             )}
           </AnimatePresence>
 
-          {active && <WhyThis area={state.profile.area || "your area"} tomorrowWord={WORDS[tomorrowLevel]} />}
+          {active && !indoors && <WhyThis area={local.area} tomorrowWord={WORDS[tomorrowLevel]} />}
         </>
       )}
     </section>

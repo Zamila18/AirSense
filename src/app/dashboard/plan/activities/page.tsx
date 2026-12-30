@@ -7,6 +7,9 @@ import { PlanHeader } from "@/components/plan";
 import { ActivityProgressBar, PointsBar } from "@/components/ProgressBars";
 import { pointsTotal } from "@/lib/plan";
 import { useDemo } from "@/lib/demo-store";
+import { useL, useTx } from "@/lib/i18n";
+import { outdoorToday } from "@/lib/outdoor";
+import { useOutdoorPerson } from "@/lib/useOutdoor";
 import activities from "@/data/activities.json";
 import misc from "@/data/misc.json";
 
@@ -34,7 +37,10 @@ function PhotoMock({ label }: { label: string }) {
 
 export default function PlanActivitiesPage() {
   const { state } = useDemo();
-  const paused = state.emergency;
+  const l = useL();
+  const tx = useTx();
+  const { decision } = outdoorToday(useOutdoorPerson());
+  const paused = state.emergency || decision === "cancel";
   const earned = pointsTotal();
 
   return (
@@ -53,9 +59,13 @@ export default function PlanActivitiesPage() {
             <CardTitle icon={Sparkles} action={<Pill><Sparkles className="size-3" /> Suggested by AI</Pill>}>
               Your activities this month
             </CardTitle>
+            {paused && <Notice tone="danger" className="mb-4">{l("Activities are paused while urgent guidance is shown.", "জরুরি নির্দেশনা চলার সময় কার্যক্রম বন্ধ আছে।")}</Notice>}
             <ul className="flex flex-col gap-3">
               {activities.activities.map((a) => {
                 const Icon = ICONS[a.id] ?? Sprout;
+                const home = "indoorAlternative" in a ? a.indoorAlternative : undefined;
+                // Outdoor activity is not OK for this person today: the home choice comes first (task 1.2)
+                const atHome = a.outdoor && decision === "move_indoors";
                 const days = "days" in a && a.days ? a.days.join(", ") : String(a.day);
                 return (
                   <li key={a.id} className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-start">
@@ -67,13 +77,14 @@ export default function PlanActivitiesPage() {
                         <span className="font-semibold">{a.count > 1 ? `${a.count} × ` : ""}{a.title}</span>
                         <Pill tone="leaf"><CheckCircle2 className="size-3" /> Done · Day{a.count > 1 && "days" in a ? "s" : ""} {days}</Pill>
                       </div>
+                      {atHome && home && <span className="text-base font-medium">{l("At home today:", "আজ বাসা থেকে:")} {tx(home)}</span>}
                       <div className="flex flex-wrap gap-1.5">
                         <Pill><Gift className="size-3" /> {a.pointsEach} each</Pill>
                         <Pill>{a.confirmedBy === "Photo" ? <Camera className="size-3" /> : <FileText className="size-3" />} {a.confirmedBy}</Pill>
-                        <Pill>{a.outdoor ? <Sun className="size-3" /> : <HomeIcon className="size-3" />} {a.outdoor ? "Outdoor, cleaner air" : "Indoor"}</Pill>
+                        {!atHome && !(a.outdoor && paused) && <Pill>{a.outdoor ? <Sun className="size-3" /> : <HomeIcon className="size-3" />} {a.outdoor ? "Outdoor, cleaner air" : "Indoor"}</Pill>}
                       </div>
-                      {"indoorAlternative" in a && a.indoorAlternative && (
-                        <span className="text-sm text-muted-foreground">Or at home: {a.indoorAlternative}</span>
+                      {home && !atHome && !paused && (
+                        <span className="text-sm text-muted-foreground">Or at home: {home}</span>
                       )}
                     </div>
                     <span className="shrink-0 text-lg font-semibold text-foreground tabular-nums">+{a.count * a.pointsEach}</span>

@@ -13,6 +13,7 @@ import { ArrowLeft, ArrowRight, BadgeCheck, Bell, BellOff, CalendarDays, Calenda
 import { PageHeader, Pill, Btn, BtnLink, Notice, Chip, HAIRLINE, inputClass, btnClass, Stagger, StaggerItem } from "@/components/kit";
 import { Panel, PanelTitle, useToast } from "@/components/dash";
 import { LevelPill } from "@/components/DangerMeter";
+import { UrgentCard } from "@/components/health";
 import { ReasonList, tx } from "@/components/org";
 import { CoverArt, COVER_PALETTE } from "@/components/event-art";
 import { CoverEditor, HostActions, PostMenu, UpdateComposer } from "@/components/event-host";
@@ -20,8 +21,9 @@ import { useSocialOrg } from "@/components/social";
 import { PersonChip, useSelfPerson } from "@/components/person-chip";
 import { useDemo } from "@/lib/demo-store";
 import { useI18n, useL, useNum, useTx } from "@/lib/i18n";
-import { evaluateMeter } from "@/lib/meter";
-import { addDays, MASK_CAUTION } from "@/lib/activityDecision";
+import { outdoorForEvent, staysIn } from "@/lib/outdoor";
+import { useOutdoorPerson } from "@/lib/useOutdoor";
+import { addDays } from "@/lib/activityDecision";
 import { aqiCategory, aqiHex, AQI_BN } from "@/lib/levels";
 import { AREA_POS, DEMO_NOW, EVENT_ORGS, EVENT_TYPES, EVENT_WHY, SAFETY_TIPS, SAMPLE_EVENTS, distanceKm, eventStatus, icsFor, listEvents, nearestEvent, shareLinks, shareText, type EventStatus, type EventType, type ListedEvent, type OrgEvent } from "@/lib/events";
 import { dateLabel, timeRange } from "@/lib/institutions";
@@ -140,11 +142,10 @@ function countdown(ev: OrgEvent, status: EventStatus): Localized {
   return { en: `In ${days} days`, bn: `${bnDigits(days)} দিন পরে` };
 }
 
-/** The person's own level at the event's time; only for people with their own health profile. */
-function useForYou(ev: OrgEvent | undefined, personal: boolean) {
-  const { state } = useDemo();
-  if (!ev || !personal) return null;
-  return evaluateMeter({ aqi: ev.forecast.aqi, profile: state.health, activity: "lightWalk" }).level;
+/** The shared outdoor decision at the event's time (lib/outdoor); only for people with their own health profile. */
+function useForYou(ev: OrgEvent, personal: boolean) {
+  const person = useOutdoorPerson();
+  return personal ? outdoorForEvent(person, ev) : null;
 }
 
 /** The pre-written invite: day and start time, never the person's health or home. */
@@ -372,27 +373,27 @@ export function EventCover({ ev, status, variant = "card", className }: { ev: Or
 
 function ForYouLine({ ev, personal }: { ev: OrgEvent; personal: boolean }) {
   const l = useL();
-  const level = useForYou(ev, personal);
+  const forYou = useForYou(ev, personal);
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-      <AirDot aqi={ev.forecast.aqi} />
-      {level && (
+      <AirDot aqi={ev.forecast.aqi} forecast={personal && ev.date > TODAY} />
+      {forYou && forYou.decision !== "cancel" && (
         <span className="inline-flex items-center gap-1.5">
-          {l("For you", "আপনার জন্য")} <LevelPill level={level} className="px-2 py-0.5 text-[11px]" />
+          {l("For you", "আপনার জন্য")} <LevelPill level={forYou.level} className="px-2 py-0.5 text-[11px]" />
         </span>
       )}
     </span>
   );
 }
 
-function AirDot({ aqi }: { aqi: number }) {
+function AirDot({ aqi, forecast }: { aqi: number; forecast: boolean }) {
   const l = useL();
   const num = useNum();
   const cat = aqiCategory(aqi);
   return (
     <span className="inline-flex items-center gap-1.5" title={l(cat.label, AQI_BN[cat.level])}>
       <span aria-hidden className="size-2 rounded-full" style={{ background: aqiHex(aqi) }} />
-      {l(`Air then: AQI about ${aqi}`, `তখনকার বাতাস: একিউআই প্রায় ${num(aqi)}`)}
+      {forecast ? l(`Forecast for then: AQI about ${aqi}`, `তখনকার পূর্বাভাস: একিউআই প্রায় ${num(aqi)}`) : l(`Air then: AQI about ${aqi}`, `তখনকার বাতাস: একিউআই প্রায় ${num(aqi)}`)}
     </span>
   );
 }
@@ -760,7 +761,7 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
   const hosting = owner && !preview;
   const [sharing, setSharing] = useState(false);
   const [tab, setTab] = useState<"about" | "updates">(owner ? "updates" : "about");
-  const level = useForYou(ev, personal);
+  const forYou = useForYou(ev, personal);
   const reminderOff = state.community.reminderOff;
   const { lang } = useI18n();
   const who = useInterested(ev);
@@ -772,7 +773,6 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
   const hostPhone = (hostAnswers.contact as { phone?: string } | undefined)?.phone?.trim() || undefined;
   const reminder = !reminderOff.includes(ev.id);
   const km = distanceKm(home, ev.position);
-  const highForYou = level && ["high", "severe", "emergency"].includes(level.id);
   const closed = status === "cancelled" || status === "past";
   const updates = ev.updates ?? [];
   const hotspot = ev.hotspot ? reports.hotspots.find((h) => h.id === ev.hotspot) : undefined;
@@ -984,14 +984,12 @@ function EventDetailBody({ ev, events, base, personal, host }: { ev: OrgEvent; e
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Thermometer className="size-3.5" /> {num(ev.forecast.temp)} °C</span>
               </span>
             </div>
-            {level && (
+            {forYou?.decision === "cancel" && <UrgentCard />}
+            {forYou && forYou.decision !== "cancel" && (
               <div className={cn("flex flex-col gap-2 rounded-2xl bg-muted/60 p-4 text-sm", HAIRLINE)}>
-                <span className="flex flex-wrap items-center gap-2">{l("For you at that time", "সে সময় আপনার জন্য")} <LevelPill level={level} className="text-xs" /></span>
-                {highForYou ? (
-                  <>
-                    <span>{l("You may want to skip this one, or stay for a short time with a fitted mask. Sharing it helps too.", "এবারটি বাদ দিতে পারেন, অথবা ভালোভাবে বসে এমন মাস্ক পরে অল্প সময় থাকুন। শেয়ার করলেও সাহায্য হয়।")}</span>
-                    <span className="text-xs text-muted-foreground">{tx(l, MASK_CAUTION)}</span>
-                  </>
+                <span className="flex flex-wrap items-center gap-2">{ev.date > TODAY ? l("For you at that time (forecast)", "সে সময় আপনার জন্য (পূর্বাভাস)") : l("For you at that time", "সে সময় আপনার জন্য")} <LevelPill level={forYou.level} className="text-xs" /></span>
+                {staysIn(forYou.decision) ? (
+                  <span className="text-base">{l("Risky for you then. You can help from home by sharing it.", "তখন আপনার জন্য ঝুঁকি আছে। বাসা থেকেই শেয়ার করে সাহায্য করতে পারেন।")}</span>
                 ) : (
                   <span className="text-muted-foreground">{l("Fine for you to join. Take water and short breaks.", "আপনি যোগ দিতে পারেন। পানি সঙ্গে রাখুন আর মাঝে মাঝে বিরতি নিন।")}</span>
                 )}
@@ -1096,7 +1094,9 @@ export function NearbyEventCard({ className }: { className?: string }) {
   const events = useAllEvents();
   const home = useHome("/dashboard");
   const near = nearestEvent(events, { home });
-  return near ? <NearbyEvent item={near} className={className} /> : null;
+  const person = useOutdoorPerson();
+  // Not offered when going would be risky for this person (task 1.2); it stays on the Events page
+  return near && !staysIn(outdoorForEvent(person, near.ev).decision) ? <NearbyEvent item={near} className={className} /> : null;
 }
 
 function NearbyEvent({ item, className }: { item: ListedEvent; className?: string }) {
@@ -1141,6 +1141,7 @@ export function EventsPage({ base }: { base: string }) {
   return (
     <>
       <PageHeader eyebrow={l("Thursday 3 December", "বৃহস্পতিবার, ৩ ডিসেম্বর")} title={l("Discover events", "ইভেন্ট খুঁজুন")} subtitle={l("Clean-ups, tree planting and clean-air walks near you.", "আপনার কাছে পরিচ্ছন্নতা, বৃক্ষরোপণ আর নির্মল বাতাসের হাঁটা।")} />
+      {base === "/dashboard" && <p className="mb-5 text-base">{l("You can also help from home by sharing an event.", "ইভেন্ট শেয়ার করে বাসা থেকেও সাহায্য করতে পারেন।")}</p>}
       <EventsScreen base={base} />
     </>
   );

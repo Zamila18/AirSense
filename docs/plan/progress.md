@@ -2,7 +2,7 @@
 
 Claude Code updates this file in every task. Tick a task only when its "Done when" line in `03-execution-plan.md` is true.
 
-**Next task:** 1.2
+**Next task:** 7.1a
 
 ## Phase 0. Set up
 - [x] 0.1 Add this pack to the repository
@@ -10,7 +10,7 @@ Claude Code updates this file in every task. Tick a task only when its "Done whe
 
 ## Phase 1. Safe basics
 - [x] 1.1 One check-in that saves everything
-- [ ] 1.2 No conflicting advice
+- [x] 1.2 No conflicting advice
 - [ ] 7.1a Danger words in the chat, without AI (a step of 7.1, done early)
 - [ ] 1.3 Both languages on every patient page
 
@@ -84,6 +84,13 @@ All of them. No doctor has signed any rule yet. New in task 1.1, in `src/lib/che
 - After "I'm safe now", the app asks again. Only a new answer can end the urgent card.
 - Oxygen below 70 or peak flow below 50 is not saved. The app asks the person to check the number or get urgent help.
 
+New in task 1.2, in `src/lib/outdoor.ts`:
+
+- Outdoor activity is offered only up to "Take care". From "Risky" up, only the choice at home is offered. A danger sign stops both.
+- The level is worked out for a light walk or the chosen activity if it is harder, with no mask, closed windows or purifier. The level at rest is checked too, and the safer one wins.
+- Today uses the worse of the AQI now and the AQI at the planned hour, with today's check-in. A later day uses the forecast for its own hours, without today's symptoms.
+- In a flare, no exercise line is shown.
+
 ## Log
 
 | Date | Task | What changed | Checked | Not checked |
@@ -92,3 +99,4 @@ All of them. No doctor has signed any rule yet. New in task 1.1, in `src/lib/che
 | 26 Dec 2026 | 0.2 | Urgent help fix committed by Zamila in `2a380d2` and merged by pull request 3. Zamila says pull request 1 was closed | Git log: `551f906` | No record here of the call and text buttons being tried on a real phone |
 | 26 Dec 2026 | 1.1 | One check-in on Home, the Check-in page and Urgent help. It saves every answer, and adds danger signs, dust or smoke, and a note. "I'm safe now" asks again. Very low readings show a warning | Lint, 513 tests and build. In Edge at 360 px and 1280 px, in both languages: same level on both pages, reload, urgent answers, overflow and console errors | A real phone, a screen reader, and the new Bangla wording by a reader. The rest of the Check-in page is still English (task 1.3) |
 | 30 Dec 2026 | Plan only | Added `07-ask-airsense.md` and its 69 test questions, steps 7.1a to 7.1j, optional task 3.6, and the live-mode rules for the calendar and the week | Compared `07-ask-airsense.md` with the code and corrected four facts in it | No app code changed, so lint, tests and build were not run. AI and Voyage prices, web links and the Bangla in the questions |
+| 30 Dec 2026 | 1.2 | One rule, `src/lib/outdoor.ts`, decides if outdoor activity is OK. Home, the sapling card, activities, exercise advice, best time, events and two chat answers follow it. Later events say they use a forecast. One question for the doctor added to `06-decisions.md` | Lint, 543 tests (30 new) and build. In Edge at 360 px and 1280 px, in both languages, with five sample people: advice, overflow and console errors. The parent pages have the same words as before | A real phone, a screen reader, and the new Bangla wording by a reader. The chat answers were not opened in the browser. Older text on the plan pages is still English (task 1.3) |
